@@ -9,16 +9,60 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Тренажёр тестов">
 <meta property="og:description" content="Тесты для подготовки к экзаменам: код в вопросах, разбор ошибок, история оценок.">
+<script>
+/* тема ставится до отрисовки, иначе моргает белым */
+(function(){
+  var m=localStorage.getItem('quizhub.theme')||'auto';
+  var mq=matchMedia('(prefers-color-scheme: light)');
+  function apply(){
+    var t=m==='auto'?(mq.matches?'light':'dark'):m;
+    document.documentElement.dataset.theme=t;
+    var mt=document.querySelector('meta[name=theme-color]');
+    if(mt) mt.content=t==='light'?'#eef1f8':'#06070f';
+    if(window.onThemeChange) window.onThemeChange(t);
+  }
+  window.themeMode=function(v){ if(v){m=v;localStorage.setItem('quizhub.theme',v)} apply(); return m };
+  mq.addEventListener?mq.addEventListener('change',apply):mq.addListener(apply);
+  apply();
+})();
+</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%237c5cff'/%3E%3Ctext y='.9em' x='50' text-anchor='middle' font-size='62'%3E%F0%9F%8E%93%3C/text%3E%3C/svg%3E">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-:root{
+:root, html[data-theme=dark]{
   --bg:#06070f; --txt:#e9ecff; --dim:#8a93c2; --dim2:#5d6690;
-  --card:rgba(255,255,255,.045); --cardh:rgba(255,255,255,.075); --line:rgba(255,255,255,.09);
+  --s1:rgba(255,255,255,.045); --s2:rgba(255,255,255,.07); --s3:rgba(255,255,255,.095);
+  --s4:rgba(255,255,255,.13);  --s5:rgba(255,255,255,.2);
+  --field:rgba(0,0,0,.28); --field2:rgba(0,0,0,.42);
+  --card:var(--s1); --cardh:var(--s2); --line:var(--s3);
   --a1:#7c5cff; --a2:#22d3ee; --a3:#f472b6;
   --ok:#34d399; --bad:#fb7185; --warn:#fbbf24;
   --r:20px; --sh:0 18px 50px -18px rgba(0,0,0,.85);
+  --topbar:linear-gradient(180deg,rgba(6,7,15,.93),rgba(6,7,15,.66));
+  --codebg:linear-gradient(180deg,rgba(10,13,28,.95),rgba(8,10,22,.95));
+  --codetx:#cfd8ee; --dot:214,224,255; --dotop:.55; --lnk:150,170,255;
+  --glow:.30;
+  --h-k:#c792ea; --h-s:#9fe6a0; --h-c:#5f6a92; --h-n:#f6b26b; --h-f:#82aaff;
+  --toast:rgba(20,22,40,.96);
 }
+html[data-theme=light]{
+  --bg:#eef1f8; --txt:#15192b; --dim:#5a6488; --dim2:#8991ad;
+  --s1:rgba(21,25,43,.045); --s2:rgba(21,25,43,.075); --s3:rgba(21,25,43,.11);
+  --s4:rgba(21,25,43,.15);   --s5:rgba(21,25,43,.26);
+  --field:rgba(255,255,255,.85); --field2:#fff;
+  --card:rgba(255,255,255,.78); --cardh:rgba(255,255,255,.95); --line:var(--s3);
+  --a1:#6d4aff; --a2:#0891b2; --a3:#db2777;
+  --ok:#059669; --bad:#e11d48; --warn:#c2740a;
+  --sh:0 14px 38px -20px rgba(21,25,43,.55);
+  --topbar:linear-gradient(180deg,rgba(238,241,248,.94),rgba(238,241,248,.7));
+  --codebg:linear-gradient(180deg,#f7f9fe,#f1f4fb);
+  --codetx:#1e2436; --dot:80,95,160; --dotop:.42; --lnk:90,110,180;
+  --glow:.22;
+  --h-k:#8b3ec4; --h-s:#0a7f4f; --h-c:#8b93ad; --h-n:#b45309; --h-f:#1d4ed8;
+  --toast:rgba(255,255,255,.97);
+}
+html{color-scheme:dark}
+html[data-theme=light]{color-scheme:light}
 html{font-size:16px;-webkit-text-size-adjust:100%}
 body{
   font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Arial,sans-serif;
@@ -27,23 +71,24 @@ body{
 }
 body::before{
   content:""; position:fixed; inset:-30% -10% auto -10%; height:90vh; z-index:-2; pointer-events:none;
+  opacity:var(--glow);
   background:
-    radial-gradient(50% 55% at 18% 12%, rgba(124,92,255,.30), transparent 70%),
-    radial-gradient(45% 50% at 82% 8%,  rgba(34,211,238,.20), transparent 70%),
-    radial-gradient(40% 45% at 55% 45%, rgba(244,114,182,.14), transparent 70%);
+    radial-gradient(50% 55% at 18% 12%, rgba(124,92,255,1), transparent 70%),
+    radial-gradient(45% 50% at 82% 8%,  rgba(34,211,238,.66), transparent 70%),
+    radial-gradient(40% 45% at 55% 45%, rgba(244,114,182,.46), transparent 70%);
   filter:blur(20px);
 }
 #bg{position:fixed;inset:0;z-index:-1;pointer-events:none}
 ::selection{background:rgba(124,92,255,.45)}
 ::-webkit-scrollbar{width:10px;height:10px}
-::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:99px;border:3px solid transparent;background-clip:content-box}
-::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.2);background-clip:content-box}
+::-webkit-scrollbar-thumb{background:var(--s4);border-radius:99px;border:3px solid transparent;background-clip:content-box}
+::-webkit-scrollbar-thumb:hover{background:var(--s5);background-clip:content-box}
 
 /* ---------- каркас ---------- */
 .wrap{max-width:1080px;margin:0 auto;padding:0 18px}
 .topbar{
   position:sticky; top:0; z-index:40; backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
-  background:linear-gradient(180deg,rgba(6,7,15,.92),rgba(6,7,15,.62));
+  background:var(--topbar);
   border-bottom:1px solid var(--line);
 }
 .topbar .wrap{display:flex;align-items:center;gap:14px;height:66px}
@@ -63,7 +108,7 @@ body::before{
   color:var(--txt);font:inherit;font-size:14.5px;font-weight:600;cursor:pointer;
   transition:transform .12s,background .16s,border-color .16s,box-shadow .16s;white-space:nowrap;
 }
-.btn:hover{background:var(--cardh);border-color:rgba(255,255,255,.18)}
+.btn:hover{background:var(--cardh);border-color:var(--s5)}
 .btn:active{transform:scale(.97)}
 .btn:disabled{opacity:.4;cursor:not-allowed}
 .btn.p{background:linear-gradient(135deg,var(--a1),#5b8cff);border-color:transparent;box-shadow:0 12px 30px -12px var(--a1)}
@@ -97,16 +142,16 @@ body::before{
   position:relative;overflow:hidden;padding:22px;display:flex;flex-direction:column;gap:13px;
   cursor:pointer;transition:transform .18s,border-color .18s,box-shadow .18s;
 }
-.tcard:hover{transform:translateY(-4px);border-color:rgba(255,255,255,.2)}
+.tcard:hover{transform:translateY(-4px);border-color:var(--s5)}
 .tcard::after{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:var(--acc);opacity:.9}
 .tcard .glow{position:absolute;width:150px;height:150px;right:-50px;top:-60px;border-radius:50%;background:var(--acc);filter:blur(56px);opacity:.30;pointer-events:none}
-.tcard .emo{width:52px;height:52px;border-radius:15px;display:grid;place-items:center;font-size:26px;background:rgba(255,255,255,.06);border:1px solid var(--line)}
+.tcard .emo{width:52px;height:52px;border-radius:15px;display:grid;place-items:center;font-size:26px;background:var(--s2);border:1px solid var(--line)}
 .tcard h3{font-size:18.5px;font-weight:750;letter-spacing:-.3px;line-height:1.25}
 .tcard .ds{color:var(--dim);font-size:13.5px;flex:1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .chips{display:flex;flex-wrap:wrap;gap:7px}
 .chip{
   font-size:11.5px;font-weight:650;padding:5px 10px;border-radius:99px;
-  background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--dim);
+  background:var(--s2);border:1px solid var(--line);color:var(--dim);
   display:inline-flex;align-items:center;gap:5px;white-space:nowrap;
 }
 .chip.ok{color:var(--ok);border-color:rgba(52,211,153,.3);background:rgba(52,211,153,.1)}
@@ -115,7 +160,7 @@ body::before{
 .tcard .row{display:flex;gap:8px;margin-top:2px}
 .tcard .row .btn{flex:1}
 .newcard{
-  border:1.5px dashed rgba(255,255,255,.16);background:transparent;border-radius:var(--r);
+  border:1.5px dashed var(--s5);background:transparent;border-radius:var(--r);
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;
   min-height:210px;cursor:pointer;color:var(--dim);transition:.18s;padding:20px;text-align:center;
 }
@@ -125,23 +170,23 @@ body::before{
 /* ---------- текст вопроса и код ---------- */
 .qtext{font-size:18px;line-height:1.6;font-weight:520;letter-spacing:-.1px}
 pre.code{
-  background:linear-gradient(180deg,rgba(10,13,28,.95),rgba(8,10,22,.95));
-  border:1px solid rgba(255,255,255,.1);border-left:3px solid var(--a2);
+  background:var(--codebg);
+  border:1px solid var(--s3);border-left:3px solid var(--a2);
   border-radius:13px;padding:15px 17px;margin:15px 0;overflow-x:auto;
   font-family:"JetBrains Mono","SF Mono",Menlo,Consolas,monospace;
-  font-size:13.5px;line-height:1.65;white-space:pre;color:#cfd8ee;tab-size:4;
+  font-size:13.5px;line-height:1.65;white-space:pre;color:var(--codetx);tab-size:4;
 }
 code.inl{
   font-family:"JetBrains Mono","SF Mono",Menlo,Consolas,monospace;font-size:.88em;
   background:rgba(124,92,255,.16);border:1px solid rgba(124,92,255,.22);
   padding:1px 6px;border-radius:6px;color:#c9b8ff;white-space:nowrap;
 }
-.tk{color:#c792ea;font-weight:600}.ts{color:#9fe6a0}.tc{color:#5f6a92;font-style:italic}.tn{color:#f6b26b}.tf{color:#82aaff}
+.tk{color:var(--h-k);font-weight:600}.ts{color:var(--h-s)}.tc{color:var(--h-c);font-style:italic}.tn{color:var(--h-n)}.tf{color:var(--h-f)}
 
 /* ---------- прохождение ---------- */
-.bar{position:sticky;top:66px;z-index:30;padding:12px 0 14px;background:linear-gradient(180deg,rgba(6,7,15,.95),rgba(6,7,15,.75));backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.bar{position:sticky;top:66px;z-index:30;padding:12px 0 14px;background:var(--topbar);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
 .bar .in{display:flex;align-items:center;gap:12px}
-.track{flex:1;height:9px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;display:flex}
+.track{flex:1;height:9px;border-radius:99px;background:var(--s3);overflow:hidden;display:flex}
 .track i{height:100%;transition:width .35s cubic-bezier(.4,0,.2,1)}
 .track .f1{background:linear-gradient(90deg,var(--ok),#10b981)}
 .track .f2{background:linear-gradient(90deg,var(--bad),#e11d48)}
@@ -150,21 +195,21 @@ code.inl{
 .stat b{color:var(--txt)}
 .qhead{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
 .pill{font-size:12px;font-weight:700;padding:6px 12px;border-radius:99px;background:linear-gradient(135deg,var(--a1),var(--a2));letter-spacing:.02em}
-.pill.mut{background:rgba(255,255,255,.07);border:1px solid var(--line);color:var(--dim)}
+.pill.mut{background:var(--s2);border:1px solid var(--line);color:var(--dim)}
 
 .opts{display:flex;flex-direction:column;gap:10px;margin-top:20px}
 .opt{
   display:flex;align-items:flex-start;gap:13px;padding:14px 16px;border-radius:14px;
-  background:rgba(255,255,255,.035);border:1.5px solid var(--line);cursor:pointer;
+  background:var(--s1);border:1.5px solid var(--line);cursor:pointer;
   transition:transform .12s,background .16s,border-color .16s;font-size:15.5px;line-height:1.5;
   user-select:none;position:relative;
 }
-.opt:hover{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.2)}
+.opt:hover{background:var(--s2);border-color:var(--s5)}
 .opt:active{transform:scale(.994)}
 .opt input{position:absolute;opacity:0;pointer-events:none}
 .opt .bx{
   width:27px;height:27px;flex-shrink:0;border-radius:9px;display:grid;place-items:center;
-  border:1.5px solid rgba(255,255,255,.18);font-size:12.5px;font-weight:800;color:var(--dim);
+  border:1.5px solid var(--s5);font-size:12.5px;font-weight:800;color:var(--dim);
   transition:.16s;margin-top:1px;
 }
 .opt.multi .bx{border-radius:8px}
@@ -177,7 +222,7 @@ code.inl{
 .opt.bad{background:rgba(251,113,133,.13);border-color:var(--bad)}
 .opt.bad .bx{background:var(--bad);border-color:transparent;color:#2a0510}
 .opt.lock{cursor:default}
-.opt.lock:hover{background:rgba(255,255,255,.035);border-color:var(--line)}
+.opt.lock:hover{background:var(--s1);border-color:var(--line)}
 .opt.lock.on:hover{background:rgba(124,92,255,.14);border-color:var(--a1)}
 .opt.lock.ok:hover{background:rgba(52,211,153,.13);border-color:var(--ok)}
 .opt.lock.bad:hover{background:rgba(251,113,133,.13);border-color:var(--bad)}
@@ -186,33 +231,39 @@ code.inl{
 .fb .i{font-size:19px;line-height:1.2}
 .fb.y{background:rgba(52,211,153,.11);border:1px solid rgba(52,211,153,.3);color:#a7f3d0}
 .fb.n{background:rgba(251,113,133,.11);border:1px solid rgba(251,113,133,.3);color:#fecdd3}
+html[data-theme=light] .fb.y{color:#065f46}
+html[data-theme=light] .fb.n{color:#9f1239}
+html[data-theme=light] .opt.ok .bx{color:#fff}
+html[data-theme=light] .opt.bad .bx{color:#fff}
+.fb small{display:block;font-weight:400;opacity:.85;margin-top:3px;font-size:13.5px}
 @keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .nav{display:flex;gap:10px;margin-top:24px;flex-wrap:wrap}
-.nav .btn{flex:1 1 130px}
+.nav .btn{flex:1 1 130px;min-height:50px}
+.nav .go{flex:2 1 190px;font-size:16.5px}
 .hint{color:var(--dim2);font-size:12.5px;text-align:center;margin-top:14px}
-kbd{font-family:inherit;font-size:11px;background:rgba(255,255,255,.09);border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:1px 6px;color:var(--dim)}
+kbd{font-family:inherit;font-size:11px;background:var(--s3);border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:1px 6px;color:var(--dim)}
 
 /* ---------- сетка настроек ---------- */
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
 .tile{
-  padding:18px;border-radius:16px;border:1.5px solid var(--line);background:rgba(255,255,255,.035);
+  padding:18px;border-radius:16px;border:1.5px solid var(--line);background:var(--s1);
   cursor:pointer;transition:.16s;text-align:left;
 }
-.tile:hover{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.2)}
+.tile:hover{background:var(--s2);border-color:var(--s5)}
 .tile.on{border-color:var(--a1);background:rgba(124,92,255,.13);box-shadow:0 0 0 3px rgba(124,92,255,.12)}
 .tile .e{font-size:23px}
 .tile b{display:block;font-size:15.5px;margin:8px 0 3px;font-weight:700}
 .tile span{font-size:12.5px;color:var(--dim);line-height:1.45;display:block}
-.sw{display:flex;align-items:center;gap:13px;padding:14px 16px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid var(--line);cursor:pointer;user-select:none;font-size:15px;font-weight:600}
-.sw:hover{background:rgba(255,255,255,.06)}
+.sw{display:flex;align-items:center;gap:13px;padding:14px 16px;border-radius:14px;background:var(--s1);border:1px solid var(--line);cursor:pointer;user-select:none;font-size:15px;font-weight:600}
+.sw:hover{background:var(--s2)}
 .sw input{position:absolute;opacity:0}
-.sw .kn{width:44px;height:25px;border-radius:99px;background:rgba(255,255,255,.13);position:relative;transition:.2s;flex-shrink:0}
+.sw .kn{width:44px;height:25px;border-radius:99px;background:var(--s4);position:relative;transition:.2s;flex-shrink:0}
 .sw .kn::after{content:"";position:absolute;width:19px;height:19px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.2s cubic-bezier(.4,0,.2,1)}
 .sw input:checked+.kn{background:linear-gradient(135deg,var(--a1),var(--a2))}
 .sw input:checked+.kn::after{left:22px}
 .sw .lb{flex:1}
 .sw .lb small{display:block;font-weight:400;font-size:12.5px;color:var(--dim)}
-input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:99px;background:rgba(255,255,255,.12);outline:none}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:99px;background:var(--s4);outline:none}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,var(--a1),var(--a2));cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.5)}
 input[type=range]::-moz-range-thumb{width:22px;height:22px;border:none;border-radius:50%;background:var(--a1);cursor:pointer}
 
@@ -223,13 +274,13 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border:none;border-ra
 .ring .gr{font-size:52px;font-weight:850;line-height:1;letter-spacing:-2px}
 .ring .pc{font-size:14px;color:var(--dim);font-weight:650;margin-top:4px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:11px;margin-top:26px}
-.kpi{padding:15px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--line);text-align:center}
+.kpi{padding:15px;border-radius:14px;background:var(--s1);border:1px solid var(--line);text-align:center}
 .kpi b{display:block;font-size:23px;font-weight:800;letter-spacing:-.5px}
 .kpi span{font-size:11.5px;color:var(--dim);text-transform:uppercase;letter-spacing:.06em;font-weight:650}
-details.rev{border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.03);margin-bottom:9px;overflow:hidden}
+details.rev{border:1px solid var(--line);border-radius:14px;background:var(--s1);margin-bottom:9px;overflow:hidden}
 details.rev>summary{padding:13px 16px;cursor:pointer;font-size:14.5px;font-weight:620;display:flex;gap:11px;align-items:flex-start;list-style:none}
 details.rev>summary::-webkit-details-marker{display:none}
-details.rev>summary:hover{background:rgba(255,255,255,.04)}
+details.rev>summary:hover{background:var(--s1)}
 details.rev .nb{width:24px;height:24px;border-radius:8px;display:grid;place-items:center;font-size:11.5px;font-weight:800;flex-shrink:0}
 details.rev.y .nb{background:rgba(52,211,153,.18);color:var(--ok)}
 details.rev.n .nb{background:rgba(251,113,133,.18);color:var(--bad)}
@@ -240,10 +291,10 @@ details.rev .bd{padding:4px 16px 18px;border-top:1px solid var(--line)}
 /* ---------- редактор ---------- */
 label.fl{display:block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin:0 0 7px}
 .inp,textarea.inp{
-  width:100%;padding:12px 14px;border-radius:12px;background:rgba(0,0,0,.28);
+  width:100%;padding:12px 14px;border-radius:12px;background:var(--field);
   border:1.5px solid var(--line);color:var(--txt);font:inherit;font-size:15px;outline:none;transition:.15s;
 }
-.inp:focus{border-color:var(--a1);background:rgba(0,0,0,.4);box-shadow:0 0 0 3px rgba(124,92,255,.13)}
+.inp:focus{border-color:var(--a1);background:var(--field2);box-shadow:0 0 0 3px rgba(124,92,255,.13)}
 textarea.inp{resize:vertical;min-height:70px;line-height:1.5}
 textarea.mono{font-family:"JetBrains Mono","SF Mono",Menlo,Consolas,monospace;font-size:13px;white-space:pre;overflow-wrap:normal;overflow-x:auto}
 .fld{margin-bottom:16px}
@@ -251,27 +302,27 @@ textarea.mono{font-family:"JetBrains Mono","SF Mono",Menlo,Consolas,monospace;fo
 .pals{display:flex;gap:9px;flex-wrap:wrap}
 .pals i{width:32px;height:32px;border-radius:10px;cursor:pointer;border:2px solid transparent;transition:.15s}
 .pals i:hover{transform:scale(1.12)}
-.pals i.on{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.15)}
+.pals i.on{border-color:#fff;box-shadow:0 0 0 3px var(--s4)}
 .emos{display:flex;gap:7px;flex-wrap:wrap}
-.emos i{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-size:19px;cursor:pointer;background:rgba(255,255,255,.05);border:1.5px solid var(--line);font-style:normal;transition:.15s}
-.emos i:hover{background:rgba(255,255,255,.1)}
+.emos i{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-size:19px;cursor:pointer;background:var(--s1);border:1.5px solid var(--line);font-style:normal;transition:.15s}
+.emos i:hover{background:var(--s3)}
 .emos i.on{border-color:var(--a1);background:rgba(124,92,255,.18)}
-details.qed{border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.03);margin-bottom:11px}
+details.qed{border:1px solid var(--line);border-radius:16px;background:var(--s1);margin-bottom:11px}
 details.qed>summary{padding:14px 16px;cursor:pointer;display:flex;align-items:center;gap:11px;list-style:none;font-size:14.5px}
 details.qed>summary::-webkit-details-marker{display:none}
-details.qed>summary:hover{background:rgba(255,255,255,.035);border-radius:16px}
+details.qed>summary:hover{background:var(--s1);border-radius:16px}
 details.qed .num{width:27px;height:27px;border-radius:9px;background:rgba(124,92,255,.18);color:#c4b5fd;display:grid;place-items:center;font-size:12px;font-weight:800;flex-shrink:0}
 details.qed .ttl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--dim)}
 details[open].qed>summary{border-bottom:1px solid var(--line);border-radius:16px 16px 0 0}
 details[open].qed .ttl{color:var(--txt)}
 details.qed .body{padding:18px 16px}
 .orow{display:flex;gap:9px;align-items:flex-start;margin-bottom:9px}
-.orow .ck{width:38px;height:44px;flex-shrink:0;border-radius:11px;border:1.5px solid var(--line);background:rgba(0,0,0,.25);display:grid;place-items:center;cursor:pointer;font-size:16px;color:var(--dim2);transition:.15s}
-.orow .ck:hover{border-color:rgba(255,255,255,.25)}
+.orow .ck{width:38px;height:44px;flex-shrink:0;border-radius:11px;border:1.5px solid var(--line);background:var(--field);display:grid;place-items:center;cursor:pointer;font-size:16px;color:var(--dim2);transition:.15s}
+.orow .ck:hover{border-color:var(--s5)}
 .orow.on .ck{background:rgba(52,211,153,.18);border-color:var(--ok);color:var(--ok)}
 .orow .gr2{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
-.mini{padding:0;width:38px;height:44px;flex-shrink:0;border-radius:11px;border:1.5px solid var(--line);background:rgba(0,0,0,.25);color:var(--dim);cursor:pointer;font-size:15px;transition:.15s}
-.mini:hover{background:rgba(255,255,255,.07);color:var(--txt)}
+.mini{padding:0;width:38px;height:44px;flex-shrink:0;border-radius:11px;border:1.5px solid var(--line);background:var(--field);color:var(--dim);cursor:pointer;font-size:15px;transition:.15s}
+.mini:hover{background:var(--s2);color:var(--txt)}
 .mini.d:hover{color:var(--bad);border-color:rgba(251,113,133,.4)}
 .eb{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
 
@@ -279,22 +330,70 @@ details.qed .body{padding:18px 16px}
 .empty .e{font-size:44px;margin-bottom:12px;opacity:.7}
 #toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,80px);z-index:99;transition:transform .3s cubic-bezier(.4,0,.2,1),opacity .3s;opacity:0;pointer-events:none}
 #toast.on{transform:translate(-50%,0);opacity:1}
-#toast .in{padding:12px 20px;border-radius:14px;background:rgba(20,22,40,.96);border:1px solid var(--line);box-shadow:0 16px 40px rgba(0,0,0,.6);font-size:14.5px;font-weight:600;backdrop-filter:blur(14px)}
+#toast .in{padding:12px 20px;border-radius:14px;background:var(--toast);border:1px solid var(--line);box-shadow:0 16px 40px rgba(0,0,0,.35);font-size:14.5px;font-weight:600;backdrop-filter:blur(14px);color:var(--txt)}
+
+/* ---------- таблица рейтинга ---------- */
+.tbl{width:100%;border-collapse:collapse;font-size:14.5px}
+.tbl th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--dim);font-weight:700;padding:0 10px 10px;white-space:nowrap}
+.tbl td{padding:11px 10px;border-top:1px solid var(--line);vertical-align:middle}
+.tbl tr.me td{background:rgba(124,92,255,.09)}
+.tbl .pos{width:34px;font-weight:800;color:var(--dim)}
+.tbl .pos.m1{color:#fbbf24}.tbl .pos.m2{color:#cbd5e1}.tbl .pos.m3{color:#d97757}
+.tbl .who{font-weight:650}
+.tbl .who small{display:block;font-weight:400;color:var(--dim2);font-size:12px}
+.tbl .pc{font-weight:800;text-align:right;white-space:nowrap}
+.tbl .gr{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-weight:800;font-size:13px}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.foot{text-align:center;color:var(--dim2);font-size:13px;margin:40px 0 26px;padding-top:22px;border-top:1px solid var(--line)}
+.foot b{color:var(--dim);font-weight:650}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs .chip{cursor:pointer;flex-shrink:0;padding:8px 14px;font-size:13px}
+.tabs .chip.on{background:linear-gradient(135deg,var(--a1),var(--a2));color:#fff;border-color:transparent}
+.who-btn{display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:99px;background:var(--s1);border:1px solid var(--line);cursor:pointer;font-size:13.5px;font-weight:650;white-space:nowrap}
+.who-btn:hover{background:var(--s2)}
+.who-btn .av{width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,var(--a1),var(--a2));display:grid;place-items:center;font-size:11px;font-weight:800;color:#fff;flex-shrink:0}
+@media(max-width:640px){ .who-btn span.nm{max-width:78px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} }
 .fade{animation:fade .3s ease}
 @keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 
 @media(max-width:640px){
-  .wrap{padding:0 14px}
-  .pad{padding:18px}
-  .qtext{font-size:16.5px}
-  .opt{font-size:15px;padding:13px 14px;gap:11px}
+  body{padding-bottom:0}
+  .wrap{padding:0 12px}
+  .pad{padding:16px 15px}
+  .qtext{font-size:17px}
+  .opt{font-size:15.5px;padding:15px 14px;gap:12px;border-radius:15px}
+  .opt .bx{width:30px;height:30px;font-size:13.5px}
   .two{grid-template-columns:1fr}
   .grid{grid-template-columns:1fr}
-  .bar{top:60px}
-  .topbar .wrap{height:60px}
-  .nav .btn{flex:1 1 100%}
+  .bar{top:56px;padding:10px 0 11px}
+  .topbar .wrap{height:56px;gap:8px}
   .logo small{display:none}
-  pre.code{font-size:12.5px;padding:13px 14px}
+  .logo .mark{width:34px;height:34px;font-size:17px}
+  .logo b{font-size:15.5px}
+  .hero{margin:22px 0 18px}
+  .sect{margin:24px 0 12px}
+  pre.code{font-size:12.5px;padding:13px 14px;border-radius:11px}
+  .btn{padding:13px 16px;min-height:48px}
+  .btn.sm{min-height:40px}
+  .tiles{grid-template-columns:1fr 1fr;gap:10px}
+  .tile{padding:14px 13px}
+  .tile b{font-size:14.5px;margin:6px 0 2px}
+  .tile span{font-size:12px}
+  .kpis{grid-template-columns:1fr 1fr;gap:9px}
+  .hint{display:none}
+
+  /* панель ответа липнет к низу экрана — большим пальцем достаётся */
+  #qcard{padding-bottom:12px}
+  .nav{
+    position:sticky; bottom:0; z-index:25; margin:18px -15px 0;
+    padding:11px 15px calc(11px + env(safe-area-inset-bottom));
+    background:var(--topbar); backdrop-filter:blur(16px);
+    border-top:1px solid var(--line); gap:8px;
+  }
+  .nav .go{flex:1 1 100%; order:-1; min-height:54px}
+  .nav .btn{flex:1 1 0; min-width:0; padding:12px 8px; font-size:14px}
+  #toast{bottom:calc(84px + env(safe-area-inset-bottom))}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -308,7 +407,7 @@ details.qed .body{padding:18px 16px}
     <div><b>Тренажёр тестов</b><small id="sub">библиотека</small></div>
   </div>
   <div class="spacer"></div>
-  <div id="topact"></div>
+  <div id="topact" style="display:flex;gap:8px;align-items:center"></div>
 </div></div>
 
 <div class="wrap"><div id="view"></div></div>
@@ -344,19 +443,55 @@ function hl(src){
 const mdi=s=>esc(s).replace(/`([^`]+)`/g,'<code class="inl">$1</code>').replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>');
 const codeBlock=c=>c&&c.trim()?'<pre class="code">'+hl(c.replace(/\s+$/,''))+'</pre>':'';
 
-/* ================= хранилище ================= */
+/* ================= хранилище и профили ================= */
 const KEY='quizhub.v1';
-let DB={tests:[],stats:{}};
+let DB={v:2,tests:[],profiles:[],cur:null,stats:{},runs:{},imported:[]};
 function load(){
-  try{const r=localStorage.getItem(KEY); if(r)DB=JSON.parse(r);}catch(e){console.warn('storage',e)}
-  if(!DB.tests)DB.tests=[]; if(!DB.stats)DB.stats={};
+  try{const r=localStorage.getItem(KEY); if(r)DB=Object.assign(DB,JSON.parse(r));}catch(e){console.warn('storage',e)}
+  DB.tests=DB.tests||[]; DB.profiles=DB.profiles||[]; DB.runs=DB.runs||{}; DB.imported=DB.imported||[];
+  if(DB.v!==2){                       // старая версия: оценки лежали плоско, без профилей
+    const old=DB.stats||{}; DB.stats={};
+    DB.v=2; ensureProfile();
+    DB.stats[DB.cur]=old;
+  }
+  DB.stats=DB.stats||{}; ensureProfile();
+}
+function ensureProfile(){
+  if(!DB.profiles.length) DB.profiles=[{id:uid(),name:'Гость 1',d:Date.now()}];
+  if(!DB.profiles.some(p=>p.id===DB.cur)) DB.cur=DB.profiles[0].id;
+  DB.stats[DB.cur]=DB.stats[DB.cur]||{};
 }
 function save(){
   try{localStorage.setItem(KEY,JSON.stringify(DB));}
-  catch(e){toast('⚠️ Не удалось сохранить (нет доступа к хранилищу)')}
+  catch(e){toast('⚠️ Не влезло в память браузера')}
 }
+const me=()=>DB.profiles.find(p=>p.id===DB.cur)||DB.profiles[0];
+const ST=(pid)=>(DB.stats[pid||DB.cur]=DB.stats[pid||DB.cur]||{});
+const RUNS=()=>(DB.runs[DB.cur]=DB.runs[DB.cur]||{});
+const initials=n=>n.replace(/[^\p{L}\p{N} ]/gu,'').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase()||'?';
 const findTest=id=>allTests().find(t=>t.id===id);
 const qCount=t=>t.questions.length;
+
+function switchProfile(id){ DB.cur=id; ensureProfile(); save(); toast('👤 '+me().name); render(); }
+function addProfile(){
+  const n=(prompt('Имя профиля:','Гость '+(DB.profiles.length+1))||'').trim();
+  if(!n) return;
+  const p={id:uid(),name:n.slice(0,30),d:Date.now()};
+  DB.profiles.push(p); DB.cur=p.id; ensureProfile(); save(); render(); toast('Профиль создан');
+}
+function renameProfile(id){
+  const p=DB.profiles.find(x=>x.id===id); if(!p) return;
+  const n=(prompt('Новое имя:',p.name)||'').trim(); if(!n) return;
+  p.name=n.slice(0,30); save(); render();
+}
+function delProfile(id){
+  if(DB.profiles.length<2) return toast('Последний профиль удалить нельзя');
+  const p=DB.profiles.find(x=>x.id===id);
+  if(!confirm('Удалить профиль «'+p.name+'» вместе со всеми его оценками?')) return;
+  DB.profiles=DB.profiles.filter(x=>x.id!==id);
+  delete DB.stats[id]; delete DB.runs[id];
+  ensureProfile(); save(); render();
+}
 
 /* ================= фон: хлопья, липнут к курсору ================= */
 (function flakes(){
@@ -381,6 +516,15 @@ const qCount=t=>t.questions.length;
   addEventListener('mouseout',()=>{mx=my=-1e4},{passive:true});
   reset();
   const LINK=118, GRAB=190;
+  let DOT='214,224,255', DOTOP=.55, LNK='150,170,255';
+  function readTheme(){
+    const c=getComputedStyle(document.documentElement);
+    DOT=c.getPropertyValue('--dot').trim()||DOT;
+    DOTOP=parseFloat(c.getPropertyValue('--dotop'))||DOTOP;
+    LNK=c.getPropertyValue('--lnk').trim()||LNK;
+  }
+  window.onThemeChange=()=>setTimeout(readTheme,0);
+  readTheme();
   function tick(){
     cx.clearRect(0,0,W,H);
     for(const p of P){
@@ -392,16 +536,16 @@ const qCount=t=>t.questions.length;
       const dx=p.x-mx, dy=p.y-my, d=Math.hypot(dx,dy);
       if(d<GRAB){ /* тянутся к мушке */
         p.x-=dx/d*.45; p.y-=dy/d*.45;
-        cx.strokeStyle='rgba(124,92,255,'+(.55*(1-d/GRAB))+')';
+        cx.strokeStyle='rgba(124,92,255,'+(DOTOP*(1-d/GRAB))+')';
         cx.lineWidth=1; cx.beginPath(); cx.moveTo(p.x,p.y); cx.lineTo(mx,my); cx.stroke();
       }
-      cx.fillStyle='rgba(214,224,255,'+p.o+')';
+      cx.fillStyle='rgba('+DOT+','+p.o+')';
       cx.beginPath(); cx.arc(p.x,p.y,p.r,0,6.284); cx.fill();
     }
     for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){
       const a=P[i],b=P[j],d=Math.hypot(a.x-b.x,a.y-b.y);
       if(d<LINK){
-        cx.strokeStyle='rgba(150,170,255,'+(.17*(1-d/LINK))+')';
+        cx.strokeStyle='rgba('+LNK+','+(.17*(1-d/LINK))+')';
         cx.lineWidth=.8; cx.beginPath(); cx.moveTo(a.x,a.y); cx.lineTo(b.x,b.y); cx.stroke();
       }
     }
@@ -485,25 +629,37 @@ const isEdited=id=>isShared(id)&&DB.tests.some(t=>t.id===id);
 /* ================= роутер ================= */
 let V='lib', VP=null;
 function go(v,p){ V=v; VP=p; render(); scrollTo({top:0,behavior:'instant'}); }
-function render(){
-  const sub={lib:'библиотека',setup:'настройка',quiz:'тест идёт',res:'результат',edit:'редактор'}[V];
-  $('#sub').textContent=sub;
-  $('#topact').innerHTML=
-    V==='lib' ? '<button class="btn sm" onclick="importFile()">📥 Импорт</button>'
-    : V==='quiz' ? '<button class="btn sm d" onclick="quitQuiz()">Выйти</button>'
-    : '<button class="btn sm" onclick="go(\'lib\')">← К тестам</button>';
-  const v=$('#view'); v.className='fade';
-  ({lib:viewLib,setup:viewSetup,quiz:viewQuiz,res:viewRes,edit:viewEdit})[V]();
+const THEMES={auto:['🌗','Как в системе'],dark:['🌙','Тёмная'],light:['☀️','Светлая']};
+function cycleTheme(){
+  const o=['auto','dark','light'], m=themeMode(), n=o[(o.indexOf(m)+1)%3];
+  themeMode(n); render(); toast(THEMES[n][0]+' Тема: '+THEMES[n][1].toLowerCase());
 }
+function render(){
+  const sub={lib:'библиотека',setup:'настройка',quiz:'тест идёт',res:'результат',top:'рейтинг',prof:'профили',edit:'редактор'}[V];
+  $('#sub').textContent=sub;
+  const th=THEMES[themeMode()];
+  const who=me();
+  $('#topact').innerHTML= V==='quiz'
+    ? '<button class="btn sm d" onclick="quitQuiz()">Выйти</button>'
+    : `<button class="btn sm ico" title="Тема: ${th[1]}" onclick="cycleTheme()">${th[0]}</button>
+       ${V==='lib'?`<button class="btn sm ico" title="Рейтинг" onclick="go('top')">🏆</button>`
+                  :`<button class="btn sm" onclick="go('lib')">← Тесты</button>`}
+       <div class="who-btn" onclick="go('prof')" title="Профиль">
+         <span class="av">${esc(initials(who.name))}</span><span class="nm">${esc(who.name)}</span></div>`;
+  const v=$('#view'); v.className='fade';
+  ({lib:viewLib,setup:viewSetup,quiz:viewQuiz,res:viewRes,top:viewTop,prof:viewProf,edit:viewEdit})[V]();
+}
+const FOOT=`<div class="foot">Сделано <b>Юникаром Юнхардом</b></div>`;
 
 /* ================= библиотека ================= */
 const gradeOf=p=>p>=90?'5':p>=80?'4':p>=50?'3':'2';
 const bandOf=p=>p>=80?'ok':p>=50?'wr':'bd';
 function viewLib(){
-  const list=allTests();
+  const list=allTests(), S9=ST(), rn=RUNS();
   const cards=list.map(t=>{
-    const st=DB.stats[t.id];
+    const st=S9[t.id];
     const best=st?Math.round(st.best):null;
+    const run=rn[t.id];
     return `<div class="card tcard" style="--acc:${t.acc||ACCENTS[0]}" onclick="go('setup','${t.id}')">
       <div class="glow"></div>
       <div class="emo">${esc(t.emoji||'📘')}</div>
@@ -511,51 +667,50 @@ function viewLib(){
       <div class="ds">${esc(t.desc||'Без описания')}</div>
       <div class="chips">
         <span class="chip">📋 ${plural(qCount(t),'вопрос','вопроса','вопросов')}</span>
-        ${isShared(t.id)?`<span class="chip" title="Общий тест группы">🌐 общий</span>`:''}
-        ${isEdited(t.id)?`<span class="chip wr" title="У тебя своя правка поверх общей версии">✏️ изменён</span>`:''}
         ${best!==null?`<span class="chip ${bandOf(best)}">🏆 ${best}%</span>`:''}
         ${st?`<span class="chip">🔁 ${plural(st.runs,'проход','прохода','проходов')}</span>`:''}
+        ${run?`<span class="chip wr">⏸ на ${run.i+1}-м вопросе</span>`:''}
       </div>
       <div class="row" onclick="event.stopPropagation()">
-        <button class="btn p sm" onclick="go('setup','${t.id}')">▶ Начать</button>
-        <button class="btn sm ico" title="Редактировать" onclick="go('edit','${t.id}')">✏️</button>
-        <button class="btn sm ico" title="Скачать .json" onclick="exportTest('${t.id}')">⬇</button>
+        ${run?`<button class="btn p sm" onclick="resumeRun('${t.id}')">▶ Продолжить</button>
+               <button class="btn sm" onclick="go('setup','${t.id}')">Заново</button>`
+             :`<button class="btn p sm" onclick="go('setup','${t.id}')">▶ Начать</button>`}
+        ${EDITOR?`<button class="btn sm ico" title="Редактировать" onclick="go('edit','${t.id}')">✏️</button>
+                  <button class="btn sm ico" title="Скачать .json" onclick="exportTest('${t.id}')">⬇</button>`:''}
       </div>
     </div>`;
   }).join('');
 
-  const runs=Object.values(DB.stats);
-  const total=runs.reduce((s,x)=>s+x.runs,0);
-  const hist=runs.flatMap(x=>x.hist||[]);
+  const rs=Object.values(S9);
+  const total=rs.reduce((s,x)=>s+x.runs,0);
+  const hist=rs.flatMap(x=>x.hist||[]);
   const avg=hist.length?Math.round(hist.reduce((s,h)=>s+h.p,0)/hist.length):0;
   const strip=total?`
     <div class="kpis" style="margin:0 0 26px">
       <div class="kpi"><b>${total}</b><span>попыток</span></div>
       <div class="kpi"><b style="color:${avg>=80?'var(--ok)':avg>=50?'var(--warn)':'var(--bad)'}">${avg}%</b><span>средний балл</span></div>
-      <div class="kpi"><b>${Math.round(Math.max(0,...runs.map(x=>x.best)))}%</b><span>рекорд</span></div>
-      <div class="kpi"><b>${runs.length}</b><span>тестов начато</span></div>
+      <div class="kpi"><b>${Math.round(Math.max(0,...rs.map(x=>x.best)))}%</b><span>рекорд</span></div>
+      <div class="kpi"><b>${rs.length}</b><span>тестов пройдено</span></div>
     </div>`:'';
 
   $('#view').innerHTML=`
     <div class="hero">
       <h1>Готовься к тестам красиво</h1>
-      <p>Общие тесты группы + свои собственные. Код прямо в вопросах, разбор ошибок и история оценок.</p>
+      <p>Привет, ${esc(me().name)}. Тренируйся, смотри разбор ошибок и следи за своими оценками.</p>
     </div>
     ${strip}
     ${loadErr?`<div class="card pad" style="margin-bottom:18px;border-color:rgba(251,191,36,.35)">
-      ⚠️ Общие тесты не загрузились (<code class="inl">${esc(loadErr)}</code>).
-      Если открыл файл напрямую с диска — нужен сайт или локальный сервер. Свои тесты работают как обычно.</div>`:''}
+      ⚠️ Тесты не загрузились (<code class="inl">${esc(loadErr)}</code>). Обнови страницу.</div>`:''}
     <div class="sect"><h2>Тесты</h2><div class="ln"></div>
       <span class="chip">${plural(list.length,'тест','теста','тестов')}</span></div>
-    <div class="grid">${cards}
-      <div class="newcard" onclick="newTest()">
-        <div class="pl">＋</div><b>Создать тест</b>
-        <span style="font-size:13px">или перетащи сюда .json</span>
-      </div>
-    </div>
-    <p style="color:var(--dim2);font-size:12.5px;text-align:center;margin:34px 0 10px">
-      🌐 общие тесты приходят с сайта, свои и все оценки хранятся в этом браузере.<br>
-      Чтобы добавить тест всей группе — скачай ⬇ и залей файл в папку <code class="inl">tests/</code> репозитория.</p>`;
+    ${list.length||EDITOR?`<div class="grid">${cards}
+        ${EDITOR?`<div class="newcard" onclick="newTest()"><div class="pl">＋</div><b>Создать тест</b>
+          <span style="font-size:13px">режим редактора</span></div>`:''}
+      </div>`:`
+      <div class="card pad empty"><div class="e">📭</div>
+        <b style="font-size:17px">Тестов пока нет</b>
+        <p style="margin-top:8px">Здесь появятся тесты, как только их добавят.</p></div>`}
+    ${FOOT}`;
 }
 /* ссылка вида ?t=py-base открывает конкретный тест */
 function openDeepLink(){
@@ -578,7 +733,7 @@ function viewSetup(id){
      <b>В тесте пока нет вопросов</b><p style="margin:8px 0 18px">Добавь их в редакторе.</p>
      <button class="btn p" onclick="go('edit','${t.id}')">✏️ Открыть редактор</button></div>`;
   cfg.count=Math.min(cfg.count,n);
-  const st=DB.stats[t.id];
+  const st=ST()[t.id];
   $('#view').innerHTML=`
     <div class="card pad" style="margin:26px 0 16px;position:relative;overflow:hidden">
       <div class="glow" style="position:absolute;width:220px;height:220px;right:-70px;top:-90px;border-radius:50%;background:${t.acc||ACCENTS[0]};filter:blur(70px);opacity:.28"></div>
@@ -629,18 +784,17 @@ function viewSetup(id){
         <span class="lb">🎲 Перемешать ответы<small>Чтобы не запоминать «правильный — второй»</small></span></label>
     </div>
 
+    ${RUNS()[t.id]?`<button class="btn g wide" style="padding:16px;font-size:16.5px;margin-bottom:10px"
+        onclick="resumeRun('${t.id}')">⏸ Продолжить с ${RUNS()[t.id].i+1}-го вопроса</button>`:''}
     <button class="btn p wide" style="padding:16px;font-size:16.5px" onclick="startQuiz()">▶ Поехали</button>
-    <div style="display:flex;gap:10px;margin-top:10px">
-      <button class="btn" style="flex:1" onclick="go('edit','${t.id}')">✏️ Редактировать</button>
-      <button class="btn" style="flex:1" onclick="exportTest('${t.id}')">⬇ Скачать</button>
-    </div>`;
+    ${FOOT}`;
 }
 function setCfg(k,v,quiet){ cfg[k]=v; if(!quiet)viewSetup(); }
 
 /* ================= история оценок ================= */
 const fmtDate=ms=>new Date(ms).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
 function histBlock(id,limit=8){
-  const st=DB.stats[id]; const h=(st&&st.hist)||[];
+  const st=ST()[id]; const h=(st&&st.hist)||[];
   if(!h.length) return '';
   const avg=Math.round(h.reduce((s,x)=>s+x.p,0)/h.length);
   const rows=h.slice(0,limit).map(x=>`
@@ -666,7 +820,7 @@ function histBlock(id,limit=8){
 }
 function resetStats(id){
   if(!confirm('Удалить всю историю оценок по этому тесту?')) return;
-  delete DB.stats[id]; save(); toast('История очищена'); render();
+  delete ST()[id]; delete RUNS()[id]; save(); toast('История очищена'); render();
 }
 /* ================= прохождение ================= */
 let S=null;
@@ -683,10 +837,36 @@ function startQuiz(list){
     if(cfg.limited) qs=qs.slice(0,cfg.count);
   }
   if(cfg.sha) qs=qs.map(q=>({...q,opts:shuffle(q.opts)}));
-  S={t,qs,i:0,ans:{},res:{},mode:cfg.mode,t0:Date.now(),flash:0};
+  S={t,qs,i:0,ans:{},res:{},mode:cfg.mode,t0:Date.now(),el:0};
+  delete RUNS()[t.id]; save();
   go('quiz');
 }
-function quitQuiz(){ if(confirm('Выйти? Прогресс не сохранится.')) go('lib'); }
+/* ---- недопройденный тест переживает закрытие вкладки ---- */
+function saveRun(){
+  if(!S) return;
+  RUNS()[S.t.id]={qs:S.qs,i:S.i,ans:S.ans,res:S.res,mode:S.mode,el:elapsed(),d:Date.now()};
+  save();
+}
+const elapsed=()=>S.el+Math.round((Date.now()-S.t0)/1000);
+function resumeRun(tid){
+  const r=RUNS()[tid], t=findTest(tid);
+  if(!r||!t) return toast('Продолжить нечего');
+  S={t,qs:r.qs,i:r.i,ans:r.ans,res:r.res,mode:r.mode,t0:Date.now(),el:r.el||0};
+  V='quiz'; VP=tid; render(); scrollTo({top:0});
+}
+function quitQuiz(){
+  if(!confirm('Выйти из теста? Прогресс сохранится — потом продолжишь с этого места.')) return;
+  saveRun(); go('lib');
+}
+addEventListener('beforeunload',()=>{ if(V==='quiz'&&S) saveRun(); });
+
+/* ---- мемчики в фидбеке ---- */
+const MEM_OK=['Красава 🔥','Изи катка 😎','Так держать!','+1 к стипендии 💸','Чётко, как по учебнику 📗',
+  'Мозг в тонусе ✅','Препод бы прослезился 🥲','Вот это уровень 💪','Гуглить не пришлось 😏','Автомат близко 🎯'];
+const MEM_NO=['Мимо кассы 😅','Бывает, зубрим дальше 📚','Это не оно 🙃','Тут учебник плачет 📕',
+  'Почти... но нет 😄','Осечка вышла 🤏','Препод такое не простит 😬','Ещё разок глянь 👀',
+  'Стипендия помахала ручкой 👋','Не паникуем, это тренировка 🧘'];
+const pick1=a=>a[Math.random()*a.length|0];
 
 function viewQuiz(){
   const {qs,i}=S, q=qs[i], done=S.res[i]!==undefined, sel=S.ans[i]||[];
@@ -709,14 +889,16 @@ function viewQuiz(){
   let fb='';
   if(done){
     const ok=S.res[i];
-    fb=`<div class="fb ${ok?'y':'n'}"><span class="i">${ok?'✅':'❌'}</span><span>${ok?'Верно! Идём дальше.':
-      'Мимо. Правильный ответ подсвечен зелёным — посмотри и запомни.'}</span></div>`;
+    S.meme=S.meme||{};
+    S.meme[i]=S.meme[i]||pick1(ok?MEM_OK:MEM_NO);   // фраза не скачет при перерисовке
+    fb=`<div class="fb ${ok?'y':'n'}"><span class="i">${ok?'✅':'❌'}</span><span>${esc(S.meme[i])}
+      <small>${ok?'Ответ засчитан.':'Правильный подсвечен зелёным — глянь и запомни.'}</small></span></div>`;
   }
   const last=i===qs.length-1;
   const canFinish=S.mode==='exam' ? true : (answered===qs.length||last);
   const mainBtn = done||S.mode==='exam'
-    ? (last?'':`<button class="btn p" onclick="nextQ()">Далее →</button>`)
-    : `<button class="btn p" onclick="checkQ()">Проверить</button>`;
+    ? (last?'':`<button class="btn p go" onclick="nextQ()">Далее →</button>`)
+    : `<button class="btn p go" onclick="checkQ()">Проверить</button>`;
 
   $('#view').innerHTML=`
   <div class="bar"><div class="in">
@@ -740,10 +922,10 @@ function viewQuiz(){
     <div class="opts">${opts}</div>
     ${fb}
     <div class="nav">
-      <button class="btn" onclick="prevQ()" ${i?'':'disabled'}>←</button>
-      <button class="btn" onclick="skipQ()">Пропустить</button>
       ${mainBtn}
       ${canFinish?`<button class="btn g" onclick="finish()">🏁 Завершить</button>`:''}
+      <button class="btn" onclick="skipQ()">Пропустить</button>
+      <button class="btn" onclick="prevQ()" ${i?'':'disabled'}>← Назад</button>
     </div>
     <div class="hint">Цифры <kbd>1</kbd>…<kbd>9</kbd> — выбор · <kbd>Enter</kbd> — дальше · <kbd>←</kbd> <kbd>→</kbd> — навигация</div>
   </div>`;
@@ -754,17 +936,17 @@ function pick(k){
   S.ans[i]= q.type==='multi'
     ? (cur.includes(k)?cur.filter(x=>x!==k):[...cur,k])
     : [k];
-  viewQuiz();
+  viewQuiz(); saveRun();
 }
 function checkQ(){
   const {i,qs}=S;
   if(!(S.ans[i]||[]).length) return toast('Сначала выбери ответ');
   S.res[i]=isOk(qs[i],S.ans[i]);
-  viewQuiz();
+  viewQuiz(); saveRun();
   if(S.res[i] && i<qs.length-1) setTimeout(()=>{ if(S&&V==='quiz'&&S.i===i) nextQ(); },620);
 }
-function nextQ(){ if(S.i<S.qs.length-1){S.i++;viewQuiz();scrollTo({top:0,behavior:'smooth'})} }
-function prevQ(){ if(S.i>0){S.i--;viewQuiz();scrollTo({top:0,behavior:'smooth'})} }
+function nextQ(){ if(S.i<S.qs.length-1){S.i++;viewQuiz();saveRun();scrollTo({top:0,behavior:'smooth'})} }
+function prevQ(){ if(S.i>0){S.i--;viewQuiz();saveRun();scrollTo({top:0,behavior:'smooth'})} }
 function skipQ(){
   const seen=S.mode==='exam'?S.ans:S.res;
   for(let d=1;d<=S.qs.length;d++){
@@ -780,14 +962,15 @@ function finish(){
   const un=S.qs.length-Object.keys(S.res).length;
   if(un>0 && !confirm(`Без ответа: ${un}. Всё равно завершить?`)) return;
   S.qs.forEach((q,k)=>{ if(S.res[k]===undefined) S.res[k]=false; });
-  S.secs=Math.round((Date.now()-S.t0)/1000);
+  S.secs=elapsed();
   const ok=Object.values(S.res).filter(Boolean).length, pct=ok/S.qs.length*100;
-  const st=DB.stats[S.t.id]||{best:0,runs:0,hist:[]};
+  const st=ST()[S.t.id]||{best:0,runs:0,hist:[]};
   S.prevBest=st.best;
-  DB.stats[S.t.id]={
+  ST()[S.t.id]={
     best:Math.max(st.best,pct), runs:st.runs+1, last:Date.now(),
     hist:[{d:Date.now(),p:pct,ok,n:S.qs.length,mode:S.mode,secs:S.secs},...(st.hist||[])].slice(0,30)
   };
+  delete RUNS()[S.t.id];             // тест дошёл до конца — продолжать нечего
   save(); go('res');
 }
 /* ================= результат ================= */
@@ -850,6 +1033,159 @@ function viewRes(){
 }
 function retry(){ VP=S.t.id; startQuiz(); }
 function redoWrong(){ startQuiz(S.qs.filter((q,k)=>!S.res[k])); }
+
+/* ================= профили ================= */
+function viewProf(){
+  const rows=DB.profiles.map(p=>{
+    const st=DB.stats[p.id]||{};
+    const h=Object.values(st).flatMap(x=>x.hist||[]);
+    const avg=h.length?Math.round(h.reduce((s,x)=>s+x.p,0)/h.length):null;
+    const cur=p.id===DB.cur;
+    return `<div class="card" style="padding:16px;margin-bottom:10px;display:flex;align-items:center;gap:13px;flex-wrap:wrap;
+              ${cur?'border-color:var(--a1);box-shadow:0 0 0 3px rgba(124,92,255,.12)':''}">
+      <span class="av" style="width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--a1),var(--a2));
+        display:grid;place-items:center;font-weight:800;color:#fff;flex-shrink:0">${esc(initials(p.name))}</span>
+      <div style="flex:1;min-width:130px">
+        <b style="font-size:16px">${esc(p.name)}</b>${cur?' <span class="chip ok">это ты</span>':''}
+        <div style="color:var(--dim);font-size:13px">
+          ${h.length?`${plural(h.length,'попытка','попытки','попыток')} · средний ${avg}%`:'ещё не проходил тесты'}</div>
+      </div>
+      <div style="display:flex;gap:7px">
+        ${cur?'':`<button class="btn sm p" onclick="switchProfile('${p.id}')">Войти</button>`}
+        <button class="btn sm ico" title="Переименовать" onclick="renameProfile('${p.id}')">✏️</button>
+        <button class="btn sm ico d" title="Удалить" onclick="delProfile('${p.id}')">🗑</button>
+      </div>
+    </div>`;
+  }).join('');
+  $('#view').innerHTML=`
+    <div class="hero" style="margin:26px 0 20px"><h1 style="font-size:clamp(24px,5vw,34px)">Профили</h1>
+      <p>Один телефон или компьютер — несколько человек. У каждого свои оценки и свой недопройденный тест.</p></div>
+    ${rows}
+    <button class="btn wide" style="border-style:dashed;padding:15px;margin-top:6px" onclick="addProfile()">＋ Новый профиль</button>
+    <div class="sect"><h2>Данные</h2><div class="ln"></div></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn" style="flex:1 1 200px" onclick="exportCSV()">⬇ Выгрузить оценки в Excel</button>
+      <button class="btn" style="flex:1 1 200px" onclick="$('#fileinp').click()">📥 Загрузить чужие оценки</button>
+    </div>
+    <p style="color:var(--dim2);font-size:12.5px;margin-top:12px">
+      Файл открывается в Excel как таблица. Собери такие файлы с одногруппников и загрузи сюда —
+      они попадут в общий рейтинг.</p>
+    ${FOOT}`;
+}
+
+/* ================= рейтинг ================= */
+let topTest='all';
+function leaderRows(tid){
+  const out=[];
+  DB.profiles.forEach(p=>{
+    const st=DB.stats[p.id]||{};
+    if(tid==='all'){
+      const hs=Object.values(st).flatMap(x=>x.hist||[]);
+      if(hs.length) out.push({name:p.name,p:hs.reduce((s,x)=>s+x.p,0)/hs.length,
+        runs:hs.length,d:Math.max(...hs.map(x=>x.d)),mine:p.id===DB.cur});
+    }else if(st[tid]){
+      out.push({name:p.name,p:st[tid].best,runs:st[tid].runs,d:st[tid].last||0,mine:p.id===DB.cur});
+    }
+  });
+  DB.imported.forEach(r=>{
+    if(tid!=='all'&&r.tid!==tid) return;
+    const k=out.find(o=>o.name===r.name&&o.ext);
+    if(k){ k.p=Math.max(k.p,r.p); k.runs++; k.d=Math.max(k.d,r.d); }
+    else out.push({name:r.name,p:r.p,runs:1,d:r.d,ext:true});
+  });
+  return out.sort((a,b)=>b.p-a.p||b.runs-a.runs);
+}
+function viewTop(){
+  const tests=allTests();
+  const rows=leaderRows(topTest);
+  const body=rows.map((r,i)=>`
+    <tr class="${r.mine?'me':''}">
+      <td class="pos ${i<3?'m'+(i+1):''}">${i<3?['🥇','🥈','🥉'][i]:i+1}</td>
+      <td class="who">${esc(r.name)}${r.ext?' <span class="chip" style="padding:2px 7px;font-size:10px">импорт</span>':''}
+        <small>${plural(r.runs,'попытка','попытки','попыток')}${r.d?' · '+fmtDate(r.d):''}</small></td>
+      <td><span class="gr" style="background:rgba(${r.p>=80?'52,211,153':r.p>=50?'251,191,36':'251,113,133'},.18);
+        color:var(--${bandOf(r.p)==='ok'?'ok':bandOf(r.p)==='wr'?'warn':'bad'})">${gradeOf(r.p)}</span></td>
+      <td class="pc">${Math.round(r.p)}%</td>
+    </tr>`).join('');
+  $('#view').innerHTML=`
+    <div class="hero" style="margin:26px 0 20px"><h1 style="font-size:clamp(24px,5vw,34px)">🏆 Рейтинг</h1>
+      <p>Лучшие результаты по каждому тесту.</p></div>
+    <div class="tabs">
+      <span class="chip ${topTest==='all'?'on':''}" onclick="topTest='all';viewTop()">Общий зачёт</span>
+      ${tests.map(t=>`<span class="chip ${topTest===t.id?'on':''}" onclick="topTest='${t.id}';viewTop()">${esc(t.emoji||'📘')} ${esc(t.title)}</span>`).join('')}
+    </div>
+    <div class="card pad">
+      ${rows.length?`<div class="scroll"><table class="tbl">
+        <thead><tr><th></th><th>Кто</th><th>Оценка</th><th style="text-align:right">Результат</th></tr></thead>
+        <tbody>${body}</tbody></table></div>`
+      :`<div class="empty"><div class="e">🫥</div><b>Пока пусто</b>
+         <p style="margin-top:8px">Пройди тест — попадёшь в таблицу.</p></div>`}
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+      <button class="btn" style="flex:1 1 200px" onclick="exportCSV()">⬇ Выгрузить в Excel</button>
+      <button class="btn" style="flex:1 1 200px" onclick="$('#fileinp').click()">📥 Загрузить чужие оценки</button>
+    </div>
+    ${FOOT}`;
+}
+
+/* ================= Excel (CSV) ================= */
+const CSVH=['Профиль','Тест','ID теста','Оценка','Процент','Верно','Всего','Режим','Секунды','Дата'];
+const csvCell=v=>{v=String(v??'');return /[";\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+function exportCSV(){
+  const lines=[CSVH.join(';')];
+  DB.profiles.forEach(p=>{
+    const st=DB.stats[p.id]||{};
+    Object.entries(st).forEach(([tid,s])=>{
+      const t=findTest(tid);
+      (s.hist||[]).forEach(h=>lines.push([p.name,t?t.title:tid,tid,gradeOf(h.p),Math.round(h.p),
+        h.ok,h.n,h.mode==='exam'?'экзамен':'тренировка',h.secs,new Date(h.d).toLocaleString('ru-RU')].map(csvCell).join(';')));
+    });
+  });
+  if(lines.length===1) return toast('Пока нечего выгружать');
+  const blob=new Blob(['﻿'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download='оценки-'+me().name.replace(/[\\/:*?"<>|]/g,'_')+'.csv'; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  toast('⬇ Файл сохранён — открывается в Excel');
+}
+function parseCSV(txt){
+  const rows=[]; let row=[],cell='',q=false;
+  txt=txt.replace(/^﻿/,'');
+  for(let i=0;i<txt.length;i++){
+    const c=txt[i];
+    if(q){ if(c==='"'){ if(txt[i+1]==='"'){cell+='"';i++} else q=false } else cell+=c }
+    else if(c==='"') q=true;
+    else if(c===';') { row.push(cell);cell='' }
+    else if(c==='\n'){ row.push(cell);rows.push(row);row=[];cell='' }
+    else if(c!=='\r') cell+=c;
+  }
+  if(cell||row.length){ row.push(cell); rows.push(row) }
+  return rows.filter(r=>r.length>1);
+}
+function importCSV(file){
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const rows=parseCSV(r.result);
+      const head=rows.shift().map(h=>h.trim().toLowerCase());
+      const ix=n=>head.indexOf(n);
+      const [iN,iT,iId,iP,iOk,iAll,iD]=['профиль','тест','id теста','процент','верно','всего','дата'].map(ix);
+      if(iN<0||iP<0) throw new Error('нет колонок «Профиль» и «Процент»');
+      let add=0;
+      rows.forEach(c=>{
+        const name=(c[iN]||'').trim(), p=parseFloat((c[iP]||'').replace(',','.'));
+        if(!name||isNaN(p)) return;
+        const rec={name,test:c[iT]||'',tid:c[iId]||'',p,ok:+c[iOk]||0,n:+c[iAll]||0,
+                   d:Date.parse(c[iD])||Date.now()};
+        const dup=DB.imported.some(x=>x.name===rec.name&&x.tid===rec.tid&&x.d===rec.d&&x.p===rec.p);
+        if(!dup){ DB.imported.push(rec); add++ }
+      });
+      save(); render();
+      toast(add?`✅ Добавлено записей: ${add}`:'Новых записей не нашлось');
+    }catch(e){ alert('Файл не подошёл: '+e.message) }
+  };
+  r.readAsText(file,'utf-8');
+}
 
 /* ================= клавиатура ================= */
 addEventListener('keydown',e=>{
@@ -1005,7 +1341,7 @@ function delTest(){
                  : 'Удалить тест «'+D.title+'» целиком? Это навсегда.';
   if(!confirm(q)) return;
   DB.tests=DB.tests.filter(t=>t.id!==D.id);
-  if(!shared) delete DB.stats[D.id];        // у общего теста историю оценок оставляем
+  if(!shared) delete ST()[D.id];        // у общего теста историю оценок оставляем
   save(); D=null; toast(shared?'Общая версия восстановлена':'Тест удалён'); go('lib');
 }
 
@@ -1020,7 +1356,8 @@ const strip=t=>({title:t.title,desc:t.desc,emoji:t.emoji,acc:t.acc,questions:t.q
 function exportTest(id){ const t=findTest(id); if(t){dl(strip(t),t.title);toast('⬇ Файл готов — отправь одногруппникам')} }
 function exportDraft(){ dl(strip(D),D.title||'тест'); }
 function importFile(){ $('#fileinp').click(); }
-$('#fileinp').onchange=e=>{ [...e.target.files].forEach(readTest); e.target.value=''; };
+const takeFile=f=>/\.csv$/i.test(f.name)?importCSV(f):(EDITOR?readTest(f):toast('Нужен файл .csv с оценками'));
+$('#fileinp').onchange=e=>{ [...e.target.files].forEach(takeFile); e.target.value=''; };
 function readTest(f){
   const r=new FileReader();
   r.onload=()=>{
@@ -1034,9 +1371,11 @@ function readTest(f){
 }
 addEventListener('dragover',e=>{e.preventDefault()});
 addEventListener('drop',e=>{ e.preventDefault();
-  [...e.dataTransfer.files].filter(f=>/\.json$/i.test(f.name)).forEach(readTest); });
+  [...e.dataTransfer.files].filter(f=>/\.(csv|json)$/i.test(f.name)).forEach(takeFile); });
 
 /* ================= старт ================= */
+/* редактор тестов спрятан от группы: открывается только ссылкой ?editor=1 */
+const EDITOR=new URLSearchParams(location.search).has('editor');
 load(); render();
 loadShared().then(()=>{ if(V==='lib')viewLib(); openDeepLink(); });
 
