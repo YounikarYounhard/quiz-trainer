@@ -405,8 +405,9 @@ const qCount=t=>t.questions.length;
         cx.lineWidth=.8; cx.beginPath(); cx.moveTo(a.x,a.y); cx.lineTo(b.x,b.y); cx.stroke();
       }
     }
-    requestAnimationFrame(tick);
+    if(!document.hidden) requestAnimationFrame(tick);   // в фоне не жжём батарею
   }
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden) tick() });
   tick();
 })();
 /* ====== импорт старого формата {text,type,options:["1) ..."],correct:["2"]} ====== */
