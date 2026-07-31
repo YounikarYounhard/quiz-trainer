@@ -1,0 +1,1958 @@
+{
+ "id": "py-base",
+ "title": "Программирование · Python",
+ "desc": "Функции, ООП, модули, исключения, преобразование типов и работа с файлами.",
+ "emoji": "🐍",
+ "acc": "linear-gradient(135deg,#7c5cff,#22d3ee)",
+ "questions": [
+  {
+   "q": "Какая инструкция используется в Python для определения функций?",
+   "code": "",
+   "type": "single",
+   "opts": [
+    {
+     "t": "df",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "def",
+     "code": "",
+     "ok": true
+    },
+    {
+     "t": "dfn",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "define",
+     "code": "",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "q": "Что возвращает функция, в которой отсутствует инструкция `return`?",
+   "code": "",
+   "type": "single",
+   "opts": [
+    {
+     "t": "объект функции",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "None",
+     "code": "",
+     "ok": true
+    },
+    {
+     "t": "False",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "ничего",
+     "code": "",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "q": "Что будет выведено на экран в результате выполнения кода?",
+   "code": "def my_func():\n    print(True)\n\nmy_func()",
+   "type": "single",
+   "opts": [
+    {
+     "t": "None",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "ничего",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "True",
+     "code": "",
+     "ok": true
+    },
+    {
+     "t": "ошибка",
+     "code": "",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "q": "Что будет выведено на экран в результате выполнения кода?",
+   "code": "def my_func_1():\n    print(1, end=' ')\n\nmy_func_1()\n\ndef my_func_2():\n    print(2, end=' ')\n\nmy_func_2()",
+   "type": "single",
+   "opts": [
+    {
+     "t": "1 2",
+     "code": "",
+     "ok": true
+    },
+    {
+     "t": "2 1",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "1",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "ошибка",
+     "code": "",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "q": "Что будет выведено на экран в результате выполнения кода?",
+   "code": "def my_func_1():\n    print(1, end=' ')\n    my_func_2()\n\ndef my_func_2():\n    print(2, end=' ')\n    my_func_1()",
+   "type": "single",
+   "opts": [
+    {
+     "t": "1 2",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "2 1",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "1",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "ошибка",
+     "code": "",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "q": "Что будет выведено на экран в результате выполнения кода?",
+   "code": "def f1(a, b):\n    return a + b\n\ndef f2(a, b=3, c=4):\n    return a + b + c\n\nres = f1(1, 2) + f2(5, 5)\nprint(res)",
+   "type": "single",
+   "opts": [
+    {
+     "t": "17",
+     "code": "",
+     "ok": true
+    },
+    {
+     "t": "16",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "15",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "ошибка",
+     "code": "",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "q": "Выберите верные варианты вызова функции (выберите 2 правильные варианта):",
+   "code": "def func(x, y, z):\n    return x + y + z",
+   "type": "multi",
+   "opts": [
+    {
+     "t": "func(2, 3, z=5)",
+     "code": "",
+     "ok": true
+    },
+    {
+     "t": "func(8, 5)",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "func(8, 3, 5, 6)",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "func(8, 3, 5)",
+     "code": "",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "q": "Что будет выведено на экран в результате выполнения кода?",
+   "code": "def f1(a, b=2):\n    return a + b\n\ndef f2(a, b, c=3):\n    return a + b + c\n\nres = f1(2) + f2(3, 4, c=5)\nprint(res)",
+   "type": "single",
+   "opts": [
+    {
+     "t": "14",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "15",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "16",
+     "code": "",
+     "ok": true
+    },
+    {
+     "t": "ошибка",
+     "code": "",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "q": "Какой из предложенных вариантов заголовка функции может использоваться для определения функции, принимающей переменное число аргументов?",
+   "code": "",
+   "type": "single",
+   "opts": [
+    {
+     "t": "def func_name(*args):",
+     "code": "",
+     "ok": true
+    },
+    {
+     "t": "def func_name(arg1, arg2, ...):",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "def func_name(**args):",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "все вышеуказанные",
+     "code": "",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "q": "Что будет выведено на экран в результате выполнения кода?",
+   "code": "def f1(a, *b):\n    return a + b\n\nprint(f1(1, 2, 3))",
+   "type": "single",
+   "opts": [
+    {
+     "t": "6",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "[1, 2, 3]",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "(1, 2, 3)",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "ошибка",
+     "code": "",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "q": "Выберите верные варианты вызова функции (выберите 2 правильные варианта):",
+   "code": "def func(x, *y, z):\n    pass",
+   "type": "multi",
+   "opts": [
+    {
+     "t": "func(1, 2, z=3)",
+     "code": "",
+     "ok": true
+    },
+    {
+     "t": "func(1, 2, 4, z=3)",
+     "code": "",
+     "ok": true
+    },
+    {
+     "t": "func(1, 3)",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "func(1)",
+     "code": "",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "q": "Что будет выведено на экран в результате выполнения кода?",
+   "code": "x = 10\n\ndef func():\n    global x\n    x = 20\n\nfunc()\nprint(x)",
+   "type": "single",
+   "opts": [
+    {
+     "t": "10",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "20",
+     "code": "",
+     "ok": true
+    },
+    {
+     "t": "30",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "ошибка",
+     "code": "",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "q": "Что будет выведено на экран в результате выполнения кода?",
+   "code": "def func1():\n    x = 20\n    return x\n\ndef func2():\n    x = 30\n    print(x)\n\nfunc1()\nfunc2()",
+   "type": "single",
+   "opts": [
+    {
+     "t": "20",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "30",
+     "code": "",
+     "ok": true
+    },
+    {
+     "t": "ничего",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "ошибка",
+     "code": "",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "q": "Какой из предлагаемых операторов можно использовать для создания анонимной функции?",
+   "code": "",
+   "type": "single",
+   "opts": [
+    {
+     "t": "def",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "lambda",
+     "code": "",
+     "ok": true
+    },
+    {
+     "t": "anonim",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "все вышеуказанные",
+     "code": "",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "q": "Что будет выведено на экран в результате выполнения кода?",
+   "code": "x = 10\n\ndef func1():\n    x = 20\n    def func2():\n        global x\n        x = 30\n    func2()\n\nfunc1()\nprint(x)",
+   "type": "single",
+   "opts": [
+    {
+     "t": "10",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "20",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "30",
+     "code": "",
+     "ok": true
+    },
+    {
+     "t": "ошибка",
+     "code": "",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "q": "Что будет выведено на экран в результате выполнения кода?",
+   "code": "ld = lambda x, y: x / y\nprint(ld(20, 5))",
+   "type": "single",
+   "opts": [
+    {
+     "t": "4",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "4.0",
+     "code": "",
+     "ok": true
+    },
+    {
+     "t": "None",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "ошибка",
+     "code": "",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "q": "Что будет выведено на экран в результате выполнения кода?",
+   "code": "ld = lambda x: x ** 2\nprint(ld(3.0))",
+   "type": "single",
+   "opts": [
+    {
+     "t": "9",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "6.0",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "9.0",
+     "code": "",
+     "ok": true
+    },
+    {
+     "t": "ошибка",
+     "code": "",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "q": "Что будет выведено на экран в результате выполнения кода?",
+   "code": "def f(x):\n    return x\n\nres = f('3') + '5'\nprint(res)",
+   "type": "single",
+   "opts": [
+    {
+     "t": "3 + 5",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "35",
+     "code": "",
+     "ok": true
+    },
+    {
+     "t": "'3' + '5'",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "ошибка",
+     "code": "",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "q": "Какое ключевое слово используется в Python для определения классов?",
+   "code": "",
+   "type": "single",
+   "opts": [
+    {
+     "t": "class",
+     "code": "",
+     "ok": true
+    },
+    {
+     "t": "cls",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "object",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "obj",
+     "code": "",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "q": "Какой оператор используется для доступа к полю объекта класса в Python?",
+   "code": "",
+   "type": "single",
+   "opts": [
+    {
+     "t": "->",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "::",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": ".",
+     "code": "",
+     "ok": true
+    },
+    {
+     "t": "[]",
+     "code": "",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "q": "Укажите специальный метод, который используется для инициализации исходными данными вновь создаваемых экземпляров класса.",
+   "code": "",
+   "type": "single",
+   "opts": [
+    {
+     "t": "__construct__",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "__new__",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "__init__",
+     "code": "",
+     "ok": true
+    },
+    {
+     "t": "__start__",
+     "code": "",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "q": "Что будет выведено на экран в результате выполнения кода?",
+   "code": "class Test:\n    def __init__(self, x):\n        self.x = x\n\nt1 = Test(1)\nt2 = Test(2)\nprint(t1.x + t2.x)",
+   "type": "single",
+   "opts": [
+    {
+     "t": "1",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "2",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "3",
+     "code": "",
+     "ok": true
+    },
+    {
+     "t": "ошибка",
+     "code": "",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "q": "Что будет выведено на экран в результате выполнения кода?",
+   "code": "class Test:\n    def __init__(self, x):\n        self.__x = x\n\nt1 = Test(1)\nt2 = Test(2)\nprint(t1.__x + t2.__x)",
+   "type": "single",
+   "opts": [
+    {
+     "t": "1",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "2",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "3",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "ошибка",
+     "code": "",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "q": "Что будет выведено на экран в результате выполнения кода?",
+   "code": "class Person:\n    def set_age(self, age):\n        self.age = age\n\nivan = Person()\nivan.set_age(30)\nprint(ivan.age)",
+   "type": "single",
+   "opts": [
+    {
+     "t": "25",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "30",
+     "code": "",
+     "ok": true
+    },
+    {
+     "t": "55",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "ошибка",
+     "code": "",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "q": "Что будет выведено на экран в результате выполнения кода?",
+   "code": "class Person:\n    def set_age(self, age):\n        self.age = age\n\nivan = Person(25)\nivan.set_age(30)\nprint(ivan.age)",
+   "type": "single",
+   "opts": [
+    {
+     "t": "25",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "30",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "55",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "ошибка",
+     "code": "",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "q": "Какой атрибут используется для получения описания класса?",
+   "code": "",
+   "type": "single",
+   "opts": [
+    {
+     "t": "__title__",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "__doc__",
+     "code": "",
+     "ok": true
+    },
+    {
+     "t": "__dict__",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "__class__",
+     "code": "",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "q": "Что будет выведено на экран в результате выполнения кода?",
+   "code": "class Test:\n    x = 1\n\nt = Test()\nprint(Test.x + t.x)",
+   "type": "single",
+   "opts": [
+    {
+     "t": "1 + 1",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "2",
+     "code": "",
+     "ok": true
+    },
+    {
+     "t": "ничего",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "ошибка",
+     "code": "",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "q": "Что будет выведено на экран в результате выполнения кода?",
+   "code": "class Test:\n    x = 1\n    def __init__(self, x):\n        self.x = x\n\nt = Test(3)\nprint(Test.x + t.x)",
+   "type": "single",
+   "opts": [
+    {
+     "t": "2",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "6",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "ошибка",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "4",
+     "code": "",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "q": "Что будет выведено на экран в результате выполнения кода?",
+   "code": "class Test:\n    x = 1\n\nt = Test()\nt.x = 2\nprint(Test.x + t.x)",
+   "type": "single",
+   "opts": [
+    {
+     "t": "3",
+     "code": "",
+     "ok": true
+    },
+    {
+     "t": "4",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "2",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "ошибка",
+     "code": "",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "q": "Как в Python принято обозначать приватные атрибуты класса?",
+   "code": "",
+   "type": "single",
+   "opts": [
+    {
+     "t": "_",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "__",
+     "code": "",
+     "ok": true
+    },
+    {
+     "t": "@",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "никак",
+     "code": "",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "q": "Что будет выведено на экран в результате выполнения кода?",
+   "code": "class Test:\n    def __init__(self, x):\n        self.__x = x\n\nobj = Test(5)\nprint(obj.__x)",
+   "type": "single",
+   "opts": [
+    {
+     "t": "5",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "None",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "False",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "ошибка",
+     "code": "",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "q": "Что будет выведено на экран в результате выполнения кода?",
+   "code": "class A:\n    def m_s(self):\n        return 1\n\nclass B:\n    def m_s(self):\n        return 2\n\nobj1 = A()\nobj2 = B()\nprint(obj1.m_s() + obj2.m_s())",
+   "type": "single",
+   "opts": [
+    {
+     "t": "1",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "2",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "3",
+     "code": "",
+     "ok": true
+    },
+    {
+     "t": "ошибка",
+     "code": "",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "q": "Какое ключевое слово используется для импорта модуля в Python?",
+   "code": "",
+   "type": "single",
+   "opts": [
+    {
+     "t": "import",
+     "code": "",
+     "ok": true
+    },
+    {
+     "t": "math",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "load",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "modul",
+     "code": "",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "q": "Как импортировать модуль `module` под другим именем (псевдонимом) `name`?",
+   "code": "",
+   "type": "single",
+   "opts": [
+    {
+     "t": "import module with name",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "import module as name",
+     "code": "",
+     "ok": true
+    },
+    {
+     "t": "import module by name",
+     "code": "",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "q": "Как импортировать из модуля `module` лишь одно конкретное имя (атрибут) `name`?",
+   "code": "",
+   "type": "single",
+   "opts": [
+    {
+     "t": "name import from module",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "import name from module",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "from module import name",
+     "code": "",
+     "ok": true
+    },
+    {
+     "t": "никак",
+     "code": "",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "q": "Как импортировать из модуля `module` сразу все имена (атрибуты)?",
+   "code": "",
+   "type": "single",
+   "opts": [
+    {
+     "t": "import all from module",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "from module import all",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "import * from module",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "from module import *",
+     "code": "",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "q": "Какая инструкция используется в Python для обработки исключений?",
+   "code": "",
+   "type": "single",
+   "opts": [
+    {
+     "t": "if/elif/else",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "try/except/else/finally",
+     "code": "",
+     "ok": true
+    },
+    {
+     "t": "for / in",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "with / as",
+     "code": "",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "q": "В каком случае выполняется код блока `else` составной инструкции `try/except/else/finally`?",
+   "code": "",
+   "type": "single",
+   "opts": [
+    {
+     "t": "при отсутствии ошибок в блоке try",
+     "code": "",
+     "ok": true
+    },
+    {
+     "t": "при отсутствии блоков except",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "после выполнения инструкций одного из блоков except",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "всегда",
+     "code": "",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "q": "В каком случае выполняется код блока `finally` составной инструкции `try/except/else/finally`?",
+   "code": "",
+   "type": "single",
+   "opts": [
+    {
+     "t": "при отсутствии исключений в блоке try",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "при возникновении исключений в блоке try",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "при отсутствии блока else",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "всегда",
+     "code": "",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "q": "Перечислите верные форматы использования инструкции try (выберите 2 правильные варианта)",
+   "code": "",
+   "type": "multi",
+   "opts": [
+    {
+     "t": "try/except/else",
+     "code": "",
+     "ok": true
+    },
+    {
+     "t": "try/else",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "try/finally",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "try/else/finally",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "try/except",
+     "code": "",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "q": "Что будет выведено на экран в результате выполнения кода?",
+   "code": "try:\n    print('Все Ок?')\nexcept:\n    print('Нет, все плохо!')\nelse:\n    print('Да, все ОК!')\nfinally:\n    pass",
+   "type": "single",
+   "opts": [
+    {
+     "t": "Все Ок?",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "Все Ок?\nДа, все ОК!",
+     "code": "",
+     "ok": true
+    },
+    {
+     "t": "Да, все ОК!",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "Нет, все плохо!",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "pass",
+     "code": "",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "q": "Что будет выведено на экран в результате выполнения кода?",
+   "code": "try:\n    prin tt('Все Ок?')\nexcept:\n    print('Нет, все плохо!')\nelse:\n    print('Да, все ОК!')\nfinally:\n    pass",
+   "type": "single",
+   "opts": [
+    {
+     "t": "Все Ок?",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "Все Ок?\nДа, все ОК!",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "Да, все ОК!",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "Нет, все плохо!",
+     "code": "",
+     "ok": true
+    },
+    {
+     "t": "pass",
+     "code": "",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "q": "Что будет выведено на экран в результате выполнения кода?",
+   "code": "try:\n    res = 10 / 0\nexcept ZeroDivisionError:\n    print('Деление на ноль!')\nelse:\n    print(res)",
+   "type": "single",
+   "opts": [
+    {
+     "t": "Деление на ноль!",
+     "code": "",
+     "ok": true
+    },
+    {
+     "t": "5",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "10 / 0",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "ошибка",
+     "code": "",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "q": "Каким будет результат преобразования типа для инструкции `bool(0)`?",
+   "code": "",
+   "type": "single",
+   "opts": [
+    {
+     "t": "None",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "1",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "True",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "False",
+     "code": "",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "q": "Каким будет результат преобразования типа для инструкции `bool(-1)`?",
+   "code": "",
+   "type": "single",
+   "opts": [
+    {
+     "t": "None",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "1",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "True",
+     "code": "",
+     "ok": true
+    },
+    {
+     "t": "False",
+     "code": "",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "q": "Каким будет результат преобразования типа для инструкции `float('-42')`?",
+   "code": "",
+   "type": "single",
+   "opts": [
+    {
+     "t": "-42",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "-42.0",
+     "code": "",
+     "ok": true
+    },
+    {
+     "t": "'-42.0'",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "ошибка",
+     "code": "",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "q": "Каким будет результат преобразования типа для инструкции `bool('23')`?",
+   "code": "",
+   "type": "single",
+   "opts": [
+    {
+     "t": "23",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "False",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "True",
+     "code": "",
+     "ok": true
+    },
+    {
+     "t": "ошибка",
+     "code": "",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "q": "Каким будет результат преобразования типа для инструкции `tuple(\"hello\")`?",
+   "code": "",
+   "type": "single",
+   "opts": [
+    {
+     "t": "('h', 'e', 'l', 'l', 'o')",
+     "code": "",
+     "ok": true
+    },
+    {
+     "t": "(\"hello\",)",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "{'h', 'e', 'l', 'l', 'o'}",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "['h', 'e', 'l', 'l', 'o']",
+     "code": "",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "q": "Каким будет результат преобразования типа для инструкции `set([1, 2, 3, 3])`?",
+   "code": "",
+   "type": "single",
+   "opts": [
+    {
+     "t": "{1, 2, 3, 3}",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "{1, 2, 3}",
+     "code": "",
+     "ok": true
+    },
+    {
+     "t": "[1, 2, 3, 3]",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "[1, 2, 3]",
+     "code": "",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "q": "Что будет выведено на экран в результате выполнения кода?",
+   "code": "res = int(True) + float(True)\nprint(res)",
+   "type": "single",
+   "opts": [
+    {
+     "t": "2",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "2.0",
+     "code": "",
+     "ok": true
+    },
+    {
+     "t": "0.0",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "0",
+     "code": "",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "q": "Каким будет результат преобразования типа для инструкции `int(-0.319)`?",
+   "code": "",
+   "type": "single",
+   "opts": [
+    {
+     "t": "0",
+     "code": "",
+     "ok": true
+    },
+    {
+     "t": "-3",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "-0",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "ошибка",
+     "code": "",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "q": "Каким будет результат преобразования типа для инструкции `list({'a': 1, 'b': 2, 'c': 3})`?",
+   "code": "",
+   "type": "single",
+   "opts": [
+    {
+     "t": "[1, 2, 3]",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "[('a', 1), ('b', 2), ('c', 3)]",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "ошибка",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "['a', 'b', 'c']",
+     "code": "",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "q": "Для открытия файла используется функция:",
+   "code": "",
+   "type": "single",
+   "opts": [
+    {
+     "t": "write",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "open",
+     "code": "",
+     "ok": true
+    },
+    {
+     "t": "close",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "read",
+     "code": "",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "q": "Для закрытия файла используется метод:",
+   "code": "",
+   "type": "single",
+   "opts": [
+    {
+     "t": "write",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "open",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "close",
+     "code": "",
+     "ok": true
+    },
+    {
+     "t": "read",
+     "code": "",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "q": "Укажите, в какой строке программного кода допущена ошибка:",
+   "code": "f = open('1.txt', 'rt')\nf.write('Hello! Today is an exam')\nprint(f.read())\nf.close()",
+   "type": "single",
+   "opts": [
+    {
+     "t": "1 строка",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "2 строка",
+     "code": "",
+     "ok": true
+    },
+    {
+     "t": "3 строка",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "4 строка",
+     "code": "",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "q": "В файле `1.txt` записан текст `'Hello! Today is an exam'`. Определите результат данной программы:",
+   "code": "f = open('1.txt', 'rt')\nprint(f.read(2))\nf.close()",
+   "type": "single",
+   "opts": [
+    {
+     "t": "Hello! Today is an exam",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "Hello!",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "He",
+     "code": "",
+     "ok": true
+    },
+    {
+     "t": "'Hello! Today",
+     "code": "",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "q": "В файле `1.txt` записан текст `'Hello! Today is an exam'`. Определите результат данной программы:",
+   "code": "f = open('1.txt', 'rt')\nf.close()\nprint(f.read())",
+   "type": "single",
+   "opts": [
+    {
+     "t": "Hello! Today is an exam",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "Hello!",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "'Hello! Today",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "Ошибка",
+     "code": "",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "q": "Выбери верные утверждения о режимах открытия файла (выберите 2 правильные варианта):",
+   "code": "",
+   "type": "multi",
+   "opts": [
+    {
+     "t": "w — файл открывается, чтобы записать и прочитать информацию",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "+ — для записи файла, по умолчанию информация из файлов стирается или открывается новый файл, если он не был создан ранее",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "a — для записи файла, при этом добавляется новая запись в конце после старой информации",
+     "code": "",
+     "ok": true
+    },
+    {
+     "t": "t — файл открывается в текстовом формате",
+     "code": "",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "q": "Ниже представлены команды для работы с файлом. Выбери строки, где комментарий не соответствует команде (выберите 2 правильные варианта):",
+   "code": "",
+   "type": "multi",
+   "opts": [
+    {
+     "t": "f = open('1.txt')  # открытие файла в режиме чтения",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "f.write('Язык программирования')  # вывод содержимого файла в консоль",
+     "code": "",
+     "ok": true
+    },
+    {
+     "t": "print(f.read())  # запись строки в файл",
+     "code": "",
+     "ok": true
+    },
+    {
+     "t": "f.close()  # закрытие файла",
+     "code": "",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "q": "Определите программу (3 строки), которая записывает информацию в конец текста, находящегося в файле:",
+   "code": "",
+   "type": "single",
+   "opts": [
+    {
+     "t": "",
+     "code": "f = open('1.txt', 'b')\nf.write('Hello! Today is an exam')\nf.close()",
+     "ok": false
+    },
+    {
+     "t": "",
+     "code": "f = open('1.txt', 'w+')\nf.write('Hello! Today is an exam')\nf.close()",
+     "ok": false
+    },
+    {
+     "t": "",
+     "code": "f = open('1.txt', 'a')\nf.write('Hello! Today is an exam')\nf.close()",
+     "ok": true
+    },
+    {
+     "t": "",
+     "code": "f = open('1.txt', 'r+')\nf.write('Hello! Today is an exam')\nf.close()",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "q": "Определите верную команду, где применён параметр для открытия файла в двоичном формате:",
+   "code": "",
+   "type": "single",
+   "opts": [
+    {
+     "t": "f = open('1.txt', 'rb')",
+     "code": "",
+     "ok": true
+    },
+    {
+     "t": "f = open('1.txt', 'w')",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "f = open('1.txt', 'b')",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "f = open('1.txt', 'd')",
+     "code": "",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "q": "Выберите правильный метод для записи списка строк в файл:",
+   "code": "",
+   "type": "single",
+   "opts": [
+    {
+     "t": "write(list)",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "writelines(list)",
+     "code": "",
+     "ok": true
+    },
+    {
+     "t": "writelist(list)",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "list.write()",
+     "code": "",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "q": "Выберите правильный метод для получения списка содержимого каталога:",
+   "code": "",
+   "type": "single",
+   "opts": [
+    {
+     "t": "os.listfiles()",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "shutil.listfiles()",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "shutil.listdir()",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "os.listdir()",
+     "code": "",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "q": "Какой метод используется для чтения одной строки в файле?",
+   "code": "",
+   "type": "single",
+   "opts": [
+    {
+     "t": "read(1)",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "readline()",
+     "code": "",
+     "ok": true
+    },
+    {
+     "t": "readlines(1)",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "read()",
+     "code": "",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "q": "Выберите правильное описание кода `f.seek(5)`:",
+   "code": "",
+   "type": "single",
+   "opts": [
+    {
+     "t": "Переместите указатель файла на 5 символов вперёд от текущего положения",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "Переместите указатель файла на 5 символов вперёд от начала файла",
+     "code": "",
+     "ok": true
+    },
+    {
+     "t": "Переместите указатель файла на 5 символов назад от текущего положения",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "Переместите указатель файла на 5 символов вперёд от конца файла",
+     "code": "",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "q": "Выберите неправильный режим доступа к файлам:",
+   "code": "",
+   "type": "single",
+   "opts": [
+    {
+     "t": "r",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "ab+",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "rw+",
+     "code": "",
+     "ok": true
+    },
+    {
+     "t": "wb+",
+     "code": "",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "q": "Выберите правильный режим доступа, чтобы открывать файл только для эксклюзивного создания:",
+   "code": "",
+   "type": "single",
+   "opts": [
+    {
+     "t": "t",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "w",
+     "code": "",
+     "ok": true
+    },
+    {
+     "t": "r",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "a",
+     "code": "",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "q": "Если файл открыт в режиме записи и уже существует, он обрезает существующее содержимое и помещает указатель в начало файла.",
+   "code": "",
+   "type": "single",
+   "opts": [
+    {
+     "t": "Верно",
+     "code": "",
+     "ok": true
+    },
+    {
+     "t": "Неверно",
+     "code": "",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "q": "Какая из следующих команд используется для открытия файла `c:\\temp.txt` только в режиме чтения?",
+   "code": "",
+   "type": "single",
+   "opts": [
+    {
+     "t": "f = open(\"c:\\temp.txt\", \"r\")",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "f = open(\"c:\\\\temp.txt\", \"r\")",
+     "code": "",
+     "ok": true
+    },
+    {
+     "t": "f = open(file=\"c:\\temp.txt\", \"r\")",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "f = open(file=\"c:\\\\temp.txt\", \"r\")",
+     "code": "",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "q": "Какая из следующих команд используется для открытия файла `c:\\temp.txt` только в режиме записи?",
+   "code": "",
+   "type": "single",
+   "opts": [
+    {
+     "t": "f = open(file=\"c:\\temp.txt\", \"w\")",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "f = open(file=\"c:\\\\temp.txt\", \"w\")",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "f = open(\"c:\\temp.txt\", \"w\")",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "f = open(\"c:\\\\temp.txt\", \"w\")",
+     "code": "",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "q": "Какие из следующих утверждений верны относительно режимов открытия файла? (выберите 3 правильные варианта)",
+   "code": "",
+   "type": "multi",
+   "opts": [
+    {
+     "t": "Когда вы открываете файл для чтения, если файл не существует, возникает ошибка.",
+     "code": "",
+     "ok": true
+    },
+    {
+     "t": "Когда вы открываете файл для записи, если файл не существует, возникает ошибка.",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "Когда вы открываете файл для чтения, если файл не существует, программа откроет пустой файл.",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "Когда вы открываете файл для записи, если файл не существует, создается новый файл.",
+     "code": "",
+     "ok": true
+    },
+    {
+     "t": "Когда вы открываете файл для записи, если файл существует, существующий файл перезаписывается новой информацией.",
+     "code": "",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "q": "Какие из следующих команд можно использовать для чтения n символов из файла?",
+   "code": "",
+   "type": "single",
+   "opts": [
+    {
+     "t": "file.read(n)",
+     "code": "",
+     "ok": true
+    },
+    {
+     "t": "n = file.read()",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "file.readline(n)",
+     "code": "",
+     "ok": false
+    },
+    {
+     "t": "file.readlines(n)",
+     "code": "",
+     "ok": false
+    }
+   ]
+  }
+ ]
+}
