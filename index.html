@@ -412,7 +412,7 @@ details.qed .body{padding:18px 16px}
 
 <div class="wrap"><div id="view"></div></div>
 <div id="toast"><div class="in"></div></div>
-<input type="file" id="fileinp" accept=".json,application/json" style="display:none">
+<input type="file" id="fileinp" accept=".csv,.json,text/csv" style="display:none">
 
 <script>
 /* ================= утилиты ================= */
@@ -443,54 +443,86 @@ function hl(src){
 const mdi=s=>esc(s).replace(/`([^`]+)`/g,'<code class="inl">$1</code>').replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>');
 const codeBlock=c=>c&&c.trim()?'<pre class="code">'+hl(c.replace(/\s+$/,''))+'</pre>':'';
 
-/* ================= хранилище и профили ================= */
+/* ================= ники из мемов ================= */
+const MEME=['Арбуз Арбуз','Воздухан','Черемша','Бурмалда','Дрысясися','Филяй','Ыыыыффф','Пепе Шнейне',
+ 'Можно А Зачем','Мой 2016-й','Скуф','Альтушка','Тюбик','Сигма','Краш','Кринж','Чиназес','Рофлан','Абоба',
+ 'Жиза','Вайб','Капибара','Шаурма','Пельмень','Батя','Дед Инсайд','Пивозавр','Оладушек','Хомяк','Чебупели',
+ 'Балдёж','Тапок','Гусь','Ждун','Сырок','Компот','Морж','Кисулькенс','Сухарик','Бобёр','Кабачок','Валенок',
+ 'Пузырь','Котлета','Сгущёнка','Бублик','Пломбир','Кефир','Селёдка','Барабулька'];
+const EPIT=['Сонный','Гордый','Ленивый','Бодрый','Тревожный','Загадочный','Хитрый','Уставший','Могучий',
+ 'Скромный','Дерзкий','Пушистый','Космический','Ночной','Голодный','Быстрый','Мудрый','Весёлый',
+ 'Задумчивый','Отчаянный','Легендарный','Вежливый','Наглый','Спокойный','Внезапный','Суровый'];
+const memeName=()=>pick1(EPIT)+' '+pick1(MEME);
+/* без похожих символов: 0/O, 1/I, 5/S */
+const CODE_ABC='ABCDEFGHJKLMNPQRTUVWXYZ2346789';
+const genCode=()=>Array.from({length:6},()=>CODE_ABC[Math.random()*CODE_ABC.length|0]).join('');
+
+/* ================= хранилище ================= */
 const KEY='quizhub.v1';
-let DB={v:2,tests:[],profiles:[],cur:null,stats:{},runs:{},imported:[]};
+let DB={v:3,tests:[],me:null,stats:{},runs:{},imported:[]};
 function load(){
   try{const r=localStorage.getItem(KEY); if(r)DB=Object.assign(DB,JSON.parse(r));}catch(e){console.warn('storage',e)}
-  DB.tests=DB.tests||[]; DB.profiles=DB.profiles||[]; DB.runs=DB.runs||{}; DB.imported=DB.imported||[];
-  if(DB.v!==2){                       // старая версия: оценки лежали плоско, без профилей
-    const old=DB.stats||{}; DB.stats={};
-    DB.v=2; ensureProfile();
-    DB.stats[DB.cur]=old;
+  DB.tests=DB.tests||[]; DB.runs=DB.runs||{}; DB.imported=DB.imported||[]; DB.stats=DB.stats||{};
+  if(DB.v===2){                        // были профили в списке — берём текущий, остальное отбрасываем
+    DB.stats=(DB.stats||{})[DB.cur]||{};
+    DB.runs=(DB.runs||{})[DB.cur]||{};
+    delete DB.profiles; delete DB.cur;
   }
-  DB.stats=DB.stats||{}; ensureProfile();
+  DB.v=3; ensureMe();
 }
-function ensureProfile(){
-  if(!DB.profiles.length) DB.profiles=[{id:uid(),name:'Гость 1',d:Date.now()}];
-  if(!DB.profiles.some(p=>p.id===DB.cur)) DB.cur=DB.profiles[0].id;
-  DB.stats[DB.cur]=DB.stats[DB.cur]||{};
+function ensureMe(){
+  if(!DB.me||!DB.me.code) DB.me={code:genCode(),name:memeName(),d:Date.now()};
 }
 function save(){
   try{localStorage.setItem(KEY,JSON.stringify(DB));}
   catch(e){toast('⚠️ Не влезло в память браузера')}
 }
-const me=()=>DB.profiles.find(p=>p.id===DB.cur)||DB.profiles[0];
-const ST=(pid)=>(DB.stats[pid||DB.cur]=DB.stats[pid||DB.cur]||{});
-const RUNS=()=>(DB.runs[DB.cur]=DB.runs[DB.cur]||{});
+const me=()=>DB.me;
+const ST=()=>DB.stats;
+const RUNS=()=>DB.runs;
 const initials=n=>n.replace(/[^\p{L}\p{N} ]/gu,'').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase()||'?';
 const findTest=id=>allTests().find(t=>t.id===id);
 const qCount=t=>t.questions.length;
 
-function switchProfile(id){ DB.cur=id; ensureProfile(); save(); toast('👤 '+me().name); render(); }
-function addProfile(){
-  const n=(prompt('Имя профиля:','Гость '+(DB.profiles.length+1))||'').trim();
-  if(!n) return;
-  const p={id:uid(),name:n.slice(0,30),d:Date.now()};
-  DB.profiles.push(p); DB.cur=p.id; ensureProfile(); save(); render(); toast('Профиль создан');
+/* ================= синхронизация по коду ================= */
+let SYNC=null;                          // null — не знаем, true/false — есть ли сервер
+let syncT;
+async function syncUp(now){
+  clearTimeout(syncT);
+  if(!now) return syncT=setTimeout(()=>syncUp(1),1500);
+  try{
+    const r=await fetch('/api/p',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({code:DB.me.code,name:DB.me.name,stats:DB.stats})});
+    SYNC=r.ok;
+  }catch(e){ SYNC=false }
 }
-function renameProfile(id){
-  const p=DB.profiles.find(x=>x.id===id); if(!p) return;
-  const n=(prompt('Новое имя:',p.name)||'').trim(); if(!n) return;
-  p.name=n.slice(0,30); save(); render();
+async function loginByCode(raw){
+  const code=String(raw||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(code.length<4) return toast('Код короткий — проверь');
+  if(code===DB.me.code) return toast('Это и есть твой код');
+  try{
+    const r=await fetch('/api/p?code='+encodeURIComponent(code));
+    if(r.status===501){ SYNC=false; return alert('Вход по коду пока не включён на сервере.') }
+    if(r.status===404) return toast('Такого кода нет');
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    const p=await r.json();
+    if(!confirm('Войти как «'+p.name+'»?\nОценки на этом устройстве заменятся его оценками.')) return;
+    DB.me={code:p.code||code,name:p.name,d:Date.now()};
+    DB.stats=p.stats||{}; DB.runs={};
+    SYNC=true; save(); render(); toast('👋 '+p.name);
+  }catch(e){ SYNC=false; alert('Не вышло войти: '+e.message) }
 }
-function delProfile(id){
-  if(DB.profiles.length<2) return toast('Последний профиль удалить нельзя');
-  const p=DB.profiles.find(x=>x.id===id);
-  if(!confirm('Удалить профиль «'+p.name+'» вместе со всеми его оценками?')) return;
-  DB.profiles=DB.profiles.filter(x=>x.id!==id);
-  delete DB.stats[id]; delete DB.runs[id];
-  ensureProfile(); save(); render();
+async function fetchTop(){
+  try{
+    const r=await fetch('/api/p?top=1');
+    if(!r.ok){ SYNC=false; return null }
+    SYNC=true; return await r.json();
+  }catch(e){ SYNC=false; return null }
+}
+function copyCode(){
+  const c=DB.me.code;
+  (navigator.clipboard?navigator.clipboard.writeText(c):Promise.reject())
+    .then(()=>toast('📋 Код скопирован')).catch(()=>prompt('Твой код:',c));
 }
 
 /* ================= фон: хлопья, липнут к курсору ================= */
@@ -971,7 +1003,7 @@ function finish(){
     hist:[{d:Date.now(),p:pct,ok,n:S.qs.length,mode:S.mode,secs:S.secs},...(st.hist||[])].slice(0,30)
   };
   delete RUNS()[S.t.id];             // тест дошёл до конца — продолжать нечего
-  save(); go('res');
+  save(); syncUp(1); go('res');
 }
 /* ================= результат ================= */
 function viewRes(){
@@ -1034,63 +1066,90 @@ function viewRes(){
 function retry(){ VP=S.t.id; startQuiz(); }
 function redoWrong(){ startQuiz(S.qs.filter((q,k)=>!S.res[k])); }
 
-/* ================= профили ================= */
+/* ================= профиль ================= */
 function viewProf(){
-  const rows=DB.profiles.map(p=>{
-    const st=DB.stats[p.id]||{};
-    const h=Object.values(st).flatMap(x=>x.hist||[]);
-    const avg=h.length?Math.round(h.reduce((s,x)=>s+x.p,0)/h.length):null;
-    const cur=p.id===DB.cur;
-    return `<div class="card" style="padding:16px;margin-bottom:10px;display:flex;align-items:center;gap:13px;flex-wrap:wrap;
-              ${cur?'border-color:var(--a1);box-shadow:0 0 0 3px rgba(124,92,255,.12)':''}">
-      <span class="av" style="width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--a1),var(--a2));
-        display:grid;place-items:center;font-weight:800;color:#fff;flex-shrink:0">${esc(initials(p.name))}</span>
-      <div style="flex:1;min-width:130px">
-        <b style="font-size:16px">${esc(p.name)}</b>${cur?' <span class="chip ok">это ты</span>':''}
-        <div style="color:var(--dim);font-size:13px">
-          ${h.length?`${plural(h.length,'попытка','попытки','попыток')} · средний ${avg}%`:'ещё не проходил тесты'}</div>
-      </div>
-      <div style="display:flex;gap:7px">
-        ${cur?'':`<button class="btn sm p" onclick="switchProfile('${p.id}')">Войти</button>`}
-        <button class="btn sm ico" title="Переименовать" onclick="renameProfile('${p.id}')">✏️</button>
-        <button class="btn sm ico d" title="Удалить" onclick="delProfile('${p.id}')">🗑</button>
-      </div>
-    </div>`;
-  }).join('');
+  const p=me(), st=ST();
+  const h=Object.values(st).flatMap(x=>x.hist||[]);
+  const avg=h.length?Math.round(h.reduce((s,x)=>s+x.p,0)/h.length):null;
+  const best=Math.round(Math.max(0,...Object.values(st).map(x=>x.best||0)));
   $('#view').innerHTML=`
-    <div class="hero" style="margin:26px 0 20px"><h1 style="font-size:clamp(24px,5vw,34px)">Профили</h1>
-      <p>Один телефон или компьютер — несколько человек. У каждого свои оценки и свой недопройденный тест.</p></div>
-    ${rows}
-    <button class="btn wide" style="border-style:dashed;padding:15px;margin-top:6px" onclick="addProfile()">＋ Новый профиль</button>
-    <div class="sect"><h2>Данные</h2><div class="ln"></div></div>
+    <div class="hero" style="margin:26px 0 18px"><h1 style="font-size:clamp(24px,5vw,34px)">Профиль</h1>
+      <p>Ник выдаётся сам. Код — чтобы зайти под собой с другого телефона или компьютера.</p></div>
+
+    <div class="card pad" style="text-align:center;margin-bottom:14px">
+      <span class="av" style="width:64px;height:64px;border-radius:50%;margin:0 auto 12px;
+        background:linear-gradient(135deg,var(--a1),var(--a2));display:grid;place-items:center;
+        font-weight:800;color:#fff;font-size:22px">${esc(initials(p.name))}</span>
+      <h2 style="font-size:23px;font-weight:800;letter-spacing:-.4px">${esc(p.name)}</h2>
+      ${h.length?`<div class="kpis" style="margin-top:18px">
+        <div class="kpi"><b>${h.length}</b><span>попыток</span></div>
+        <div class="kpi"><b style="color:${avg>=80?'var(--ok)':avg>=50?'var(--warn)':'var(--bad)'}">${avg}%</b><span>средний</span></div>
+        <div class="kpi"><b>${best}%</b><span>рекорд</span></div>
+      </div>`:`<p style="color:var(--dim);margin-top:8px">Тестов ещё не проходил</p>`}
+    </div>
+
+    <div class="card pad" style="margin-bottom:14px;text-align:center">
+      <label class="fl">Твой код входа</label>
+      <div onclick="copyCode()" title="Нажми, чтобы скопировать" style="cursor:pointer;
+        font-family:'JetBrains Mono','SF Mono',Menlo,Consolas,monospace;font-size:clamp(30px,9vw,44px);
+        font-weight:800;letter-spacing:.16em;padding:14px 10px;border-radius:16px;
+        background:var(--field);border:1.5px dashed var(--line);margin-bottom:12px">${esc(p.code)}</div>
+      <button class="btn p wide" onclick="copyCode()">📋 Скопировать код</button>
+      <p style="color:var(--dim2);font-size:12.5px;margin-top:10px">
+        Запиши его. По этому коду ты заходишь под своим ником с любого устройства —
+        оценки подтянутся. Никому не давай: кто знает код, тот войдёт как ты.</p>
+    </div>
+
+    <div class="card pad" style="margin-bottom:14px">
+      <label class="fl">Войти по коду</label>
+      <div style="display:flex;gap:9px;flex-wrap:wrap">
+        <input class="inp" id="codein" maxlength="8" placeholder="Например ${genCode()}"
+          style="flex:1 1 150px;text-transform:uppercase;letter-spacing:.16em;font-weight:700;
+          font-family:'JetBrains Mono',Menlo,Consolas,monospace"
+          onkeydown="if(event.key==='Enter')loginByCode(this.value)">
+        <button class="btn p" style="flex:0 0 auto" onclick="loginByCode($('#codein').value)">Войти</button>
+      </div>
+      <p style="color:var(--dim2);font-size:12.5px;margin-top:10px">
+        ${SYNC===false?'⚠️ Сервер профилей сейчас недоступен — оценки хранятся только в этом браузере.'
+                      :'Оценки на этом устройстве заменятся оценками того профиля.'}</p>
+    </div>
+
+    <div class="sect"><h2>Оценки</h2><div class="ln"></div></div>
     <div style="display:flex;gap:10px;flex-wrap:wrap">
-      <button class="btn" style="flex:1 1 200px" onclick="exportCSV()">⬇ Выгрузить оценки в Excel</button>
+      <button class="btn" style="flex:1 1 200px" onclick="exportCSV()">⬇ Выгрузить в Excel</button>
       <button class="btn" style="flex:1 1 200px" onclick="$('#fileinp').click()">📥 Загрузить чужие оценки</button>
     </div>
-    <p style="color:var(--dim2);font-size:12.5px;margin-top:12px">
-      Файл открывается в Excel как таблица. Собери такие файлы с одногруппников и загрузи сюда —
-      они попадут в общий рейтинг.</p>
     ${FOOT}`;
 }
 
 /* ================= рейтинг ================= */
-let topTest='all';
+let topTest='all', TOPCACHE=null;
+function myRows(tid){
+  const st=ST(), out=[];
+  if(tid==='all'){
+    const hs=Object.values(st).flatMap(x=>x.hist||[]);
+    if(hs.length) out.push({name:me().name,p:hs.reduce((s,x)=>s+x.p,0)/hs.length,runs:hs.length,
+      d:Math.max(...hs.map(x=>x.d)),mine:true});
+  }else if(st[tid]) out.push({name:me().name,p:st[tid].best,runs:st[tid].runs,d:st[tid].last||0,mine:true});
+  return out;
+}
 function leaderRows(tid){
-  const out=[];
-  DB.profiles.forEach(p=>{
-    const st=DB.stats[p.id]||{};
-    if(tid==='all'){
-      const hs=Object.values(st).flatMap(x=>x.hist||[]);
-      if(hs.length) out.push({name:p.name,p:hs.reduce((s,x)=>s+x.p,0)/hs.length,
-        runs:hs.length,d:Math.max(...hs.map(x=>x.d)),mine:p.id===DB.cur});
-    }else if(st[tid]){
-      out.push({name:p.name,p:st[tid].best,runs:st[tid].runs,d:st[tid].last||0,mine:p.id===DB.cur});
-    }
-  });
+  let out=[];
+  if(TOPCACHE){                                   // данные с сервера — вся группа
+    TOPCACHE.forEach(u=>{
+      const st=u.stats||{};
+      if(tid==='all'){
+        const hs=Object.values(st).flatMap(x=>x.hist||[]);
+        if(hs.length) out.push({name:u.name,p:hs.reduce((s,x)=>s+x.p,0)/hs.length,runs:hs.length,
+          d:Math.max(...hs.map(x=>x.d)),mine:u.name===me().name});
+      }else if(st[tid]) out.push({name:u.name,p:st[tid].best,runs:st[tid].runs,d:st[tid].last||0,mine:u.name===me().name});
+    });
+    if(!out.some(r=>r.mine)) out=out.concat(myRows(tid));
+  }else out=myRows(tid);
   DB.imported.forEach(r=>{
     if(tid!=='all'&&r.tid!==tid) return;
     const k=out.find(o=>o.name===r.name&&o.ext);
-    if(k){ k.p=Math.max(k.p,r.p); k.runs++; k.d=Math.max(k.d,r.d); }
+    if(k){ k.p=Math.max(k.p,r.p); k.runs++; k.d=Math.max(k.d,r.d) }
     else out.push({name:r.name,p:r.p,runs:1,d:r.d,ext:true});
   });
   return out.sort((a,b)=>b.p-a.p||b.runs-a.runs);
@@ -1101,15 +1160,16 @@ function viewTop(){
   const body=rows.map((r,i)=>`
     <tr class="${r.mine?'me':''}">
       <td class="pos ${i<3?'m'+(i+1):''}">${i<3?['🥇','🥈','🥉'][i]:i+1}</td>
-      <td class="who">${esc(r.name)}${r.ext?' <span class="chip" style="padding:2px 7px;font-size:10px">импорт</span>':''}
+      <td class="who">${esc(r.name)}${r.mine?' <span class="chip ok" style="padding:2px 7px;font-size:10px">ты</span>':''}${r.ext?' <span class="chip" style="padding:2px 7px;font-size:10px">импорт</span>':''}
         <small>${plural(r.runs,'попытка','попытки','попыток')}${r.d?' · '+fmtDate(r.d):''}</small></td>
       <td><span class="gr" style="background:rgba(${r.p>=80?'52,211,153':r.p>=50?'251,191,36':'251,113,133'},.18);
         color:var(--${bandOf(r.p)==='ok'?'ok':bandOf(r.p)==='wr'?'warn':'bad'})">${gradeOf(r.p)}</span></td>
       <td class="pc">${Math.round(r.p)}%</td>
     </tr>`).join('');
   $('#view').innerHTML=`
-    <div class="hero" style="margin:26px 0 20px"><h1 style="font-size:clamp(24px,5vw,34px)">🏆 Рейтинг</h1>
-      <p>Лучшие результаты по каждому тесту.</p></div>
+    <div class="hero" style="margin:26px 0 18px"><h1 style="font-size:clamp(24px,5vw,34px)">🏆 Рейтинг</h1>
+      <p>${TOPCACHE?'Вся группа — результаты подтягиваются с сервера.'
+                  :'Пока только ты и загруженные файлы: сервер профилей недоступен.'}</p></div>
     <div class="tabs">
       <span class="chip ${topTest==='all'?'on':''}" onclick="topTest='all';viewTop()">Общий зачёт</span>
       ${tests.map(t=>`<span class="chip ${topTest===t.id?'on':''}" onclick="topTest='${t.id}';viewTop()">${esc(t.emoji||'📘')} ${esc(t.title)}</span>`).join('')}
@@ -1122,25 +1182,32 @@ function viewTop(){
          <p style="margin-top:8px">Пройди тест — попадёшь в таблицу.</p></div>`}
     </div>
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
-      <button class="btn" style="flex:1 1 200px" onclick="exportCSV()">⬇ Выгрузить в Excel</button>
-      <button class="btn" style="flex:1 1 200px" onclick="$('#fileinp').click()">📥 Загрузить чужие оценки</button>
+      <button class="btn" style="flex:1 1 160px" onclick="refreshTop()">↻ Обновить</button>
+      <button class="btn" style="flex:1 1 160px" onclick="exportCSV()">⬇ В Excel</button>
+      <button class="btn" style="flex:1 1 160px" onclick="$('#fileinp').click()">📥 Чужие оценки</button>
     </div>
     ${FOOT}`;
+}
+async function refreshTop(){
+  const t=await fetchTop();
+  if(t){ TOPCACHE=t; toast('↻ Обновлено') } else toast('Сервер не отвечает — показываю своё');
+  if(V==='top') viewTop();
 }
 
 /* ================= Excel (CSV) ================= */
 const CSVH=['Профиль','Тест','ID теста','Оценка','Процент','Верно','Всего','Режим','Секунды','Дата'];
 const csvCell=v=>{v=String(v??'');return /[";\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
-function exportCSV(){
+function csvText(){
   const lines=[CSVH.join(';')];
-  DB.profiles.forEach(p=>{
-    const st=DB.stats[p.id]||{};
-    Object.entries(st).forEach(([tid,s])=>{
-      const t=findTest(tid);
-      (s.hist||[]).forEach(h=>lines.push([p.name,t?t.title:tid,tid,gradeOf(h.p),Math.round(h.p),
-        h.ok,h.n,h.mode==='exam'?'экзамен':'тренировка',h.secs,new Date(h.d).toLocaleString('ru-RU')].map(csvCell).join(';')));
-    });
+  Object.entries(ST()).forEach(([tid,s])=>{
+    const t=findTest(tid);
+    (s.hist||[]).forEach(h=>lines.push([me().name,t?t.title:tid,tid,gradeOf(h.p),Math.round(h.p),
+      h.ok,h.n,h.mode==='exam'?'экзамен':'тренировка',h.secs,new Date(h.d).toLocaleString('ru-RU')].map(csvCell).join(';')));
   });
+  return lines;
+}
+function exportCSV(){
+  const lines=csvText();
   if(lines.length===1) return toast('Пока нечего выгружать');
   const blob=new Blob(['﻿'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
   const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
@@ -1378,6 +1445,8 @@ addEventListener('drop',e=>{ e.preventDefault();
 const EDITOR=new URLSearchParams(location.search).has('editor');
 load(); render();
 loadShared().then(()=>{ if(V==='lib')viewLib(); openDeepLink(); });
+/* профиль на сервер и рейтинг с сервера — тихо, в фоне */
+syncUp(1).then(()=>fetchTop()).then(t=>{ if(t){TOPCACHE=t; if(V==='top')viewTop()} });
 
 </script>
 </body>
