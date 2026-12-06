@@ -14,9 +14,15 @@ const questionCount = n => plural(n, 'вопрос', 'вопроса', 'вопр
 const fmtDate = ms => new Date(ms).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 const fmtTime = secs => Math.floor(secs / 60) + ':' + String(secs % 60).padStart(2, '0');
 const fmtScore = number => Math.round(number) + '%';
-const gradeSteps = [[0, 2], [50, 3], [80, 4], [90, 5]];
-const gradeOf = percent => gradeSteps.reduce((grade, [minimum, value]) => percent >= minimum ? value : grade, 2);
-const band = percent => percent >= 80 ? 'positive' : percent >= 50 ? 'caution' : 'negative';
+const gradeSteps = [[40, 2], [60, 3], [75, 4], [90, 5]];
+function gradeOf(percent) {
+  const rounded = Math.round(percent);
+  return gradeSteps.reduce((grade, [minimum, value]) => rounded >= minimum ? value : grade, 0);
+}
+function band(percent) {
+  const grade = gradeOf(percent);
+  return grade >= 4 ? 'positive' : grade === 3 ? 'caution' : 'negative';
+}
 
 let toastTimer;
 function toast(message) {
@@ -415,7 +421,11 @@ function gradeScale() {
       ${'<span class="grade-cell wrong"></span>'.repeat(wrongCount)}
     </div>
     <div class="grade-ticks" aria-hidden="true">
-      ${gradeSteps.map(([minimum, grade]) => `<span class="grade-tick" style="--position:${minimum}%">${grade}</span>`).join('')}
+      ${gradeSteps.map(([minimum, grade]) => {
+        // A rounded score reaches each threshold half a percentage point earlier.
+        const position = minimum - .5;
+        return `<span class="grade-tick" style="--position:${position}%">${grade}</span>`;
+      }).join('')}
     </div>
   </div>`;
 }
