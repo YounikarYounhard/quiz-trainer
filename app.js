@@ -374,50 +374,43 @@ function answered(index) {
   const question = session.qs[index], selected = session.ans[index];
   return question.type === 'match' ? question.pairs.every((_, row) => !!selected?.[row]) : !!selected?.length;
 }
-function answerState(index) {
-  if (answered(index)) return 'Есть ответ';
-  return session.ans[index]?.some(Boolean) ? 'Ответ неполный' : 'Без ответа';
+function questionNavigation() {
+  const { i, qs } = session;
+  let firstOther, previous, next;
+  let remaining = 0;
+  for (let index = 0; index < qs.length; index++) {
+    if (answered(index)) continue;
+    remaining++;
+    if (index === i) continue;
+    firstOther ??= index;
+    if (index < i) previous = index;
+    else next ??= index;
+  }
+  return { previous, next: next ?? firstOther, remaining };
 }
 function renderQuestion() {
   const { test, qs, i, ans } = session;
   const question = qs[i];
-  const count = qs.filter((_, index) => answered(index)).length;
-  const final = i === qs.length - 1;
   $('#view').innerHTML = `<div class="quiz">
     <div class="quiz-heading">
       <div>${session.review ? '<p class="meta">Повтор ошибок</p>' : ''}<p class="quiz-title">${esc(test.title)}</p></div>
       <span class="quiz-count"><strong>${i + 1}</strong> / ${qs.length}</span>
-      <progress value="${count}" max="${qs.length}" aria-label="Ответы ${count} из ${qs.length}"></progress>
+      <progress max="${qs.length}"></progress>
     </div>
-    <div class="quiz-layout">
-      <section class="question panel" aria-labelledby="question-title">
-        <p class="meta">Вопрос ${i + 1} <span>·</span> ${question.type === 'match' ? 'Соответствие' : question.type === 'multi' ? 'Несколько ответов' : 'Один ответ'}</p>
-        <h1 id="question-title" tabindex="-1">${question.q ? inline(question.q) : 'Что делает этот код?'}</h1>
-        ${codeBlock(question.code)}
-        ${question.type === 'match'
-          ? matchMarkup(question, ans[i] || [], false)
-          : `<div class="options" role="group" aria-labelledby="question-title">${optionMarkup(question, ans[i] || [], false, i)}</div>`}
-        <div class="question-actions">
-          <button class="btn back-question" onclick="jump(${i - 1})" ${i === 0 ? 'disabled' : ''}>← Назад</button>
-          ${final ? '<button class="btn primary" onclick="finish()">Завершить тест</button>'
-            : `<button class="btn primary" onclick="jump(${i + 1})">Далее →</button>`}
-        </div>
-      </section>
-      <aside class="question-map panel" aria-label="Навигация по вопросам">
-        ${qs.length > 12 ? `<details ${matchMedia('(min-width: 860px)').matches ? 'open' : ''}><summary>Вопросы <span>${count} из ${qs.length}</span></summary>${renderMap()}</details>`
-          : `<div class="map-title">Вопросы <span>${count} из ${qs.length}</span></div>${renderMap()}`}
-        ${!final ? '<button class="btn map-finish" onclick="finish()">Завершить тест</button>' : ''}
-      </aside>
-    </div>
+    <section class="question panel" aria-labelledby="question-title">
+      <p class="meta">Вопрос ${i + 1} <span>·</span> ${question.type === 'match' ? 'Соответствие' : question.type === 'multi' ? 'Несколько ответов' : 'Один ответ'}</p>
+      <h1 id="question-title" tabindex="-1">${question.q ? inline(question.q) : 'Что делает этот код?'}</h1>
+      ${codeBlock(question.code)}
+      ${question.type === 'match'
+        ? matchMarkup(question, ans[i] || [], false)
+        : `<div class="options" role="group" aria-labelledby="question-title">${optionMarkup(question, ans[i] || [], false, i)}</div>`}
+      <div class="question-actions">
+        <button class="btn" id="question-back" type="button" onclick="previousQuestion()">← Назад</button>
+        <button class="btn primary" id="question-next" type="button" onclick="nextQuestion()">Вперёд →</button>
+      </div>
+    </section>
   </div>`;
-}
-function renderMap() {
-  return `<div class="map-grid">${session.qs.map((_, index) => {
-    const state = answerState(index);
-    return `<button class="map-key ${answered(index) ? 'visited' : ''}"
-      aria-label="Вопрос ${index + 1}, ${state.toLowerCase()}" ${index === session.i ? 'aria-current="step"' : ''}
-      onclick="jump(${index})"><span>${index + 1}</span>${answered(index) ? `<span aria-hidden="true" class="map-symbol">✓</span>` : ''}</button>`;
-  }).join('')}</div>`;
+  updateQuestionProgress();
 }
 function selectAnswer(index, checked) {
   const { i, qs, ans } = session;
@@ -428,7 +421,7 @@ function selectAnswer(index, checked) {
   if (updated.length) ans[i] = updated;
   else delete ans[i];
   $$('.option input', $('#view')).forEach(input => input.closest('.option').classList.toggle('selected', input.checked));
-  updateMap(i);
+  updateQuestionProgress();
   saveRun();
 }
 function selectMatch(row, value) {
@@ -437,35 +430,39 @@ function selectMatch(row, value) {
   selected[row] = value;
   if (selected.some(Boolean)) ans[i] = selected;
   else delete ans[i];
-  updateMap(i);
+  updateQuestionProgress();
   saveRun();
 }
-function updateMap(index) {
-  const count = session.qs.filter((_, key) => answered(key)).length;
+function updateQuestionProgress() {
+  const { previous, next, remaining } = questionNavigation();
+  const total = session.qs.length;
+  const count = total - remaining;
   const progress = $('progress');
   progress.value = count;
-  progress.setAttribute('aria-label', `Ответы ${count} из ${session.qs.length}`);
-  $('.question-map summary span, .map-title span').textContent = count + ' из ' + session.qs.length;
-  const button = $$('.map-key')[index];
-  button.classList.toggle('visited', answered(index));
-  button.setAttribute('aria-label', `Вопрос ${index + 1}, ${answerState(index).toLowerCase()}`);
-  $('.map-symbol', button)?.remove();
-  if (answered(index)) button.insertAdjacentHTML('beforeend', '<span aria-hidden="true" class="map-symbol">✓</span>');
+  progress.setAttribute('aria-label', `Ответы ${count} из ${total}`);
+  $('#question-back').disabled = previous === undefined;
+  const forward = $('#question-next');
+  forward.disabled = remaining > 0 && next === undefined;
+  forward.textContent = remaining ? 'Вперёд →' : 'Завершить тест';
 }
 function jump(index) {
-  if (index < 0 || index >= session.qs.length) return;
-  const mapOpen = $('.question-map details')?.open;
   session.i = index;
   saveRun();
   renderQuestion();
-  const map = $('.question-map details');
-  if (map && mapOpen !== undefined) map.open = mapOpen;
   window.scrollTo(0, 0);
   $('#question-title').focus({ preventScroll: true });
 }
-function primaryKey() {
-  if (session.i === session.qs.length - 1) finish();
-  else jump(session.i + 1);
+function previousQuestion() {
+  const { previous } = questionNavigation();
+  if (previous !== undefined) jump(previous);
+}
+function nextQuestion() {
+  const { next, remaining } = questionNavigation();
+  if (remaining === 0) return finish();
+  if (next === undefined) return;
+  const returned = next < session.i;
+  jump(next);
+  if (returned) toast('Возвращаемся к пропущенным вопросам');
 }
 addEventListener('keydown', event => {
   if (view !== 'quiz' || event.altKey || event.ctrlKey || event.metaKey || event.repeat) return;
@@ -476,23 +473,22 @@ addEventListener('keydown', event => {
     if (input) { event.preventDefault(); input.click(); input.focus(); }
   } else if ((!interactive || interactive.matches('input')) && event.key === 'Enter') {
     event.preventDefault();
-    primaryKey();
+    nextQuestion();
   } else if (!interactive && ['ArrowLeft', 'ArrowRight'].includes(event.key)) {
     event.preventDefault();
-    jump(session.i + (event.key === 'ArrowRight' ? 1 : -1));
+    if (event.key === 'ArrowRight') nextQuestion();
+    else previousQuestion();
   }
 });
 
 function finish() {
   const { qs, ans, test, review } = session;
-  const unanswered = qs.length - qs.filter((_, i) => answered(i)).length;
-  if (unanswered && !confirm(`Вопросов без полного ответа: ${unanswered}. Завершить попытку?`)) return;
   qs.forEach((question, i) => {
-    if (answered(i)) session.res[i] = correct(question, ans[i]);
+    session.res[i] = correct(question, ans[i]);
   });
   const ok = Object.values(session.res).filter(Boolean).length;
   const now = Date.now(), p = ok / qs.length * 100;
-  session.result = { d: now, p, ok, n: qs.length, secs: elapsed(), skipped: unanswered };
+  session.result = { d: now, p, ok, n: qs.length, secs: elapsed() };
   if (!review) {
     const previous = device.stats[test.id] || { best: 0, runs: 0, hist: [] };
     device.stats[test.id] = {
@@ -508,11 +504,11 @@ function reviewQuestions(onlyErrors) {
   const { qs, ans, res } = session;
   return qs.map((question, index) => {
     if (onlyErrors && res[index] === true) return '';
-    const status = res[index] === true ? 'Верно' : res[index] === false ? 'Ошибка' : 'Пропущен';
+    const status = res[index] ? 'Верно' : 'Ошибка';
     return `<details class="review">
       <summary><span class="review-num">${index + 1}</span>
         <span class="review-title">${inline(question.q || 'Вопрос с кодом')}</span>
-        <span class="review-status ${res[index] === true ? 'positive' : res[index] === false ? 'negative' : 'secondary'}">${status}</span>
+        <span class="review-status ${res[index] ? 'positive' : 'negative'}">${status}</span>
       </summary>
       <div class="review-body">${codeBlock(question.code)}
         ${question.type === 'match'
@@ -528,7 +524,7 @@ function filterReview(onlyErrors) {
 }
 function renderResults() {
   const { test, review, result } = session;
-  const { p, ok, n, secs, skipped } = result;
+  const { p, ok, n, secs } = result;
   const toRedo = n - ok;
   $('#view').innerHTML = `<div class="page">
     <button class="back" onclick="go('library')">← К тестам</button>
@@ -537,19 +533,18 @@ function renderResults() {
     <section class="panel result-summary" aria-label="Итог попытки">
       <div class="score ${band(p)}">${fmtScore(p)}</div>
       <dl class="result-stats"><div><dt>Верно</dt><dd>${ok} из ${n}</dd></div>
-        <div><dt>Ошибки</dt><dd>${n - ok - skipped}</dd></div>
-        ${skipped ? `<div><dt>Пропущено</dt><dd>${skipped}</dd></div>` : ''}
+        <div><dt>Ошибки</dt><dd>${n - ok}</dd></div>
         <div><dt>Оценка</dt><dd>${gradeOf(p)}</dd></div>
         <div><dt>Время</dt><dd>${fmtTime(secs)}</dd></div></dl>
       <div class="actions">
-        ${toRedo ? `<button class="btn primary" onclick="redoWrong()">Повторить ошибки и пропуски · ${toRedo}</button>` : ''}
+        ${toRedo ? `<button class="btn primary" onclick="redoWrong()">Повторить ошибки · ${toRedo}</button>` : ''}
         <button class="btn ${toRedo ? '' : 'primary'}" onclick="openTestSetup(${arg(test.id)})">Новая попытка</button>
       </div>
     </section>
     <section class="review-section">
       <div class="section-head"><h2>Разбор ответов</h2>
         ${toRedo && ok ? `<div class="review-filters">
-          <button class="btn small review-filter" aria-pressed="true" data-errors="true" onclick="filterReview(true)">Ошибки и пропуски</button>
+          <button class="btn small review-filter" aria-pressed="true" data-errors="true" onclick="filterReview(true)">Ошибки</button>
           <button class="btn small review-filter" aria-pressed="false" data-errors="false" onclick="filterReview(false)">Все</button>
         </div>` : ''}
       </div>
