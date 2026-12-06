@@ -73,11 +73,24 @@ function legacyText(value) {
   return { text: unescapeText(text).trim(), code };
 }
 function normalizeQuestion(question) {
+  const explanation = String(question.explanation ?? '');
+  if (question.type === 'match') {
+    return {
+      q: String(question.q ?? ''),
+      type: 'match',
+      explanation,
+      choices: Array.isArray(question.choices) ? question.choices.map(value => String(value).trim()) : [],
+      pairs: Array.isArray(question.pairs) ? question.pairs.map(pair => ({
+        t: String(pair.t ?? '').trim(), answer: String(pair.answer ?? '').trim()
+      })) : []
+    };
+  }
   if (Array.isArray(question.opts)) {
     return {
       q: String(question.q ?? ''),
       code: String(question.code ?? ''),
       type: question.type === 'multi' ? 'multi' : 'single',
+      explanation,
       opts: question.opts.map(option => ({ t: String(option.t ?? ''), code: String(option.code ?? ''), ok: !!option.ok }))
     };
   }
@@ -96,6 +109,12 @@ function normalizeQuestion(question) {
     })
   };
 }
+function validQuestion(question) {
+  if (question.type !== 'match') return question.opts.length >= 2 && question.opts.some(option => option.ok);
+  const { choices, pairs } = question;
+  return choices.length >= 2 && new Set(choices).size === choices.length && choices.every(Boolean) &&
+    pairs.length > 0 && pairs.every(pair => pair.t && choices.includes(pair.answer));
+}
 async function getJSON(path) {
   const response = await fetch(path);
   if (!response.ok) throw new Error('HTTP ' + response.status);
@@ -104,7 +123,7 @@ async function getJSON(path) {
 async function readTest(file) {
   const raw = await getJSON('tests/' + encodeURIComponent(file));
   const questions = (Array.isArray(raw) ? raw : raw.questions).map(normalizeQuestion);
-  if (!questions.length || questions.some(q => q.opts.length < 2 || !q.opts.some(o => o.ok))) {
+  if (!questions.length || !questions.every(validQuestion)) {
     throw new Error('Проверь вопросы и ответы в ' + file);
   }
   return {
@@ -270,9 +289,15 @@ function submitSetup(event) {
   if (form.has('size')) settings.size = form.get('size');
   settings.shuffleQuestions = form.has('shuffleQuestions');
   settings.shuffleAnswers = form.has('shuffleAnswers');
-  let questions = settings.shuffleQuestions ? shuffle(test.questions) : [...test.questions];
+  const matching = test.questions.filter(question => question.type === 'match');
+  let regular = test.questions.filter(question => question.type !== 'match');
+  if (settings.shuffleQuestions) regular = shuffle(regular);
+  if (settings.size === 'short') regular = regular.slice(0, Math.max(0, 20 - matching.length));
+  let questions = [...regular, ...matching];
   if (settings.size === 'short') questions = questions.slice(0, 20);
-  if (settings.shuffleAnswers) questions = questions.map(q => ({ ...q, opts: shuffle(q.opts) }));
+  if (settings.shuffleAnswers) questions = questions.map(question => question.type === 'match'
+    ? { ...question, choices: shuffle(question.choices) }
+    : { ...question, opts: shuffle(question.opts) });
   startSession(test, questions);
 }
 
@@ -285,6 +310,7 @@ function shuffle(items) {
   return result;
 }
 function correct(question, selected) {
+  if (question.type === 'match') return question.pairs.every((pair, row) => selected[row] === pair.answer);
   return !!selected.length && question.opts.every((option, i) => !!option.ok === selected.includes(i));
 }
 function startSession(test, questions, review = false) {
@@ -324,8 +350,33 @@ function optionMarkup(question, selected, reveal, index) {
     </label>`;
   }).join('');
 }
+function matchMarkup(question, selected, reveal) {
+  return `<div class="matching">${question.pairs.map((pair, row) => {
+    const answer = selected[row] || '';
+    if (reveal) {
+      const state = answer === pair.answer ? 'correct' : answer ? 'wrong' : '';
+      return `<div class="match-row ${state}">
+        <strong>${inline(pair.t)}</strong>
+        <div>${state !== 'correct' ? `<p class="match-attempt">${answer ? 'Твой ответ: ' + esc(answer) : 'Пара пропущена'}</p>` : ''}
+          <p class="positive">Верная пара: ${esc(pair.answer)}</p></div>
+      </div>`;
+    }
+    return `<label class="match-row">
+      <strong>${inline(pair.t)}</strong>
+      <select required onchange="selectMatch(${row}, this.value)">
+        <option value="">Выбрать пару</option>
+        ${question.choices.map(choice => `<option value="${esc(choice)}" ${choice === answer ? 'selected' : ''}>${esc(choice)}</option>`).join('')}
+      </select>
+    </label>`;
+  }).join('')}</div>`;
+}
 function answered(index) {
-  return !!session.ans[index]?.length;
+  const question = session.qs[index], selected = session.ans[index];
+  return question.type === 'match' ? question.pairs.every((_, row) => !!selected?.[row]) : !!selected?.length;
+}
+function answerState(index) {
+  if (answered(index)) return 'Есть ответ';
+  return session.ans[index]?.some(Boolean) ? 'Ответ неполный' : 'Без ответа';
 }
 function renderQuestion() {
   const { test, qs, i, ans } = session;
@@ -340,10 +391,12 @@ function renderQuestion() {
     </div>
     <div class="quiz-layout">
       <section class="question panel" aria-labelledby="question-title">
-        <p class="meta">Вопрос ${i + 1} <span>·</span> ${question.type === 'multi' ? 'Несколько ответов' : 'Один ответ'}</p>
+        <p class="meta">Вопрос ${i + 1} <span>·</span> ${question.type === 'match' ? 'Соответствие' : question.type === 'multi' ? 'Несколько ответов' : 'Один ответ'}</p>
         <h1 id="question-title" tabindex="-1">${question.q ? inline(question.q) : 'Что делает этот код?'}</h1>
         ${codeBlock(question.code)}
-        <div class="options" role="group" aria-labelledby="question-title">${optionMarkup(question, ans[i] || [], false, i)}</div>
+        ${question.type === 'match'
+          ? matchMarkup(question, ans[i] || [], false)
+          : `<div class="options" role="group" aria-labelledby="question-title">${optionMarkup(question, ans[i] || [], false, i)}</div>`}
         <div class="question-actions">
           <button class="btn back-question" onclick="jump(${i - 1})" ${i === 0 ? 'disabled' : ''}>← Назад</button>
           ${final ? '<button class="btn primary" onclick="finish()">Завершить тест</button>'
@@ -360,7 +413,7 @@ function renderQuestion() {
 }
 function renderMap() {
   return `<div class="map-grid">${session.qs.map((_, index) => {
-    const state = answered(index) ? 'Есть ответ' : 'Без ответа';
+    const state = answerState(index);
     return `<button class="map-key ${answered(index) ? 'visited' : ''}"
       aria-label="Вопрос ${index + 1}, ${state.toLowerCase()}" ${index === session.i ? 'aria-current="step"' : ''}
       onclick="jump(${index})"><span>${index + 1}</span>${answered(index) ? `<span aria-hidden="true" class="map-symbol">✓</span>` : ''}</button>`;
@@ -378,6 +431,15 @@ function selectAnswer(index, checked) {
   updateMap(i);
   saveRun();
 }
+function selectMatch(row, value) {
+  const { i, ans } = session;
+  const selected = ans[i] || [];
+  selected[row] = value;
+  if (selected.some(Boolean)) ans[i] = selected;
+  else delete ans[i];
+  updateMap(i);
+  saveRun();
+}
 function updateMap(index) {
   const count = session.qs.filter((_, key) => answered(key)).length;
   const progress = $('progress');
@@ -386,7 +448,7 @@ function updateMap(index) {
   $('.question-map summary span, .map-title span').textContent = count + ' из ' + session.qs.length;
   const button = $$('.map-key')[index];
   button.classList.toggle('visited', answered(index));
-  button.setAttribute('aria-label', `Вопрос ${index + 1}, ${answered(index) ? 'есть ответ' : 'без ответа'}`);
+  button.setAttribute('aria-label', `Вопрос ${index + 1}, ${answerState(index).toLowerCase()}`);
   $('.map-symbol', button)?.remove();
   if (answered(index)) button.insertAdjacentHTML('beforeend', '<span aria-hidden="true" class="map-symbol">✓</span>');
 }
@@ -407,6 +469,7 @@ function primaryKey() {
 }
 addEventListener('keydown', event => {
   if (view !== 'quiz' || event.altKey || event.ctrlKey || event.metaKey || event.repeat) return;
+  if (event.target.closest?.('select')) return;
   const interactive = event.target.closest?.('input, button, summary, pre, a');
   if (/^[1-9]$/.test(event.key) && !event.target.closest?.('pre')) {
     const input = $$('.option input')[Number(event.key) - 1];
@@ -423,9 +486,9 @@ addEventListener('keydown', event => {
 function finish() {
   const { qs, ans, test, review } = session;
   const unanswered = qs.length - qs.filter((_, i) => answered(i)).length;
-  if (unanswered && !confirm(`Без ответа: ${unanswered}. Завершить попытку?`)) return;
+  if (unanswered && !confirm(`Вопросов без полного ответа: ${unanswered}. Завершить попытку?`)) return;
   qs.forEach((question, i) => {
-    if (ans[i]?.length) session.res[i] = correct(question, ans[i]);
+    if (answered(i)) session.res[i] = correct(question, ans[i]);
   });
   const ok = Object.values(session.res).filter(Boolean).length;
   const now = Date.now(), p = ok / qs.length * 100;
@@ -452,7 +515,10 @@ function reviewQuestions(onlyErrors) {
         <span class="review-status ${res[index] === true ? 'positive' : res[index] === false ? 'negative' : 'secondary'}">${status}</span>
       </summary>
       <div class="review-body">${codeBlock(question.code)}
-        <div class="options">${optionMarkup(question, index in res ? ans[index] || [] : [], true, index)}</div></div>
+        ${question.type === 'match'
+          ? matchMarkup(question, ans[index] || [], true)
+          : `<div class="options">${optionMarkup(question, ans[index] || [], true, index)}</div>`}
+        ${question.explanation ? `<p class="review-explanation">${inline(question.explanation)}</p>` : ''}</div>
     </details>`;
   }).join('');
 }
