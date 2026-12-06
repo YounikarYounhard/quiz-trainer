@@ -14,7 +14,8 @@ const questionCount = n => plural(n, 'вопрос', 'вопроса', 'вопр
 const fmtDate = ms => new Date(ms).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 const fmtTime = secs => Math.floor(secs / 60) + ':' + String(secs % 60).padStart(2, '0');
 const fmtScore = number => Math.round(number) + '%';
-const gradeOf = percent => percent >= 90 ? 5 : percent >= 80 ? 4 : percent >= 50 ? 3 : 2;
+const gradeSteps = [[0, 2], [50, 3], [80, 4], [90, 5]];
+const gradeOf = percent => gradeSteps.reduce((grade, [minimum, value]) => percent >= minimum ? value : grade, 2);
 const band = percent => percent >= 80 ? 'positive' : percent >= 50 ? 'caution' : 'negative';
 
 let toastTimer;
@@ -178,8 +179,7 @@ const inline = text => esc(text).replace(/`([^`]+)`|\*\*([^*]+)\*\*/g,
   (_, code, bold) => code ? `<code class="inline">${code}</code>` : `<strong>${bold}</strong>`);
 const codeBlock = source => source?.trim() ? `<pre class="code" tabindex="0" aria-label="Блок кода"><code>${highlight(source.trimEnd())}</code></pre>` : '';
 
-let view = 'library', session = null, advanceTimer = null;
-const correctAnswerDelay = 2500;
+let view = 'library', session = null;
 const setupDialog = $('#test-settings');
 const settings = { size: 'all', shuffleQuestions: true, shuffleAnswers: true };
 const themeLabels = { auto: 'Системная', dark: 'Тёмная', light: 'Светлая' };
@@ -190,8 +190,6 @@ function clearTestLink() {
   history.replaceState(null, '', url);
 }
 function go(next) {
-  clearTimeout(advanceTimer);
-  advanceTimer = null;
   view = next;
   if (setupDialog.open) setupDialog.close();
   if (next === 'library') clearTestLink();
@@ -403,6 +401,24 @@ function questionNavigation() {
   }
   return { previous, next: next ?? firstOther, remaining };
 }
+function gradeScale() {
+  const { qs, res } = session;
+  const checked = qs.map((_, index) => res[index]);
+  const correctCount = checked.filter(result => result === true).length;
+  const wrongCount = checked.filter(result => result === false).length;
+  const pending = qs.length - correctCount - wrongCount;
+  const label = `Шкала оценки. Верно ${correctCount} из ${qs.length}. Ошибок ${wrongCount}. Оценка ${gradeOf(correctCount / qs.length * 100)}.`;
+  return `<div class="grade-scale" role="img" aria-label="${label}">
+    <div class="grade-cells" aria-hidden="true" style="--cells:${qs.length}">
+      ${'<span class="grade-cell correct"></span>'.repeat(correctCount)}
+      ${'<span class="grade-cell"></span>'.repeat(pending)}
+      ${'<span class="grade-cell wrong"></span>'.repeat(wrongCount)}
+    </div>
+    <div class="grade-ticks" aria-hidden="true">
+      ${gradeSteps.map(([minimum, grade]) => `<span class="grade-tick" style="--position:${minimum}%">${grade}</span>`).join('')}
+    </div>
+  </div>`;
+}
 function renderQuestion() {
   const { test, qs, i, ans, res } = session;
   const question = qs[i];
@@ -412,6 +428,7 @@ function renderQuestion() {
       <div>${session.review ? '<p class="meta">Повтор ошибок</p>' : ''}<p class="quiz-title">${esc(test.title)}</p></div>
       <span class="quiz-count"><strong>${i + 1}</strong> / ${qs.length}</span>
       <progress max="${qs.length}"></progress>
+      ${gradeScale()}
     </div>
     <section class="question panel" aria-labelledby="question-title">
       <p class="meta">Вопрос ${i + 1} <span>·</span> ${question.type === 'match' ? 'Соответствие' : question.type === 'multi' ? 'Несколько ответов' : 'Один ответ'}</p>
@@ -465,22 +482,8 @@ function updateQuestionProgress() {
   progress.setAttribute('aria-label', `Ответы ${count} из ${total}`);
   $('#question-back').disabled = previous === undefined || answered(session.i);
   const forward = $('#question-next');
-  forward.disabled = advanceTimer !== null || (!readyToCheck && remaining > 0 && next === undefined);
+  forward.disabled = !readyToCheck && remaining > 0 && next === undefined;
   forward.textContent = remaining ? 'Далее →' : 'Завершить тест';
-}
-function checkAnswer() {
-  if (!canCheck()) return;
-  const { i, qs, ans, res } = session;
-  res[i] = correct(qs[i], ans[i]);
-  if (res[i]) {
-    advanceTimer = setTimeout(() => {
-      advanceTimer = null;
-      nextQuestion();
-    }, correctAnswerDelay);
-  }
-  saveRun();
-  renderQuestion();
-  $('#answer-feedback').focus();
 }
 function jump(index) {
   session.i = index;
@@ -495,8 +498,16 @@ function previousQuestion() {
   if (previous !== undefined) jump(previous);
 }
 function nextQuestion() {
-  if (advanceTimer !== null) return;
-  if (canCheck()) return checkAnswer();
+  if (canCheck()) {
+    const { i, qs, ans, res } = session;
+    res[i] = correct(qs[i], ans[i]);
+    if (!res[i]) {
+      saveRun();
+      renderQuestion();
+      $('#answer-feedback').focus();
+      return;
+    }
+  }
   const { next, remaining } = questionNavigation();
   if (remaining === 0) return finish();
   if (next === undefined) return;

@@ -354,6 +354,37 @@ progress {
 progress::-webkit-progress-bar { background: var(--line); }
 progress::-webkit-progress-value { background: var(--accent); }
 progress::-moz-progress-bar { background: var(--accent); }
+.grade-scale { grid-column: 1/-1; }
+.grade-cells {
+  display: grid;
+  grid-template-columns: repeat(var(--cells), minmax(0, 1fr));
+  column-gap: min(1px, calc(30% / var(--cells)));
+  overflow: hidden;
+  border-radius: 2px;
+}
+.grade-cell { height: 8px; background: #506760; }
+.grade-cell.correct { background: #63c594; }
+.grade-cell.wrong { background: #ec8387; }
+.grade-ticks {
+  position: relative;
+  height: 20px;
+  color: #f1d59f;
+  font: 600 .75rem/1 var(--mono);
+}
+.grade-tick {
+  position: absolute;
+  left: var(--position);
+  padding-top: 7px;
+  transform: translateX(-50%);
+}
+.grade-tick::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  height: 4px;
+  border-left: 1px solid currentColor;
+}
 .question { padding: clamp(16px, 3.4vw, 32px); }
 .question h1 { font-size: clamp(1.4rem, 3vw, 2rem); line-height: 1.12; white-space: pre-line; }
 .question h1 .inline { font-size: .68em; }
