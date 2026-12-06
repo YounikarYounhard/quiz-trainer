@@ -129,7 +129,8 @@ async function readTest(file) {
   return {
     id: String(raw.id || 'shared-' + file),
     title: String(raw.title || file.replace(/\.json$/i, '')),
-    desc: String(raw.desc || ''),
+    label: String(raw.label || ''),
+    icon: typeof raw.icon === 'string' && /^[\w-]+\.(png|webp)$/i.test(raw.icon) ? raw.icon : '',
     questions
   };
 }
@@ -157,8 +158,8 @@ async function loadCatalog() {
   catalogLoading = false;
   if (view === 'library') {
     const id = new URLSearchParams(location.search).get('t');
-    if (id && findTest(id)) go('setup', id);
-    else render();
+    render();
+    if (id) openTestSetup(id);
   } else if (view === 'history') render();
 }
 
@@ -177,18 +178,20 @@ const inline = text => esc(text).replace(/`([^`]+)`|\*\*([^*]+)\*\*/g,
   (_, code, bold) => code ? `<code class="inline">${code}</code>` : `<strong>${bold}</strong>`);
 const codeBlock = source => source?.trim() ? `<pre class="code" tabindex="0" aria-label="Блок кода"><code>${highlight(source.trimEnd())}</code></pre>` : '';
 
-let view = 'library', testId = null, selectedId = null, session = null;
+let view = 'library', session = null;
+const setupDialog = $('#test-settings');
 const settings = { size: 'all', shuffleQuestions: true, shuffleAnswers: true };
 const themeLabels = { auto: 'Системная', dark: 'Тёмная', light: 'Светлая' };
-function go(next, id = null) {
+function clearTestLink() {
+  const url = new URL(location.href);
+  if (!url.searchParams.has('t')) return;
+  url.searchParams.delete('t');
+  history.replaceState(null, '', url);
+}
+function go(next) {
   view = next;
-  testId = id;
-  if (id) selectedId = id;
-  if (next === 'library' && new URLSearchParams(location.search).has('t')) {
-    const url = new URL(location.href);
-    url.searchParams.delete('t');
-    history.replaceState(null, '', url);
-  }
+  if (setupDialog.open) setupDialog.close();
+  if (next === 'library') clearTestLink();
   render();
   window.scrollTo(0, 0);
   $('#view').focus({ preventScroll: true });
@@ -206,80 +209,77 @@ function cycleTheme() {
   toast('Тема — ' + themeLabels[mode].toLowerCase());
 }
 function render() {
-  const onTest = ['library', 'setup', 'results'].includes(view);
+  const onTest = ['library', 'results'].includes(view);
   $('#topact').innerHTML = view === 'quiz'
     ? '<button class="btn small" onclick="leaveForLibrary()">Сохранить и выйти</button>'
     : `<button class="tab" ${onTest ? 'aria-current="page"' : ''} onclick="go('library')">Тесты</button>
        <button class="tab" ${view === 'history' ? 'aria-current="page"' : ''} onclick="go('history')">История</button>
        <button class="theme-button" id="theme-button" title="Тема — ${themeLabels[themeMode()].toLowerCase()}"
          aria-label="Тема — ${themeLabels[themeMode()].toLowerCase()}" onclick="cycleTheme()"><span aria-hidden="true">◐</span><span class="theme-text">Тема</span></button>`;
-  ({ library: renderLibrary, setup: renderSetup, quiz: renderQuestion, results: renderResults, history: renderHistory })[view]();
+  ({ library: renderLibrary, quiz: renderQuestion, results: renderResults, history: renderHistory })[view]();
 }
 
-function testLink(test, selected) {
-  const run = device.runs[test.id];
-  const last = device.stats[test.id]?.hist?.[0];
-  const status = run ? 'Вопрос ' + (run.i + 1) + ' из ' + run.qs.length
-    : last ? 'Результат ' + fmtScore(last.p) : questionCount(test.questions.length);
-  return `<button class="catalog-test" ${selected ? 'aria-current="true"' : ''} onclick="selectTest(${arg(test.id)})">
-    <strong>${esc(test.title)}</strong><small>${status}</small>
+function testTile(test) {
+  return `<button class="test-tile" type="button" data-test="${esc(test.id)}" aria-haspopup="dialog"
+    aria-controls="test-settings" aria-expanded="false" onclick="openTestSetup(this.dataset.test)">
+    ${test.icon
+      ? `<img class="tile-icon" src="assets/${esc(test.icon)}" alt="" width="58" height="58">`
+      : '<span class="tile-icon tile-icon-fallback" aria-hidden="true">✓</span>'}
+    <strong>${esc(test.label || test.title)}</strong>
   </button>`;
-}
-function selectTest(id) {
-  if (selectedId !== id) {
-    selectedId = id;
-    renderLibrary();
-  }
-  $('#test-heading').focus();
 }
 function renderLibrary() {
   const tests = libraryTests();
-  const test = findTest(selectedId) || tests.find(item => device.runs[item.id]) || tests[0];
-  if (test) selectedId = test.id;
   const emptyText = catalogLoading ? 'Загрузка…' : catalogFailed ? 'Не удалось загрузить каталог.' : 'Пока нет опубликованных тестов.';
-  $('#view').innerHTML = `<div class="workspace">
-    <section class="test-detail" aria-labelledby="test-heading">
-      ${test ? setupContent(test) : `<header class="test-heading"><h1 id="test-heading" tabindex="-1">Тесты группы</h1><p>${emptyText}</p></header>`}
-      ${catalogFailed ? '<button class="btn small" onclick="loadCatalog()">Повторить загрузку</button>' : ''}
-    </section>
-    ${tests.length > 1 ? `<aside class="catalog" aria-label="Список тестов"><h2>Тесты группы</h2>
-      ${tests.map(item => testLink(item, test.id === item.id)).join('')}</aside>` : ''}
-  </div>`;
+  $('#view').innerHTML = `<section class="test-library" aria-labelledby="library-title">
+    <h1 id="library-title">Тесты</h1>
+    ${tests.length ? `<div class="test-tiles">${tests.map(testTile).join('')}</div>` : `<p>${emptyText}</p>`}
+    ${catalogFailed ? '<button class="btn small" onclick="loadCatalog()">Повторить загрузку</button>' : ''}
+  </section>`;
 }
 
-function renderSetup() {
-  const test = findTest(testId);
-  if (!test) return go('library');
-  $('#view').innerHTML = `<div class="workspace">
-    <section class="test-detail" aria-labelledby="test-heading">${setupContent(test)}</section>
-    <div><button class="back" onclick="go('library')">← К тестам</button></div>
-  </div>`;
-}
-function setupContent(test) {
+function openTestSetup(id) {
+  const test = findTest(id);
+  if (!test || setupDialog.open) return;
+  if (view !== 'library') go('library');
+  const tile = $$('.test-tile').find(button => button.dataset.test === id);
+  tile?.setAttribute('aria-expanded', 'true');
+  tile?.focus({ preventScroll: true });
   const short = Math.min(20, test.questions.length);
   const existing = device.runs[test.id];
-  return `<header class="test-heading">
-      <h1 id="test-heading" tabindex="-1">${esc(test.title)}</h1>
-      ${test.desc ? `<p>${esc(test.desc)}</p>` : ''}
-      <p class="test-count">${questionCount(test.questions.length)}</p>
+  setupDialog.innerHTML = `<header class="test-settings-header">
+      <div>
+        <h2 id="test-settings-title">${esc(test.title)}</h2>
+        <p>${questionCount(test.questions.length)}</p>
+      </div>
+      <button class="dialog-close" type="button" aria-label="Закрыть настройки" autofocus
+        onclick="this.closest('dialog').close()">×</button>
     </header>
-    ${existing ? `<div class="resume-banner"><div><strong>Незавершённый тест</strong><p>Вопрос ${existing.i + 1} из ${existing.qs.length}</p></div>
-      <button class="btn primary" onclick="resumeRun(${arg(test.id)})">Продолжить →</button></div>` : ''}
     <form class="setup-form" data-test="${esc(test.id)}" onsubmit="submitSetup(event)">
-      <div class="form-actions"><button class="btn ${existing ? '' : 'primary'}" type="submit">Начать ${existing ? 'новую попытку' : 'тест'} <span aria-hidden="true">→</span></button></div>
-      <details class="settings"><summary>Параметры теста</summary>
-      ${short < test.questions.length ? `<fieldset><legend>Объём</legend>
-        <label class="choice compact"><input type="radio" name="size" value="short" ${settings.size === 'short' ? 'checked' : ''}>
-          <span><strong>Короткий · ${questionCount(short)}</strong></span></label>
-        <label class="choice compact"><input type="radio" name="size" value="all" ${settings.size === 'all' ? 'checked' : ''}>
-          <span><strong>Полный · ${questionCount(test.questions.length)}</strong></span></label>
-      </fieldset>` : ''}
-
+      <div class="setup-fields">
+        ${existing ? `<div class="resume-banner"><div><strong>Незавершённый тест</strong><p>Вопрос ${existing.i + 1} из ${existing.qs.length}</p></div>
+          <button class="btn small" type="button" onclick="resumeRun(${arg(test.id)})">Продолжить</button></div>` : ''}
+        ${short < test.questions.length ? `<fieldset><legend>Объём</legend>
+          <label class="choice"><input type="radio" name="size" value="short" ${settings.size === 'short' ? 'checked' : ''}>
+            <strong>Короткий · ${questionCount(short)}</strong></label>
+          <label class="choice"><input type="radio" name="size" value="all" ${settings.size === 'all' ? 'checked' : ''}>
+            <strong>Полный · ${questionCount(test.questions.length)}</strong></label>
+        </fieldset>` : ''}
         <label class="check"><input type="checkbox" name="shuffleQuestions" ${settings.shuffleQuestions ? 'checked' : ''}> Перемешать вопросы</label>
         <label class="check"><input type="checkbox" name="shuffleAnswers" ${settings.shuffleAnswers ? 'checked' : ''}> Перемешать варианты</label>
-      </details>
+      </div>
+      <div class="form-actions">
+        <button class="btn" type="button" onclick="this.closest('dialog').close()">Назад</button>
+        <button class="btn primary" type="submit">${existing ? 'Начать заново' : 'Начать'}</button>
+      </div>
     </form>`;
+  setupDialog.showModal();
 }
+setupDialog.addEventListener('close', () => {
+  if (setupDialog.open) return;
+  $('.test-tile[aria-expanded="true"]')?.setAttribute('aria-expanded', 'false');
+  if (view === 'library') clearTestLink();
+});
 function submitSetup(event) {
   event.preventDefault();
   const test = findTest(event.currentTarget.dataset.test);
@@ -316,7 +316,7 @@ function correct(question, selected) {
 function startSession(test, questions, review = false) {
   session = { test, qs: questions, i: 0, ans: {}, res: {}, review, el: 0, started: Date.now() };
   saveRun();
-  go('quiz', test.id);
+  go('quiz');
 }
 const elapsed = () => session.el + Math.max(0, Math.round((Date.now() - session.started) / 1000));
 function saveRun() {
@@ -329,7 +329,7 @@ function resumeRun(id) {
   if (!test || !run?.qs?.length) return toast('Попытка недоступна.');
   session = { ...run, test, i: Math.min(Math.max(0, run.i), run.qs.length - 1), started: Date.now() };
   session.res = {};
-  go('quiz', id);
+  go('quiz');
 }
 addEventListener('pagehide', () => { if (view === 'quiz') saveRun(); });
 
@@ -502,7 +502,7 @@ function finish() {
   }
   delete device.runs[test.id];
   save();
-  go('results', test.id);
+  go('results');
 }
 function reviewQuestions(onlyErrors) {
   const { qs, ans, res } = session;
@@ -543,7 +543,7 @@ function renderResults() {
         <div><dt>Время</dt><dd>${fmtTime(secs)}</dd></div></dl>
       <div class="actions">
         ${toRedo ? `<button class="btn primary" onclick="redoWrong()">Повторить ошибки и пропуски · ${toRedo}</button>` : ''}
-        <button class="btn ${toRedo ? '' : 'primary'}" onclick="go('setup', ${arg(test.id)})">Новая попытка</button>
+        <button class="btn ${toRedo ? '' : 'primary'}" onclick="openTestSetup(${arg(test.id)})">Новая попытка</button>
       </div>
     </section>
     <section class="review-section">

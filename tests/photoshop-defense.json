@@ -1,5 +1,7 @@
 {
   "id": "photoshop-defense",
+  "label": "Photoshop",
+  "icon": "photoshop-icon.png",
   "title": "Подготовка к защите по Photoshop",
   "desc": "Инструменты, слои, выделение и коррекция изображений.",
   "questions": [
