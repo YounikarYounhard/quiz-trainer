@@ -178,7 +178,8 @@ const inline = text => esc(text).replace(/`([^`]+)`|\*\*([^*]+)\*\*/g,
   (_, code, bold) => code ? `<code class="inline">${code}</code>` : `<strong>${bold}</strong>`);
 const codeBlock = source => source?.trim() ? `<pre class="code" tabindex="0" aria-label="Блок кода"><code>${highlight(source.trimEnd())}</code></pre>` : '';
 
-let view = 'library', session = null;
+let view = 'library', session = null, advanceTimer = null;
+const correctAnswerDelay = 2500;
 const setupDialog = $('#test-settings');
 const settings = { size: 'all', shuffleQuestions: true, shuffleAnswers: true };
 const themeLabels = { auto: 'Системная', dark: 'Тёмная', light: 'Светлая' };
@@ -189,6 +190,8 @@ function clearTestLink() {
   history.replaceState(null, '', url);
 }
 function go(next) {
+  clearTimeout(advanceTimer);
+  advanceTimer = null;
   view = next;
   if (setupDialog.open) setupDialog.close();
   if (next === 'library') clearTestLink();
@@ -320,15 +323,21 @@ function startSession(test, questions, review = false) {
 }
 const elapsed = () => session.el + Math.max(0, Math.round((Date.now() - session.started) / 1000));
 function saveRun() {
-  const { test, qs, i, ans, review } = session;
-  device.runs[test.id] = { qs, i, ans, review, el: elapsed(), d: Date.now() };
+  const { test, qs, i, ans, res, review } = session;
+  device.runs[test.id] = { qs, i, ans, res, review, el: elapsed(), d: Date.now() };
   save();
 }
 function resumeRun(id) {
   const test = findTest(id), run = device.runs[id];
   if (!test || !run?.qs?.length) return toast('Попытка недоступна.');
   session = { ...run, test, i: Math.min(Math.max(0, run.i), run.qs.length - 1), started: Date.now() };
-  session.res = {};
+  if (!session.res) {
+    session.res = {};
+    for (const [index, question] of session.qs.entries()) {
+      const selected = session.ans[index];
+      if (selectionComplete(question, selected)) session.res[index] = correct(question, selected);
+    }
+  }
   go('quiz');
 }
 addEventListener('pagehide', () => { if (view === 'quiz') saveRun(); });
@@ -370,9 +379,15 @@ function matchMarkup(question, selected, reveal) {
     </label>`;
   }).join('')}</div>`;
 }
-function answered(index) {
-  const question = session.qs[index], selected = session.ans[index];
+function selectionComplete(question, selected) {
   return question.type === 'match' ? question.pairs.every((_, row) => !!selected?.[row]) : !!selected?.length;
+}
+function answered(index) {
+  return Object.hasOwn(session.res, index);
+}
+function canCheck() {
+  const { i, qs, ans } = session;
+  return !answered(i) && selectionComplete(qs[i], ans[i]);
 }
 function questionNavigation() {
   const { i, qs } = session;
@@ -389,8 +404,9 @@ function questionNavigation() {
   return { previous, next: next ?? firstOther, remaining };
 }
 function renderQuestion() {
-  const { test, qs, i, ans } = session;
+  const { test, qs, i, ans, res } = session;
   const question = qs[i];
+  const revealed = answered(i);
   $('#view').innerHTML = `<div class="quiz">
     <div class="quiz-heading">
       <div>${session.review ? '<p class="meta">Повтор ошибок</p>' : ''}<p class="quiz-title">${esc(test.title)}</p></div>
@@ -401,12 +417,16 @@ function renderQuestion() {
       <p class="meta">Вопрос ${i + 1} <span>·</span> ${question.type === 'match' ? 'Соответствие' : question.type === 'multi' ? 'Несколько ответов' : 'Один ответ'}</p>
       <h1 id="question-title" tabindex="-1">${question.q ? inline(question.q) : 'Что делает этот код?'}</h1>
       ${codeBlock(question.code)}
+      ${revealed ? `<p class="feedback ${res[i] ? 'positive' : 'negative'}" id="answer-feedback" tabindex="-1">
+        ${res[i] ? 'Верно!' : 'Неверно. Правильный ответ отмечен ниже.'}
+      </p>` : ''}
       ${question.type === 'match'
-        ? matchMarkup(question, ans[i] || [], false)
-        : `<div class="options" role="group" aria-labelledby="question-title">${optionMarkup(question, ans[i] || [], false, i)}</div>`}
+        ? matchMarkup(question, ans[i] || [], revealed)
+        : `<div class="options" role="group" aria-labelledby="question-title">${optionMarkup(question, ans[i] || [], revealed, i)}</div>`}
+      ${revealed && !res[i] && question.explanation ? `<p class="review-explanation">${inline(question.explanation)}</p>` : ''}
       <div class="question-actions">
         <button class="btn" id="question-back" type="button" onclick="previousQuestion()">← Назад</button>
-        <button class="btn primary" id="question-next" type="button" onclick="nextQuestion()">Вперёд →</button>
+        <button class="btn primary" id="question-next" type="button" onclick="nextQuestion()">Далее →</button>
       </div>
     </section>
   </div>`;
@@ -414,6 +434,7 @@ function renderQuestion() {
 }
 function selectAnswer(index, checked) {
   const { i, qs, ans } = session;
+  if (answered(i)) return;
   const current = ans[i] || [];
   const updated = qs[i].type === 'multi'
     ? checked ? [...current, index] : current.filter(value => value !== index)
@@ -426,6 +447,7 @@ function selectAnswer(index, checked) {
 }
 function selectMatch(row, value) {
   const { i, ans } = session;
+  if (answered(i)) return;
   const selected = ans[i] || [];
   selected[row] = value;
   if (selected.some(Boolean)) ans[i] = selected;
@@ -435,15 +457,30 @@ function selectMatch(row, value) {
 }
 function updateQuestionProgress() {
   const { previous, next, remaining } = questionNavigation();
+  const readyToCheck = canCheck();
   const total = session.qs.length;
   const count = total - remaining;
   const progress = $('progress');
   progress.value = count;
   progress.setAttribute('aria-label', `Ответы ${count} из ${total}`);
-  $('#question-back').disabled = previous === undefined;
+  $('#question-back').disabled = previous === undefined || answered(session.i);
   const forward = $('#question-next');
-  forward.disabled = remaining > 0 && next === undefined;
-  forward.textContent = remaining ? 'Вперёд →' : 'Завершить тест';
+  forward.disabled = advanceTimer !== null || (!readyToCheck && remaining > 0 && next === undefined);
+  forward.textContent = remaining ? 'Далее →' : 'Завершить тест';
+}
+function checkAnswer() {
+  if (!canCheck()) return;
+  const { i, qs, ans, res } = session;
+  res[i] = correct(qs[i], ans[i]);
+  if (res[i]) {
+    advanceTimer = setTimeout(() => {
+      advanceTimer = null;
+      nextQuestion();
+    }, correctAnswerDelay);
+  }
+  saveRun();
+  renderQuestion();
+  $('#answer-feedback').focus();
 }
 function jump(index) {
   session.i = index;
@@ -453,10 +490,13 @@ function jump(index) {
   $('#question-title').focus({ preventScroll: true });
 }
 function previousQuestion() {
+  if (answered(session.i)) return;
   const { previous } = questionNavigation();
   if (previous !== undefined) jump(previous);
 }
 function nextQuestion() {
+  if (advanceTimer !== null) return;
+  if (canCheck()) return checkAnswer();
   const { next, remaining } = questionNavigation();
   if (remaining === 0) return finish();
   if (next === undefined) return;
@@ -469,8 +509,8 @@ addEventListener('keydown', event => {
   if (event.target.closest?.('select')) return;
   const interactive = event.target.closest?.('input, button, summary, pre, a');
   if (/^[1-9]$/.test(event.key) && !event.target.closest?.('pre')) {
-    const input = $$('.option input')[Number(event.key) - 1];
-    if (input) { event.preventDefault(); input.click(); input.focus(); }
+    const option = $$('.option input')[Number(event.key) - 1];
+    if (option) { event.preventDefault(); option.focus(); option.click(); }
   } else if ((!interactive || interactive.matches('input')) && event.key === 'Enter') {
     event.preventDefault();
     nextQuestion();
@@ -482,10 +522,7 @@ addEventListener('keydown', event => {
 });
 
 function finish() {
-  const { qs, ans, test, review } = session;
-  qs.forEach((question, i) => {
-    session.res[i] = correct(question, ans[i]);
-  });
+  const { qs, test, review } = session;
   const ok = Object.values(session.res).filter(Boolean).length;
   const now = Date.now(), p = ok / qs.length * 100;
   session.result = { d: now, p, ok, n: qs.length, secs: elapsed() };
