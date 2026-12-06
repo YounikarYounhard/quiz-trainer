@@ -349,7 +349,6 @@ function updateSavedRetouchQuestion(run, test) {
   if (selected === -1) {
     delete run.ans[index];
     delete run.res?.[index];
-    run.answeredOrder = run.answeredOrder?.filter(item => item !== index);
   } else {
     run.ans[index] = [selected];
     if (run.res && Object.hasOwn(run.res, index)) run.res[index] = opts[selected].ok;
@@ -368,8 +367,17 @@ function resumeRun(id) {
       if (selectionComplete(question, selected)) session.res[index] = correct(question, selected);
     }
   }
-  // Older saves recorded the result by question without recording when it was checked.
-  session.answeredOrder ??= Object.keys(session.res).map(Number);
+  const savedResults = session.res;
+  session.res = Object.fromEntries(session.qs.flatMap((_, index) => {
+    const result = savedResults[index];
+    return typeof result === 'boolean' ? [[index, result]] : [];
+  }));
+  const order = Array.isArray(session.answeredOrder) ? session.answeredOrder : [];
+  // Keep the order from the saved attempt and include older answers that had no order.
+  session.answeredOrder = [...new Set([
+    ...order.filter(index => Number.isInteger(index) && answered(index)),
+    ...Object.keys(session.res).map(Number)
+  ])];
   if (updated) saveRun();
   go('quiz');
 }
@@ -466,7 +474,7 @@ function renderQuestion() {
       <div>${session.review ? '<p class="meta">Повтор ошибок</p>' : ''}<p class="quiz-title">${esc(test.title)}</p></div>
       <span class="quiz-count"><strong>${i + 1}</strong> / ${qs.length}</span>
       <progress max="${qs.length}"></progress>
-      ${gradeScale()}
+      ${session.review ? '' : gradeScale()}
     </div>
     <section class="question panel" aria-labelledby="question-title">
       <p class="meta">Вопрос ${i + 1} <span>·</span> ${question.type === 'match' ? 'Соответствие' : question.type === 'multi' ? 'Несколько ответов' : 'Один ответ'}</p>
@@ -572,8 +580,8 @@ addEventListener('keydown', event => {
 });
 
 function finish() {
-  const { qs, test, review } = session;
-  const ok = Object.values(session.res).filter(Boolean).length;
+  const { qs, test, review, res } = session;
+  const ok = qs.filter((_, index) => res[index] === true).length;
   const now = Date.now(), p = ok / qs.length * 100;
   session.result = { d: now, p, ok, n: qs.length, secs: elapsed() };
   if (!review) {
@@ -616,13 +624,13 @@ function renderResults() {
   const toRedo = n - ok;
   $('#view').innerHTML = `<div class="page">
     <button class="back" onclick="go('library')">← К тестам</button>
-    <header class="page-head">${review ? '<p class="meta">Повтор ошибок</p>' : ''}
-      <h1>Результат</h1><p>${esc(test.title)}</p></header>
+    <header class="page-head"><h1>${review ? 'Результат повтора' : 'Результат'}</h1>
+      <p>${esc(test.title)}</p></header>
     <section class="panel result-summary" aria-label="Итог попытки">
-      <div class="result-grade ${band(p)}" role="img" aria-label="Оценка ${grade}">${grade}</div>
-      <dl class="result-stats"><div><dt>Верно</dt><dd>${ok} из ${n}</dd></div>
-        <div><dt>Ошибки</dt><dd>${n - ok}</dd></div>
-        <div><dt>Процент</dt><dd>${fmtScore(p)}</dd></div>
+      ${review ? '' : `<div class="result-grade ${band(p)}" role="img" aria-label="Оценка ${grade}">${grade}</div>`}
+      <dl class="result-stats"><div><dt>${review ? 'Исправлено' : 'Верно'}</dt><dd>${ok} из ${n}</dd></div>
+        <div><dt>${review ? 'Осталось' : 'Ошибки'}</dt><dd>${toRedo}</dd></div>
+        ${review ? '' : `<div><dt>Процент</dt><dd>${fmtScore(p)}</dd></div>`}
         <div><dt>Время</dt><dd>${fmtTime(secs)}</dd></div></dl>
       <div class="actions">
         ${toRedo ? `<button class="btn primary" onclick="redoWrong()">Повторить ошибки · ${toRedo}</button>` : ''}
@@ -644,17 +652,27 @@ function redoWrong() {
   const { test, qs, res } = session;
   startSession(test, qs.filter((_, i) => res[i] !== true), true);
 }
+function historyResult(attempt) {
+  let { ok, n } = attempt;
+  if (!Number.isSafeInteger(ok) || !Number.isSafeInteger(n) || ok < 0 || n < 1) return null;
+  // Recover swapped counts only when their ratio matches the saved percentage.
+  if (ok > n && fmtScore(n / ok * 100) === fmtScore(Math.abs(attempt.p))) [ok, n] = [n, ok];
+  return ok <= n ? { ok, n, p: ok / n * 100 } : null;
+}
 function renderHistory() {
   const rows = Object.entries(device.stats).flatMap(([id, stat]) =>
-    (stat.hist || []).map(attempt => ({ ...attempt, title: findTest(id)?.title || stat.title || id }))
+    (stat.hist || []).map(attempt => ({
+      d: attempt.d, result: historyResult(attempt), title: findTest(id)?.title || stat.title || id
+    }))
   ).sort((a, b) => b.d - a.d);
   $('#view').innerHTML = `<div class="page history">
     <header class="page-head"><h1>История</h1><p>Попытки, сохранённые в этом браузере.</p></header>
-    ${rows.length ? `<div class="test-list history-list">${rows.map(attempt => `
+    ${rows.length ? `<div class="test-list history-list">${rows.map(({ title, d, result }) => `
       <article class="history-row">
-        <div><h2>${esc(attempt.title)}</h2><p>${fmtDate(attempt.d)}</p></div>
-        <div class="history-score"><strong class="${band(attempt.p)}">${fmtScore(attempt.p)}</strong>
-          <span>${Number(attempt.ok)} из ${Number(attempt.n)}</span></div>
+        <div><h2>${esc(title)}</h2><p>${fmtDate(d)}</p></div>
+        <div class="history-score">${result
+          ? `<strong class="${band(result.p)}">${fmtScore(result.p)}</strong><span>${result.ok} из ${result.n}</span>`
+          : '<span>Нет результата</span>'}</div>
       </article>`).join('')}</div>`
       : `<div class="panel history-empty"><h2>Здесь появятся результаты</h2>
         <p>Заверши тест, чтобы увидеть результат в истории.</p>
