@@ -321,14 +321,14 @@ function correct(question, selected) {
   return !!selected.length && question.opts.every((option, i) => !!option.ok === selected.includes(i));
 }
 function startSession(test, questions, review = false) {
-  session = { test, qs: questions, i: 0, ans: {}, res: {}, review, el: 0, started: Date.now() };
+  session = { test, qs: questions, i: 0, ans: {}, res: {}, answeredOrder: [], review, el: 0, started: Date.now() };
   saveRun();
   go('quiz');
 }
 const elapsed = () => session.el + Math.max(0, Math.round((Date.now() - session.started) / 1000));
 function saveRun() {
-  const { test, qs, i, ans, res, review } = session;
-  device.runs[test.id] = { qs, i, ans, res, review, el: elapsed(), d: Date.now() };
+  const { test, qs, i, ans, res, answeredOrder, review } = session;
+  device.runs[test.id] = { qs, i, ans, res, answeredOrder, review, el: elapsed(), d: Date.now() };
   save();
 }
 function resumeRun(id) {
@@ -342,6 +342,8 @@ function resumeRun(id) {
       if (selectionComplete(question, selected)) session.res[index] = correct(question, selected);
     }
   }
+  // Older saves recorded the result by question without recording when it was checked.
+  session.answeredOrder ??= Object.keys(session.res).map(Number);
   go('quiz');
 }
 addEventListener('pagehide', () => { if (view === 'quiz') saveRun(); });
@@ -408,17 +410,16 @@ function questionNavigation() {
   return { previous, next: next ?? firstOther, remaining };
 }
 function gradeScale() {
-  const { qs, res } = session;
-  const checked = qs.map((_, index) => res[index]);
+  const { qs, res, answeredOrder } = session;
+  const checked = answeredOrder.map(index => res[index]);
   const correctCount = checked.filter(result => result === true).length;
   const wrongCount = checked.filter(result => result === false).length;
   const pending = qs.length - correctCount - wrongCount;
   const label = `Шкала оценки. Верно ${correctCount} из ${qs.length}. Ошибок ${wrongCount}. Оценка ${gradeOf(correctCount / qs.length * 100)}.`;
   return `<div class="grade-scale" role="img" aria-label="${label}">
     <div class="grade-cells" aria-hidden="true" style="--cells:${qs.length}">
-      ${'<span class="grade-cell correct"></span>'.repeat(correctCount)}
+      ${checked.map(right => `<span class="grade-cell ${right ? 'correct' : 'wrong'}"></span>`).join('')}
       ${'<span class="grade-cell"></span>'.repeat(pending)}
-      ${'<span class="grade-cell wrong"></span>'.repeat(wrongCount)}
     </div>
     <div class="grade-ticks" aria-hidden="true">
       ${gradeSteps.map(([minimum, grade]) => {
@@ -509,8 +510,9 @@ function previousQuestion() {
 }
 function nextQuestion() {
   if (canCheck()) {
-    const { i, qs, ans, res } = session;
+    const { i, qs, ans, res, answeredOrder } = session;
     res[i] = correct(qs[i], ans[i]);
+    answeredOrder.push(i);
     if (!res[i]) {
       saveRun();
       renderQuestion();
@@ -583,16 +585,17 @@ function filterReview(onlyErrors) {
 function renderResults() {
   const { test, review, result } = session;
   const { p, ok, n, secs } = result;
+  const grade = gradeOf(p);
   const toRedo = n - ok;
   $('#view').innerHTML = `<div class="page">
     <button class="back" onclick="go('library')">← К тестам</button>
     <header class="page-head">${review ? '<p class="meta">Повтор ошибок</p>' : ''}
       <h1>Результат</h1><p>${esc(test.title)}</p></header>
     <section class="panel result-summary" aria-label="Итог попытки">
-      <div class="score ${band(p)}">${fmtScore(p)}</div>
+      <div class="result-grade ${band(p)}" role="img" aria-label="Оценка ${grade}">${grade}</div>
       <dl class="result-stats"><div><dt>Верно</dt><dd>${ok} из ${n}</dd></div>
         <div><dt>Ошибки</dt><dd>${n - ok}</dd></div>
-        <div><dt>Оценка</dt><dd>${gradeOf(p)}</dd></div>
+        <div><dt>Процент</dt><dd>${fmtScore(p)}</dd></div>
         <div><dt>Время</dt><dd>${fmtTime(secs)}</dd></div></dl>
       <div class="actions">
         ${toRedo ? `<button class="btn primary" onclick="redoWrong()">Повторить ошибки · ${toRedo}</button>` : ''}
