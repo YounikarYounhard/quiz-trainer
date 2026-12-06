@@ -331,10 +331,36 @@ function saveRun() {
   device.runs[test.id] = { qs, i, ans, res, answeredOrder, review, el: elapsed(), d: Date.now() };
   save();
 }
+function updateSavedRetouchQuestion(run, test) {
+  if (test.id !== 'photoshop-defense') return false;
+  const prompt = 'Что такое ретуширование графических изображений?';
+  const current = test.questions.find(question => question.q === prompt);
+  const index = run.qs.findIndex(question => question.q === prompt && question.opts.length === 4);
+  if (index < 0 || current?.opts.length !== 3) return false;
+
+  const previous = run.qs[index];
+  const opts = previous.opts.map(option => current.opts.find(next => next.t === option.t)).filter(Boolean);
+  if (opts.length !== current.opts.length) return false;
+  run.qs[index] = { ...current, opts };
+
+  const answer = previous.opts[run.ans[index]?.[0]];
+  if (!answer) return true;
+  const selected = opts.findIndex(option => option.t === answer.t);
+  if (selected === -1) {
+    delete run.ans[index];
+    delete run.res?.[index];
+    run.answeredOrder = run.answeredOrder?.filter(item => item !== index);
+  } else {
+    run.ans[index] = [selected];
+    if (run.res && Object.hasOwn(run.res, index)) run.res[index] = opts[selected].ok;
+  }
+  return true;
+}
 function resumeRun(id) {
   const test = findTest(id), run = device.runs[id];
   if (!test || !run?.qs?.length) return toast('Попытка недоступна.');
   session = { ...run, test, i: Math.min(Math.max(0, run.i), run.qs.length - 1), started: Date.now() };
+  const updated = updateSavedRetouchQuestion(session, test);
   if (!session.res) {
     session.res = {};
     for (const [index, question] of session.qs.entries()) {
@@ -344,6 +370,7 @@ function resumeRun(id) {
   }
   // Older saves recorded the result by question without recording when it was checked.
   session.answeredOrder ??= Object.keys(session.res).map(Number);
+  if (updated) saveRun();
   go('quiz');
 }
 addEventListener('pagehide', () => { if (view === 'quiz') saveRun(); });
