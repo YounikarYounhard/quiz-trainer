@@ -478,8 +478,8 @@ function gradeScale() {
   const label = `Шкала оценки. Верно ${correctCount} из ${qs.length}. Ошибок ${wrongCount}. Набрано ${fmtScore(percent)}. Оценка ${gradeOf(percent)}.`;
   return `<div class="grade-scale" role="img" aria-label="${label}">
     <div class="grade-cells" aria-hidden="true" style="--cells:${qs.length}">
-      ${'<span class="grade-cell wrong"></span>'.repeat(wrongCount)}
       ${'<span class="grade-cell correct"></span>'.repeat(correctCount)}
+      ${'<span class="grade-cell wrong"></span>'.repeat(wrongCount)}
       ${'<span class="grade-cell"></span>'.repeat(pending)}
     </div>
     <div class="grade-ticks" aria-hidden="true">
