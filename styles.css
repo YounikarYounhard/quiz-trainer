@@ -584,12 +584,38 @@ body { isolation: isolate; }
     url("assets/christmas-village.webp") center 48% / cover no-repeat, #122322;
 }
 #snowfall { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
-#snowfall i {
-  position: absolute; top: -8px; width: var(--diameter); height: var(--diameter);
-  border-radius: 50%; background: #fff; animation: snowfall linear infinite;
+#snowfall .flake {
+  position: absolute;
+  top: -20px;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: #e9f4ff;
+  animation: snowfall linear infinite;
 }
-@keyframes snowfall { to { transform: translate3d(var(--drift), calc(100vh + 14px), 0); } }
+#snowfall .crystal {
+  background: none;
+  color: #e9f4ff;
+  font: normal var(--size)/1 "Segoe UI Symbol", sans-serif;
+  text-shadow: 0 0 4px #bacce770;
+}
+@keyframes snowfall {
+  45% { transform: translate3d(var(--sway), 48vh, 0) rotate(calc(var(--turn) / 2)); }
+  to { transform: translate3d(var(--drift), calc(100vh + 25px), 0) rotate(var(--turn)); }
+}
 .topbar { background: #112822f2; border-bottom: 1px solid #d1b88260; }
+.garland {
+  height: 20px;
+  pointer-events: none;
+  background-image:
+    radial-gradient(ellipse 4px 6px at 16px 13px, #fff2ca 22%, #ffce75 45%, #e2852555 67%, transparent 100%),
+    radial-gradient(ellipse 4px 6px at 42px 16px, #ffe2cc 20%, #f6a17f 44%, #dc563444 68%, transparent 100%),
+    radial-gradient(ellipse 4px 6px at 68px 13px, #f8f6df 20%, #e7d593 44%, #deaf4d55 68%, transparent 100%),
+    radial-gradient(ellipse 42px 12px at 42px 0, transparent 89%, #84967a 95%, transparent 104%);
+  background-size: 84px 23px;
+  background-position: center top;
+  background-repeat: repeat-x;
+}
 .mark { color: #f5d399; background: none; font-size: 23px; }
 .header-inner { column-gap: clamp(6px, 2vw, 22px); }
 .snow-button {
@@ -607,7 +633,7 @@ body { isolation: isolate; }
   .winter-street {
     background-image: linear-gradient(90deg,#081825ca,#101d298a 65%,#10192466), url("assets/christmas-village-mobile.webp");
   }
-  #snowfall i:nth-child(n+35) { display: none; }
+  #snowfall .flake:nth-child(n+27) { display: none; }
   .snow-label { display: none; }
 }
 @media (max-width: 455px) {

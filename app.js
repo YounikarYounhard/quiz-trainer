@@ -711,13 +711,20 @@ function setupSnow() {
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   let preference = null;
   try { preference = localStorage.getItem('quizhub.snow'); } catch {}
-  for (let i = 0; i < 64; i++) {
+  const crystals = ['❄', '❅', '❆'];
+  for (let i = 0; i < 54; i++) {
     const flake = document.createElement('i');
-    const duration = 8 + Math.random() * 12;
+    const crystal = i % 2 === 0;
+    const duration = 11 + Math.random() * 14;
+    const drift = Math.random() * 100 - 50;
+    flake.className = crystal ? 'flake crystal' : 'flake';
+    if (crystal) flake.textContent = crystals[(i / 2) % crystals.length];
     flake.style.left = Math.random() * 100 + '%';
-    flake.style.setProperty('--diameter', (2 + Math.random() * 3.8) + 'px');
-    flake.style.setProperty('--drift', (Math.random() * 84 - 42) + 'px');
-    flake.style.opacity = .35 + Math.random() * .5;
+    flake.style.setProperty('--size', (crystal ? 6 + Math.random() * 7 : 1 + Math.random() * 2.5) + 'px');
+    flake.style.setProperty('--sway', (drift * -.4) + 'px');
+    flake.style.setProperty('--drift', drift + 'px');
+    flake.style.setProperty('--turn', (Math.random() * 260 - 130) + 'deg');
+    flake.style.opacity = .28 + Math.random() * .58;
     flake.style.animationDuration = duration + 's';
     flake.style.animationDelay = -Math.random() * duration + 's';
     layer.append(flake);
