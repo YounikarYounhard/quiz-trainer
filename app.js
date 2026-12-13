@@ -188,7 +188,8 @@ const codeBlock = source => source?.trim() ? `<pre class="code" tabindex="0" ari
 
 let view = 'library', session = null;
 const setupDialog = $('#test-settings');
-const settings = { size: 'all', shuffleQuestions: true, shuffleAnswers: true };
+const shortQuestionCount = 30;
+const settings = { size: 'short', shuffleQuestions: true, shuffleAnswers: false };
 const themeLabels = { auto: 'Системная', dark: 'Тёмная', light: 'Светлая' };
 function clearTestLink() {
   const url = new URL(location.href);
@@ -253,7 +254,7 @@ function openTestSetup(id) {
   const tile = $$('.test-tile').find(button => button.dataset.test === id);
   tile?.setAttribute('aria-expanded', 'true');
   tile?.focus({ preventScroll: true });
-  const short = Math.min(20, test.questions.length);
+  const short = Math.min(shortQuestionCount, test.questions.length);
   const existing = device.runs[test.id];
   setupDialog.innerHTML = `<header class="test-settings-header">
       <div>
@@ -274,7 +275,7 @@ function openTestSetup(id) {
             <strong>Полный · ${questionCount(test.questions.length)}</strong></label>
         </fieldset>` : ''}
         <label class="check"><input type="checkbox" name="shuffleQuestions" ${settings.shuffleQuestions ? 'checked' : ''}> Перемешать вопросы</label>
-        <label class="check"><input type="checkbox" name="shuffleAnswers" ${settings.shuffleAnswers ? 'checked' : ''}> Перемешать варианты</label>
+        <label class="check"><input type="checkbox" name="shuffleAnswers" ${settings.shuffleAnswers ? 'checked' : ''}> Перемешать варианты ответов</label>
       </div>
       <div class="form-actions">
         <button class="btn" type="button" onclick="this.closest('dialog').close()">Назад</button>
@@ -300,9 +301,9 @@ function submitSetup(event) {
   const matching = test.questions.filter(question => question.type === 'match');
   let regular = test.questions.filter(question => question.type !== 'match');
   if (settings.shuffleQuestions) regular = shuffle(regular);
-  if (settings.size === 'short') regular = regular.slice(0, Math.max(0, 20 - matching.length));
+  if (settings.size === 'short') regular = regular.slice(0, Math.max(0, shortQuestionCount - matching.length));
   let questions = [...regular, ...matching];
-  if (settings.size === 'short') questions = questions.slice(0, 20);
+  if (settings.size === 'short') questions = questions.slice(0, shortQuestionCount);
   if (settings.shuffleAnswers) questions = questions.map(question => question.type === 'match'
     ? { ...question, choices: shuffle(question.choices) }
     : { ...question, opts: shuffle(question.opts) });
