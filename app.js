@@ -13,7 +13,8 @@ const plural = (n, one, few, many) => {
 const questionCount = n => plural(n, 'вопрос', 'вопроса', 'вопросов');
 const fmtDate = ms => new Date(ms).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 const fmtTime = secs => Math.floor(secs / 60) + ':' + String(secs % 60).padStart(2, '0');
-const fmtScore = number => Math.round(number) + '%';
+const fmtNumber = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 }).format;
+const fmtScore = number => fmtNumber(number) + '%';
 const gradeSteps = [[40, 2], [60, 3], [75, 4], [90, 5]];
 function gradeOf(percent) {
   const rounded = Math.round(percent);
@@ -320,46 +321,74 @@ function correct(question, selected) {
   if (question.type === 'match') return question.pairs.every((pair, row) => selected[row] === pair.answer);
   return !!selected.length && question.opts.every((option, i) => !!option.ok === selected.includes(i));
 }
-function startSession(test, questions, review = false) {
-  session = { test, qs: questions, i: 0, ans: {}, res: {}, answeredOrder: [], review, el: 0, started: Date.now() };
+function questionPoints(question, selected) {
+  if (question.type === 'match') {
+    return question.pairs.filter((pair, row) => selected[row] === pair.answer).length / question.pairs.length;
+  }
+  const rightTotal = question.opts.filter(option => option.ok).length;
+  const wrongTotal = question.opts.length - rightTotal;
+  const right = question.opts.filter((option, index) => option.ok && selected.includes(index)).length;
+  const wrong = question.opts.filter((option, index) => !option.ok && selected.includes(index)).length;
+  const points = right / rightTotal - (wrongTotal ? wrong / wrongTotal : 0);
+  return question.type === 'multi' ? Math.max(0, points) : points;
+}
+function earnedPoints() {
+  const { test, review, qs, ans, res } = session;
+  return Math.max(0, qs.reduce((sum, question, index) => {
+    if (!answered(index)) return sum;
+    if (test.id === 'photoshop-defense' && !review && ans[index]?.length) {
+      return sum + questionPoints(question, ans[index]);
+    }
+    return sum + Number(res[index] === true);
+  }, 0));
+}
+function startSession(test, questions) {
+  session = { test, qs: questions, i: 0, ans: {}, res: {}, el: 0, started: Date.now() };
   saveRun();
   go('quiz');
 }
 const elapsed = () => session.el + Math.max(0, Math.round((Date.now() - session.started) / 1000));
 function saveRun() {
-  const { test, qs, i, ans, res, answeredOrder, review } = session;
-  device.runs[test.id] = { qs, i, ans, res, answeredOrder, review, el: elapsed(), d: Date.now() };
+  const { test, qs, i, ans, res, review } = session;
+  device.runs[test.id] = { qs, i, ans, res, review, el: elapsed(), d: Date.now() };
   save();
 }
-function updateSavedRetouchQuestion(run, test) {
+function updateSavedPhotoshopAnswers(run, test) {
   if (test.id !== 'photoshop-defense') return false;
-  const prompt = 'Что такое ретуширование графических изображений?';
-  const current = test.questions.find(question => question.q === prompt);
-  const index = run.qs.findIndex(question => question.q === prompt && question.opts.length === 4);
-  if (index < 0 || current?.opts.length !== 3) return false;
+  const updatedPrompts = new Set([
+    'Что такое ретуширование графических изображений?',
+    'Что происходит при использовании инструмента Ластик на слой Фон?',
+    'С какими форматами файлов работает программа Adobe Photoshop?'
+  ]);
+  let updated = false;
+  for (const [index, previous] of run.qs.entries()) {
+    if (!updatedPrompts.has(previous.q)) continue;
+    const current = test.questions.find(question => question.q === previous.q);
+    if (!current?.opts) continue;
+    const opts = previous.opts.map(option => current.opts.find(next => next.t === option.t)).filter(Boolean);
+    if (opts.length !== current.opts.length) continue;
+    if (opts.length === previous.opts.length && opts.every((option, i) => option.ok === previous.opts[i].ok)) continue;
 
-  const previous = run.qs[index];
-  const opts = previous.opts.map(option => current.opts.find(next => next.t === option.t)).filter(Boolean);
-  if (opts.length !== current.opts.length) return false;
-  run.qs[index] = { ...current, opts };
-
-  const answer = previous.opts[run.ans[index]?.[0]];
-  if (!answer) return true;
-  const selected = opts.findIndex(option => option.t === answer.t);
-  if (selected === -1) {
-    delete run.ans[index];
-    delete run.res?.[index];
-  } else {
-    run.ans[index] = [selected];
-    if (run.res && Object.hasOwn(run.res, index)) run.res[index] = opts[selected].ok;
+    run.qs[index] = { ...current, opts };
+    updated = true;
+    const answer = run.ans[index];
+    if (!answer?.length) continue;
+    const selected = answer.map(i => opts.findIndex(option => option.t === previous.opts[i]?.t));
+    if (selected.includes(-1)) {
+      delete run.ans[index];
+      delete run.res?.[index];
+    } else {
+      run.ans[index] = selected;
+      if (run.res && Object.hasOwn(run.res, index)) run.res[index] = correct(run.qs[index], selected);
+    }
   }
-  return true;
+  return updated;
 }
 function resumeRun(id) {
   const test = findTest(id), run = device.runs[id];
   if (!test || !run?.qs?.length) return toast('Попытка недоступна.');
   session = { ...run, test, i: Math.min(Math.max(0, run.i), run.qs.length - 1), started: Date.now() };
-  const updated = updateSavedRetouchQuestion(session, test);
+  const updated = updateSavedPhotoshopAnswers(session, test);
   if (!session.res) {
     session.res = {};
     for (const [index, question] of session.qs.entries()) {
@@ -372,12 +401,6 @@ function resumeRun(id) {
     const result = savedResults[index];
     return typeof result === 'boolean' ? [[index, result]] : [];
   }));
-  const order = Array.isArray(session.answeredOrder) ? session.answeredOrder : [];
-  // Keep the order from the saved attempt and include older answers that had no order.
-  session.answeredOrder = [...new Set([
-    ...order.filter(index => Number.isInteger(index) && answered(index)),
-    ...Object.keys(session.res).map(Number)
-  ])];
   if (updated) saveRun();
   go('quiz');
 }
@@ -445,15 +468,17 @@ function questionNavigation() {
   return { previous, next: next ?? firstOther, remaining };
 }
 function gradeScale() {
-  const { qs, res, answeredOrder } = session;
-  const checked = answeredOrder.map(index => res[index]);
+  const { qs, res } = session;
+  const checked = Object.values(res);
   const correctCount = checked.filter(result => result === true).length;
   const wrongCount = checked.filter(result => result === false).length;
   const pending = qs.length - correctCount - wrongCount;
-  const label = `Шкала оценки. Верно ${correctCount} из ${qs.length}. Ошибок ${wrongCount}. Оценка ${gradeOf(correctCount / qs.length * 100)}.`;
+  const percent = earnedPoints() / qs.length * 100;
+  const label = `Шкала оценки. Верно ${correctCount} из ${qs.length}. Ошибок ${wrongCount}. Набрано ${fmtScore(percent)}. Оценка ${gradeOf(percent)}.`;
   return `<div class="grade-scale" role="img" aria-label="${label}">
     <div class="grade-cells" aria-hidden="true" style="--cells:${qs.length}">
-      ${checked.map(right => `<span class="grade-cell ${right ? 'correct' : 'wrong'}"></span>`).join('')}
+      ${'<span class="grade-cell wrong"></span>'.repeat(wrongCount)}
+      ${'<span class="grade-cell correct"></span>'.repeat(correctCount)}
       ${'<span class="grade-cell"></span>'.repeat(pending)}
     </div>
     <div class="grade-ticks" aria-hidden="true">
@@ -469,6 +494,8 @@ function renderQuestion() {
   const { test, qs, i, ans, res } = session;
   const question = qs[i];
   const revealed = answered(i);
+  const partial = revealed && !res[i] && test.id === 'photoshop-defense' && !session.review &&
+    questionPoints(question, ans[i] || []) > 0;
   $('#view').innerHTML = `<div class="quiz">
     <div class="quiz-heading">
       <div>${session.review ? '<p class="meta">Повтор ошибок</p>' : ''}<p class="quiz-title">${esc(test.title)}</p></div>
@@ -481,7 +508,7 @@ function renderQuestion() {
       <h1 id="question-title" tabindex="-1">${question.q ? inline(question.q) : 'Что делает этот код?'}</h1>
       ${codeBlock(question.code)}
       ${revealed ? `<p class="feedback ${res[i] ? 'positive' : 'negative'}" id="answer-feedback" tabindex="-1">
-        ${res[i] ? 'Верно!' : 'Неверно. Правильный ответ отмечен ниже.'}
+        ${res[i] ? 'Верно!' : partial ? 'Частично верно. Правильный ответ отмечен ниже.' : 'Неверно. Правильный ответ отмечен ниже.'}
       </p>` : ''}
       ${question.type === 'match'
         ? matchMarkup(question, ans[i] || [], revealed)
@@ -545,9 +572,8 @@ function previousQuestion() {
 }
 function nextQuestion() {
   if (canCheck()) {
-    const { i, qs, ans, res, answeredOrder } = session;
+    const { i, qs, ans, res } = session;
     res[i] = correct(qs[i], ans[i]);
-    answeredOrder.push(i);
     if (!res[i]) {
       saveRun();
       renderQuestion();
@@ -582,8 +608,9 @@ addEventListener('keydown', event => {
 function finish() {
   const { qs, test, review, res } = session;
   const ok = qs.filter((_, index) => res[index] === true).length;
-  const now = Date.now(), p = ok / qs.length * 100;
-  session.result = { d: now, p, ok, n: qs.length, secs: elapsed() };
+  const points = earnedPoints();
+  const now = Date.now(), p = points / qs.length * 100;
+  session.result = { d: now, p, points, ok, n: qs.length, secs: elapsed() };
   if (!review) {
     const previous = device.stats[test.id] || { best: 0, runs: 0, hist: [] };
     device.stats[test.id] = {
@@ -619,9 +646,9 @@ function filterReview(onlyErrors) {
 }
 function renderResults() {
   const { test, review, result } = session;
-  const { p, ok, n, secs } = result;
+  const { p, points, ok, n, secs } = result;
   const grade = gradeOf(p);
-  const toRedo = n - ok;
+  const wrongCount = n - ok;
   $('#view').innerHTML = `<div class="page">
     <button class="back" onclick="go('library')">← К тестам</button>
     <header class="page-head"><h1>${review ? 'Результат повтора' : 'Результат'}</h1>
@@ -629,35 +656,32 @@ function renderResults() {
     <section class="panel result-summary" aria-label="Итог попытки">
       ${review ? '' : `<div class="result-grade ${band(p)}" role="img" aria-label="Оценка ${grade}">${grade}</div>`}
       <dl class="result-stats"><div><dt>${review ? 'Исправлено' : 'Верно'}</dt><dd>${ok} из ${n}</dd></div>
-        <div><dt>${review ? 'Осталось' : 'Ошибки'}</dt><dd>${toRedo}</dd></div>
-        ${review ? '' : `<div><dt>Процент</dt><dd>${fmtScore(p)}</dd></div>`}
+        <div><dt>${review ? 'Осталось' : 'Ошибки'}</dt><dd>${wrongCount}</dd></div>
+        ${review ? '' : `<div><dt>Баллы</dt><dd>${fmtNumber(points)} из ${n}</dd></div>
+          <div><dt>Процент</dt><dd>${fmtScore(p)}</dd></div>`}
         <div><dt>Время</dt><dd>${fmtTime(secs)}</dd></div></dl>
       <div class="actions">
-        ${toRedo ? `<button class="btn primary" onclick="redoWrong()">Повторить ошибки · ${toRedo}</button>` : ''}
-        <button class="btn ${toRedo ? '' : 'primary'}" onclick="openTestSetup(${arg(test.id)})">Новая попытка</button>
+        <button class="btn primary" onclick="openTestSetup(${arg(test.id)})">Новая попытка</button>
       </div>
     </section>
     <section class="review-section">
       <div class="section-head"><h2>Разбор ответов</h2>
-        ${toRedo && ok ? `<div class="review-filters">
+        ${wrongCount && ok ? `<div class="review-filters">
           <button class="btn small review-filter" aria-pressed="true" data-errors="true" onclick="filterReview(true)">Ошибки</button>
           <button class="btn small review-filter" aria-pressed="false" data-errors="false" onclick="filterReview(false)">Все</button>
         </div>` : ''}
       </div>
-      <div id="review-list">${reviewQuestions(!!toRedo)}</div>
+      <div id="review-list">${reviewQuestions(!!wrongCount)}</div>
     </section>
   </div>`;
-}
-function redoWrong() {
-  const { test, qs, res } = session;
-  startSession(test, qs.filter((_, i) => res[i] !== true), true);
 }
 function historyResult(attempt) {
   let { ok, n } = attempt;
   if (!Number.isSafeInteger(ok) || !Number.isSafeInteger(n) || ok < 0 || n < 1) return null;
   // Recover swapped counts only when their ratio matches the saved percentage.
-  if (ok > n && fmtScore(n / ok * 100) === fmtScore(Math.abs(attempt.p))) [ok, n] = [n, ok];
-  return ok <= n ? { ok, n, p: ok / n * 100 } : null;
+  if (ok > n && Math.round(n / ok * 100) === Math.round(Math.abs(attempt.p))) [ok, n] = [n, ok];
+  const points = Number.isFinite(attempt.points) && attempt.points >= 0 && attempt.points <= n ? attempt.points : ok;
+  return ok <= n ? { ok, n, p: points / n * 100 } : null;
 }
 function renderHistory() {
   const rows = Object.entries(device.stats).flatMap(([id, stat]) =>
