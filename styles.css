@@ -96,7 +96,7 @@ h3 { font-size: 1.125rem; line-height: 1.25; }
 }
 .skip:focus { transform: none; }
 
-.topbar { background: var(--bar); color: var(--bar-text); padding-top: env(safe-area-inset-top); }
+.topbar { background: var(--bar); color: var(--bar-text); }
 .topbar :focus-visible { outline-color: var(--bar-text); }
 .header-inner { min-height: 60px; display: flex; align-items: center; gap: clamp(18px, 4vw, 56px); }
 .logo, .tab, .theme-button, .back { border: 0; background: none; }
@@ -605,13 +605,15 @@ body { isolation: isolate; }
 }
 .topbar { background: #112822f2; border-bottom: 1px solid #d1b88260; }
 .garland {
+  --bulb-width: 4px;
+  --bulb-height: 6px;
   height: 20px;
   pointer-events: none;
   background-image:
-    radial-gradient(ellipse 4px 6px at 16px 13px, #fff2ca 22%, #ffce75 45%, #e2852555 67%, transparent 100%),
-    radial-gradient(ellipse 4px 6px at 42px 16px, #ffe2cc 20%, #f6a17f 44%, #dc563444 68%, transparent 100%),
-    radial-gradient(ellipse 4px 6px at 68px 13px, #f8f6df 20%, #e7d593 44%, #deaf4d55 68%, transparent 100%),
-    radial-gradient(ellipse 42px 12px at 42px 0, transparent 89%, #84967a 95%, transparent 104%);
+    radial-gradient(ellipse var(--bulb-width) var(--bulb-height) at 19% 57%, #fff2ca 22%, #ffce75 45%, #e2852555 67%, transparent 100%),
+    radial-gradient(ellipse var(--bulb-width) var(--bulb-height) at 50% 70%, #ffe2cc 20%, #f6a17f 44%, #dc563444 68%, transparent 100%),
+    radial-gradient(ellipse var(--bulb-width) var(--bulb-height) at 81% 57%, #f8f6df 20%, #e7d593 44%, #deaf4d55 68%, transparent 100%),
+    radial-gradient(ellipse 50% 52% at 50% 0, transparent 89%, #84967a 95%, transparent 104%);
   background-size: 84px 23px;
   background-position: center top;
   background-repeat: repeat-x;
@@ -635,9 +637,13 @@ body { isolation: isolate; }
   }
   #snowfall .flake:nth-child(n+27) { display: none; }
   .snow-label { display: none; }
+  .garland { --bulb-width: 3px; --bulb-height: 4px; height: 14px; background-size: 59px 16px; }
+  .header-inner { min-height: 48px; }
+  .quiz { padding-top: 12px; }
+  .quiz-heading { gap: 7px 10px; margin-bottom: 12px; padding: 10px 12px; }
 }
 @media (max-width: 455px) {
-  .header-inner { min-height: 55px; gap: 2px; padding-inline: max(8px, env(safe-area-inset-left)) max(8px, env(safe-area-inset-right)); }
+  .header-inner { gap: 2px; padding-inline: max(8px, env(safe-area-inset-left)) max(8px, env(safe-area-inset-right)); }
   #topact { gap: 0; }
   .snow-button { flex: 0 0 44px; padding: 0; }
   .logo { font-size: .89rem; gap: 4px; }
