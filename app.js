@@ -153,7 +153,7 @@ function findTest(id) {
 async function loadCatalog() {
   catalogFailed = 0;
   catalogLoading = true;
-  if (view === 'library') render();
+  if (view === 'library' || view === 'answers') render();
   try {
     const manifest = await getJSON('tests/index.json');
     const files = Array.isArray(manifest) ? manifest : manifest.tests;
@@ -168,7 +168,7 @@ async function loadCatalog() {
     const id = new URLSearchParams(location.search).get('t');
     render();
     if (id) openTestSetup(id);
-  } else if (view === 'history') render();
+  } else if (view === 'history' || view === 'answers') render();
 }
 
 const tokens = /(#[^\n]*)|('''[\s\S]*?'''|"""[\s\S]*?"""|'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*")|\b(def|class|return|yield|import|from|as|if|elif|else|try|except|finally|raise|for|while|in|is|not|and|or|lambda|global|nonlocal|with|pass|break|continue|None|True|False|self|async|await|del|assert)\b|\b(print|open|len|range|int|float|str|bool|list|tuple|set|dict|input|type|sum|min|max|abs|sorted|enumerate|zip|map|filter|super|isinstance)(?=\s*\()|\b(\d+\.?\d*)\b/g;
@@ -186,7 +186,7 @@ const inline = text => esc(text).replace(/`([^`]+)`|\*\*([^*]+)\*\*/g,
   (_, code, bold) => code ? `<code class="inline">${code}</code>` : `<strong>${bold}</strong>`);
 const codeBlock = source => source?.trim() ? `<pre class="code" tabindex="0" aria-label="Блок кода"><code>${highlight(source.trimEnd())}</code></pre>` : '';
 
-let view = 'library', session = null;
+let view = 'library', session = null, answerTest = null;
 const setupDialog = $('#test-settings');
 const shortQuestionCount = 30;
 const settings = { size: 'short', shuffleQuestions: true, shuffleAnswers: true };
@@ -200,7 +200,7 @@ function clearTestLink() {
 function go(next) {
   view = next;
   if (setupDialog.open) setupDialog.close();
-  if (next === 'library') clearTestLink();
+  if (next === 'library' || next === 'answers') clearTestLink();
   render();
   window.scrollTo(0, 0);
   $('#view').focus({ preventScroll: true });
@@ -223,14 +223,17 @@ function render() {
     ? '<button class="btn small" onclick="leaveForLibrary()">Сохранить и выйти</button>'
     : `<button class="tab" ${onTest ? 'aria-current="page"' : ''} onclick="go('library')">Тесты</button>
        <button class="tab" ${view === 'history' ? 'aria-current="page"' : ''} onclick="go('history')">История</button>
+       <button class="tab" ${['answers', 'answer-key'].includes(view) ? 'aria-current="page"' : ''} onclick="go('answers')">Ответы</button>
        <button class="theme-button" id="theme-button" title="Тема — ${themeLabels[themeMode()].toLowerCase()}"
          aria-label="Тема — ${themeLabels[themeMode()].toLowerCase()}" onclick="cycleTheme()"><span aria-hidden="true">◐</span><span class="theme-text">Тема</span></button>`;
-  ({ library: renderLibrary, quiz: renderQuestion, results: renderResults, history: renderHistory })[view]();
+  ({ library: renderLibrary, quiz: renderQuestion, results: renderResults, history: renderHistory,
+    answers: renderLibrary, 'answer-key': renderAnswerKey })[view]();
 }
 
-function testTile(test) {
-  return `<button class="test-tile" type="button" data-test="${esc(test.id)}" aria-haspopup="dialog"
-    aria-controls="test-settings" aria-expanded="false" onclick="openTestSetup(this.dataset.test)">
+function testTile(test, answers) {
+  const action = answers ? 'onclick="openAnswerKey(this.dataset.test)"' :
+    'aria-haspopup="dialog" aria-controls="test-settings" aria-expanded="false" onclick="openTestSetup(this.dataset.test)"';
+  return `<button class="test-tile" type="button" data-test="${esc(test.id)}" ${action}>
     ${test.icon
       ? `<img class="tile-icon" src="assets/${esc(test.icon)}" alt="" width="58" height="58">`
       : '<span class="tile-icon tile-icon-fallback" aria-hidden="true">✓</span>'}
@@ -238,14 +241,107 @@ function testTile(test) {
   </button>`;
 }
 function renderLibrary() {
+  const answers = view === 'answers';
   const tests = libraryTests();
   const emptyText = catalogLoading ? 'Загрузка…' : catalogFailed ? 'Не удалось загрузить каталог.' : 'Пока нет опубликованных тестов.';
   $('#view').innerHTML = `<section class="test-library" aria-labelledby="library-title">
-    <h1 id="library-title">Тесты</h1>
-    ${tests.length ? `<div class="test-tiles">${tests.map(testTile).join('')}</div>` : `<p>${emptyText}</p>`}
+    <h1 id="library-title">${answers ? 'Ответы' : 'Тесты'}</h1>
+    ${tests.length ? `<div class="test-tiles">${tests.map(test => testTile(test, answers)).join('')}</div>` : `<p>${emptyText}</p>`}
     ${catalogFailed ? '<button class="btn small" onclick="loadCatalog()">Повторить загрузку</button>' : ''}
   </section>`;
 }
+
+function openAnswerKey(id) {
+  const test = findTest(id);
+  if (!test) return;
+  answerTest = test;
+  go('answer-key');
+}
+
+function renderAnswerKey() {
+  const { questions, label, title } = answerTest;
+  $('#view').innerHTML = `<div class="page answer-key">
+    <button class="back" type="button" onclick="go('answers')">← К ответам</button>
+    <header class="page-head"><h1>Ответы · ${esc(label || title)}</h1></header>
+    <div class="answer-search" role="search" aria-label="Поиск по вопросам">
+      <label class="answer-search-field">
+        <span class="answer-search-icon" aria-hidden="true"></span>
+        <input type="search" aria-label="Поиск по вопросам" aria-controls="answer-search-results"
+          placeholder="Поиск по вопросам" autocomplete="off" spellcheck="false">
+      </label>
+      <div id="answer-search-results" class="answer-search-results" hidden></div>
+      <span class="answer-search-status" role="status"></span>
+    </div>
+    <div class="answer-list">${questions.map((question, index) => `
+      <article class="answer-question">
+        <h2 id="answer-question-${index}" tabindex="-1">
+          <span class="review-num">${index + 1}.</span> ${inline(question.q || 'Вопрос с кодом')}
+        </h2>
+        ${codeBlock(question.code)}
+        ${question.type === 'match'
+          ? matchMarkup(question, question.pairs.map(pair => pair.answer), true)
+          : `<div class="options">${optionMarkup(question, [], true, index)}</div>`}
+        ${question.explanation ? `<p class="review-explanation">${inline(question.explanation)}</p>` : ''}
+      </article>`).join('')}</div>
+  </div>`;
+  setupAnswerSearch(questions);
+}
+
+function setupAnswerSearch(questions) {
+  const search = $('.answer-search');
+  const input = $('input', search);
+  const results = $('#answer-search-results');
+  const status = $('.answer-search-status', search);
+  const normalize = value => value.toLowerCase().replaceAll('ё', 'е').match(/[\p{L}\p{N}]+/gu) || [];
+  const prompts = questions.map(question => normalize(question.q || question.code || '').join(' '));
+  function closeResults() {
+    results.hidden = true;
+    status.textContent = '';
+  }
+  function showResults() {
+    const terms = normalize(input.value);
+    if (!terms.length) return closeResults();
+    const matches = questions.flatMap((question, index) => terms.every(term => prompts[index].includes(term))
+      ? [`<button type="button" data-index="${index}"><span class="review-num">${index + 1}.</span>
+          <span class="answer-search-title">${inline(question.q || 'Вопрос с кодом')}</span></button>`]
+      : []);
+    results.innerHTML = matches.join('') || '<p>Вопросы не найдены</p>';
+    status.textContent = matches.length ? `Найдено: ${matches.length}` : 'Вопросы не найдены';
+    results.hidden = false;
+  }
+  input.addEventListener('input', showResults);
+  input.addEventListener('focus', showResults);
+  search.addEventListener('focusout', event => {
+    if (event.relatedTarget && !search.contains(event.relatedTarget)) closeResults();
+  });
+  search.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !results.hidden) {
+      event.preventDefault();
+      input.focus();
+      closeResults();
+    } else if (event.key === 'ArrowDown' && event.target === input && !results.hidden) {
+      const first = $('button', results);
+      if (first) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+  });
+  results.addEventListener('click', event => {
+    const button = event.target.closest('button[data-index]');
+    if (!button) return;
+    const heading = $('#answer-question-' + button.dataset.index);
+    $('.answer-question.is-selected')?.classList.remove('is-selected');
+    heading.closest('.answer-question').classList.add('is-selected');
+    closeResults();
+    heading.focus({ preventScroll: true });
+    heading.scrollIntoView({ block: 'start' });
+  });
+}
+document.addEventListener('pointerdown', event => {
+  const results = $('#answer-search-results');
+  if (results && !event.target.closest('.answer-search')) results.hidden = true;
+});
 
 function openTestSetup(id) {
   const test = findTest(id);
