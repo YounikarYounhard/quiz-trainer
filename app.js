@@ -189,7 +189,7 @@ const codeBlock = source => source?.trim() ? `<pre class="code" tabindex="0" ari
 let view = 'library', session = null;
 const setupDialog = $('#test-settings');
 const shortQuestionCount = 30;
-const settings = { size: 'short', shuffleQuestions: true, shuffleAnswers: false };
+const settings = { size: 'short', shuffleQuestions: true, shuffleAnswers: true };
 const themeLabels = { auto: 'Системная', dark: 'Тёмная', light: 'Светлая' };
 function clearTestLink() {
   const url = new URL(location.href);
@@ -359,6 +359,7 @@ function updateSavedPhotoshopAnswers(run, test) {
   const updatedPrompts = new Set([
     'Что такое ретуширование графических изображений?',
     'Что происходит при использовании инструмента Ластик на слой Фон?',
+    'Какие устройства используются для введения информации в компьютер?',
     'С какими форматами файлов работает программа Adobe Photoshop?'
   ]);
   let updated = false;
