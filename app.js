@@ -182,8 +182,10 @@ function highlight(source) {
   }
   return out + esc(source.slice(last));
 }
-const inline = text => esc(text).replace(/`([^`]+)`|\*\*([^*]+)\*\*/g,
-  (_, code, bold) => code ? `<code class="inline">${code}</code>` : `<strong>${bold}</strong>`);
+const renderMath = tex => { try { return katex.renderToString(tex, { throwOnError: false }); } catch { return esc(tex); } };
+const inline = text => String(text).split(/(\$[^$]+\$)/g).map((part, i) => i % 2
+  ? renderMath(part.slice(1, -1))
+  : esc(part).replace(/\n/g, '<br>').replace(/`([^`]+)`|\*\*([^*]+)\*\*/g, (_, code, bold) => code ? `<code class="inline">${code}</code>` : `<strong>${bold}</strong>`)).join('');
 const codeBlock = source => source?.trim() ? `<pre class="code" tabindex="0" aria-label="Блок кода"><code>${highlight(source.trimEnd())}</code></pre>` : '';
 
 let view = 'library', session = null, answerTest = null;
