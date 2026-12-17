@@ -189,6 +189,7 @@ const codeBlock = source => source?.trim() ? `<pre class="code" tabindex="0" ari
 let view = 'library', session = null, answerTest = null;
 const setupDialog = $('#test-settings');
 const shortQuestionCount = 30;
+const shortLimit = test => test.id === 'probability' ? 40 : shortQuestionCount;
 const settings = { size: 'short', shuffleQuestions: true, shuffleAnswers: true };
 const themeLabels = { auto: 'Системная', dark: 'Тёмная', light: 'Светлая' };
 function clearTestLink() {
@@ -350,7 +351,7 @@ function openTestSetup(id) {
   const tile = $$('.test-tile').find(button => button.dataset.test === id);
   tile?.setAttribute('aria-expanded', 'true');
   tile?.focus({ preventScroll: true });
-  const short = Math.min(shortQuestionCount, test.questions.length);
+  const short = Math.min(shortLimit(test), test.questions.length);
   const existing = device.runs[test.id];
   setupDialog.innerHTML = `<header class="test-settings-header">
       <div>
@@ -397,9 +398,9 @@ function submitSetup(event) {
   const matching = test.questions.filter(question => question.type === 'match');
   let regular = test.questions.filter(question => question.type !== 'match');
   if (settings.shuffleQuestions) regular = shuffle(regular);
-  if (settings.size === 'short') regular = regular.slice(0, Math.max(0, shortQuestionCount - matching.length));
+  if (settings.size === 'short') regular = regular.slice(0, Math.max(0, shortLimit(test) - matching.length));
   let questions = [...regular, ...matching];
-  if (settings.size === 'short') questions = questions.slice(0, shortQuestionCount);
+  if (settings.size === 'short') questions = questions.slice(0, shortLimit(test));
   if (settings.shuffleAnswers) questions = questions.map(question => question.type === 'match'
     ? { ...question, choices: shuffle(question.choices) }
     : { ...question, opts: shuffle(question.opts) });
