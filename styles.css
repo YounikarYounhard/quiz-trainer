@@ -191,6 +191,10 @@ h3 { font-size: 1.125rem; line-height: 1.25; }
 .test-tile:active::after { border-color: #fff2cc; }
 .test-tile strong { max-width: 100%; font-size: .9375rem; line-height: 1.2; }
 .tile-icon { width: 58px; height: 58px; }
+.test-tile[data-test="probability"] .tile-icon {
+  clip-path: circle(42% at 50% 50%);
+  transform: scale(1.19);
+}
 .tile-icon-fallback {
   display: grid;
   place-items: center;
