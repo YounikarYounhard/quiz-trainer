@@ -1,7 +1,8 @@
 {
- "updated": "2026-12-06",
+ "updated": "2026-12-17",
  "_комментарий": "Список тестов, которые видит группа. Чтобы вернуть Python-тест — впиши python-base.json обратно в tests.",
  "tests": [
-  "photoshop-defense.json"
+  "photoshop-defense.json",
+  "probability.json"
  ]
 }
