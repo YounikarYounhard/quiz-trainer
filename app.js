@@ -196,13 +196,28 @@ function renderMath(tex) {
   return compact === tex ? normal : `<span class="wide-math">${normal}</span><span class="narrow-math">${typeset(compact)}</span>`;
 }
 function inline(text) {
-  return String(text).split('\n').map((line, index) => {
+  const parts = [];
+  let rows = [];
+  function flushRows() {
+    if (!rows.length) return;
+    parts.push(`<span class="math-list">${rows.join('')}</span>`);
+    rows = [];
+  }
+  for (const line of String(text).split('\n')) {
     const row = line.match(/^([а-я]\))\s*\$(.+)\$$/i);
-    if (row) return `<span class="math-row"><span>${row[1]}</span><span>${renderMath(row[2])}</span></span>`;
-    return (index ? '<br>' : '') + line.split(/(\$[^$]+\$)/g).map((part, i) => i % 2
+    if (row) {
+      const formula = row[2].replace(/^\\frac/, '\\dfrac');
+      rows.push(`<span class="math-row"><span>${row[1]}</span><span>${renderMath(formula)}</span></span>`);
+      continue;
+    }
+    if (rows.length) flushRows();
+    else if (parts.length) parts.push('<br>');
+    parts.push(line.split(/(\$[^$]+\$)/g).map((part, i) => i % 2
       ? renderMath(part.slice(1, -1))
-      : esc(part).replace(/`([^`]+)`|\*\*([^*]+)\*\*/g, (_, code, bold) => code ? `<code class="inline">${code}</code>` : `<strong>${bold}</strong>`)).join('');
-  }).join('');
+      : esc(part).replace(/`([^`]+)`|\*\*([^*]+)\*\*/g, (_, code, bold) => code ? `<code class="inline">${code}</code>` : `<strong>${bold}</strong>`)).join(''));
+  }
+  flushRows();
+  return parts.join('');
 }
 const codeBlock = source => source?.trim() ? `<pre class="code" tabindex="0" aria-label="Блок кода"><code>${highlight(source.trimEnd())}</code></pre>` : '';
 
