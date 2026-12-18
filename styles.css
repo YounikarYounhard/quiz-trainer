@@ -756,34 +756,46 @@ body { isolation: isolate; }
   letter-spacing: normal;
 }
 .question h1:has(.katex) { font-size: clamp(1.05rem, 3vw, 1.3rem); }
+.exam .question h1:has(.math-list) {
+  font: normal 1rem/1.35 Georgia, "Times New Roman", serif;
+  padding-inline: 2%;
+}
+.exam .question h1:has(.math-list) {
+  font: normal 1rem/1.35 Georgia, "Times New Roman", serif;
+  padding-inline: 1%;
+}
 .math-list {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .65em 1em;
   align-items: center;
-  --column-gap: .85em;
-  gap: .75em var(--column-gap);
-  margin-block: .65em;
-  font: normal clamp(1rem, 3.6cqi, 1.15rem)/1.5 Georgia, serif;
+  margin: .85em 0 .45em;
+  font: normal min(1.12rem, 5.7cqi)/1.3 Georgia, serif;
 }
 .math-row {
-  /* Fit two natural widths before wrapping. Only a lone long formula may break. */
-  flex: 1 0 max-content;
-  min-width: calc((100% - var(--column-gap)) / 2);
-  max-width: 100%;
   display: grid;
-  grid-template-columns: 1.25em minmax(0, 1fr);
+  grid-template-columns: 1.18em minmax(0, 1fr);
   align-items: baseline;
 }
 .math-row > :last-child, .option-text { min-width: 0; }
 .katex { font-size: 1.06em; white-space: normal; overflow-wrap: normal; }
 .katex .base { white-space: nowrap; }
-
-.narrow-math { display: none; }
-.formula-preview { display: block; color: var(--muted); white-space: normal; padding-block: 4px; }
-@container (max-width: 520px) {
-  .wide-math { display: none; }
-  .narrow-math { display: inline; }
+.math-list .katex { font-size: 1em; white-space: nowrap; }
+.math-list .mspace { margin-right: .1em !important; }
+.math-list.equations { font-size: min(1.12rem, 5.2cqi); }
+/* The longest display fraction, including its label, spans about 27 em. */
+.math-list.series { font-size: min(1.12rem, 3.66cqi); gap: .85em; }
+.math-list.series .mspace { margin-right: .04em !important; }
+.math-list.paired { grid-template-columns: 7.25em 1fr; }
+.math-list.paired .math-row:last-child { grid-column: 1/-1; }
+.formula-preview:has(.mfrac) .katex { font-size: min(1rem, 4.4cqi); }
+@media (max-width: 430px) {
+  .answer-key:has(.math-list), .answer-question:has(.math-list) { padding-inline: 8px; }
+  body:not(.exam) .question:has(.math-list) { padding-inline: 10px; }
+  .exam .question h1:has(.math-list) { padding-inline: 0; }
 }
+
+.formula-preview { display: block; color: var(--muted); white-space: normal; padding-block: 4px; }
 .review summary:has(.math-row) { grid-template-columns: auto 1fr auto; }
 .review summary:has(.math-row) .review-title { grid-area: 2 / 1 / 3 / -1; }
 

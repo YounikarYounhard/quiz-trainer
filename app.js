@@ -186,28 +186,24 @@ function highlight(source) {
 }
 function renderMath(tex) {
   if (!window.katex) return esc(tex);
-  const typeset = value => katex.renderToString(value, { throwOnError: false });
-  // A fraction cannot wrap inside KaTeX. Stack its denominator terms on small screens.
-  const compact = tex.replace(/(\\frac\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\})\{(.+)\}$/, (all, fraction, bottom) => {
-    if (bottom.length < 45) return all;
-    return fraction + '{\\begin{gathered}' + bottom.replace(/\+(?=P)/g, '\\\\{}+') + '\\end{gathered}}';
-  });
-  const normal = typeset(tex);
-  return compact === tex ? normal : `<span class="wide-math">${normal}</span><span class="narrow-math">${typeset(compact)}</span>`;
+  return katex.renderToString(tex, { throwOnError: false });
 }
 function inline(text) {
   const parts = [];
   let rows = [];
   function flushRows() {
     if (!rows.length) return;
-    parts.push(`<span class="math-list">${rows.join('')}</span>`);
+    const layout = rows.some(row => row.tex.includes('\\dots')) ? 'series'
+      : rows.some(row => row.tex.includes('=')) ? 'equations' : 'paired';
+    const items = rows.map(({ label, tex }) =>
+      `<span class="math-row"><span>${label}</span><span>${renderMath('\\displaystyle ' + tex)}</span></span>`);
+    parts.push(`<span class="math-list ${layout}">${items.join('')}</span>`);
     rows = [];
   }
   for (const line of String(text).split('\n')) {
     const row = line.match(/^([а-я]\))\s*\$(.+)\$$/i);
     if (row) {
-      const formula = row[2].replace(/^\\frac/, '\\dfrac');
-      rows.push(`<span class="math-row"><span>${row[1]}</span><span>${renderMath(formula)}</span></span>`);
+      rows.push({ label: row[1], tex: row[2] });
       continue;
     }
     if (rows.length) flushRows();
