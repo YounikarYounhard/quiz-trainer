@@ -16,9 +16,11 @@ const fmtTime = secs => Math.floor(secs / 60) + ':' + String(secs % 60).padStart
 const fmtNumber = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 }).format;
 const fmtScore = number => fmtNumber(number) + '%';
 const gradeSteps = [[40, 2], [60, 3], [75, 4], [90, 5]];
-function gradeOf(percent) {
+const probabilitySteps = [[0, 2], ...gradeSteps.slice(1)];
+const stepsFor = test => test?.id === 'probability' ? probabilitySteps : gradeSteps;
+function gradeOf(percent, test) {
   const rounded = Math.round(percent);
-  return gradeSteps.reduce((grade, [minimum, value]) => rounded >= minimum ? value : grade, 0);
+  return stepsFor(test).reduce((grade, [minimum, value]) => rounded >= minimum ? value : grade, 0);
 }
 function band(percent) {
   const grade = gradeOf(percent);
@@ -182,10 +184,26 @@ function highlight(source) {
   }
   return out + esc(source.slice(last));
 }
-const renderMath = tex => { try { return katex.renderToString(tex, { throwOnError: false }); } catch { return esc(tex); } };
-const inline = text => String(text).split(/(\$[^$]+\$)/g).map((part, i) => i % 2
-  ? renderMath(part.slice(1, -1))
-  : esc(part).replace(/\n/g, '<br>').replace(/`([^`]+)`|\*\*([^*]+)\*\*/g, (_, code, bold) => code ? `<code class="inline">${code}</code>` : `<strong>${bold}</strong>`)).join('');
+function renderMath(tex) {
+  if (!window.katex) return esc(tex);
+  const typeset = value => katex.renderToString(value, { throwOnError: false });
+  // A fraction cannot wrap inside KaTeX. Stack its denominator terms on small screens.
+  const compact = tex.replace(/(\\frac\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\})\{(.+)\}$/, (all, fraction, bottom) => {
+    if (bottom.length < 45) return all;
+    return fraction + '{\\begin{gathered}' + bottom.replace(/\+(?=P)/g, '\\\\{}+') + '\\end{gathered}}';
+  });
+  const normal = typeset(tex);
+  return compact === tex ? normal : `<span class="wide-math">${normal}</span><span class="narrow-math">${typeset(compact)}</span>`;
+}
+function inline(text) {
+  return String(text).split('\n').map((line, index) => {
+    const row = line.match(/^([а-я]\))\s*\$(.+)\$$/i);
+    if (row) return `<span class="math-row"><span>${row[1]}</span><span>${renderMath(row[2])}</span></span>`;
+    return (index ? '<br>' : '') + line.split(/(\$[^$]+\$)/g).map((part, i) => i % 2
+      ? renderMath(part.slice(1, -1))
+      : esc(part).replace(/`([^`]+)`|\*\*([^*]+)\*\*/g, (_, code, bold) => code ? `<code class="inline">${code}</code>` : `<strong>${bold}</strong>`)).join('');
+  }).join('');
+}
 const codeBlock = source => source?.trim() ? `<pre class="code" tabindex="0" aria-label="Блок кода"><code>${highlight(source.trimEnd())}</code></pre>` : '';
 
 let view = 'library', session = null, answerTest = null;
@@ -220,7 +238,11 @@ function cycleTheme() {
   $('#theme-button').title = 'Тема — ' + themeLabels[mode].toLowerCase();
   toast('Тема — ' + themeLabels[mode].toLowerCase());
 }
+function examActive() {
+  return session?.test.id === 'probability' && session.exam && ['quiz', 'results'].includes(view);
+}
 function render() {
+  document.body.classList.toggle('exam', !!examActive());
   const onTest = ['library', 'results'].includes(view);
   $('#topact').innerHTML = view === 'quiz'
     ? '<button class="btn small" onclick="leaveForLibrary()">Сохранить и выйти</button>'
@@ -270,7 +292,7 @@ function renderAnswerKey() {
       <label class="answer-search-field">
         <span class="answer-search-icon" aria-hidden="true"></span>
         <input type="search" aria-label="Поиск по вопросам" aria-controls="answer-search-results"
-          placeholder="Поиск по вопросам" autocomplete="off" spellcheck="false">
+          placeholder="${answerTest.id === 'probability' ? 'Вопрос или формула, например C_n^k' : 'Поиск по вопросам'}" autocomplete="off" spellcheck="false">
       </label>
       <div id="answer-search-results" class="answer-search-results" hidden></div>
       <span class="answer-search-status" role="status"></span>
@@ -295,8 +317,21 @@ function setupAnswerSearch(questions) {
   const input = $('input', search);
   const results = $('#answer-search-results');
   const status = $('.answer-search-status', search);
-  const normalize = value => value.toLowerCase().replaceAll('ё', 'е').match(/[\p{L}\p{N}]+/gu) || [];
-  const prompts = questions.map(question => normalize(question.q || question.code || '').join(' '));
+  const mathSearch = answerTest.id === 'probability';
+  const normalize = value => {
+    let text = value.normalize('NFKC').toLowerCase().replaceAll('ё', 'е');
+    if (mathSearch) text = text.replace(/\\(frac|cdot|left|right|dots|bar|overline)\b/g, '')
+      .replace(/λ/g, 'lambda').replace(/φ|ϕ/g, 'varphi').replace(/√/g, 'sqrt')
+      .replace(/[авсеркмнтох]/g, c => 'abcepkmhtox'['авсеркмнтох'.indexOf(c)]);
+    return text.match(/[\p{L}\p{N}]+/gu) || [];
+  };
+  const prompts = questions.map(question => {
+    const title = question.q || question.code || '';
+    const formulas = mathSearch ? [title, ...question.opts.map(o => o.t)]
+      .flatMap(t => t.match(/\$[^$]+\$/g) || []) : [];
+    return { title: title.split(/\n[а-я]\)/i)[0].replaceAll('\n', ' '), words: normalize(title).join(' '),
+      formulas: formulas.map(source => ({ source, key: normalize(source).join('') })) };
+  });
   function closeResults() {
     results.hidden = true;
     status.textContent = '';
@@ -304,11 +339,20 @@ function setupAnswerSearch(questions) {
   function showResults() {
     const terms = normalize(input.value);
     if (!terms.length) return closeResults();
-    const matches = questions.flatMap((question, index) => terms.every(term => prompts[index].includes(term))
-      ? [`<button type="button" data-index="${index}"><span class="review-num">${index + 1}.</span>
-          <span class="answer-search-title">${inline(question.q || 'Вопрос с кодом')}</span></button>`]
-      : []);
-    results.innerHTML = matches.join('') || '<p>Вопросы не найдены</p>';
+    const key = terms.join('');
+    const query = input.value.trim();
+    const formulaOnly = mathSearch && (/[_^⁰¹²³⁴⁵⁶⁷⁸⁹₀-₉]/.test(query) || /^\p{L}(?:\s+[\p{N}\p{L}])+$/u.test(query))
+      && !/\p{L}{3}/u.test(query);
+    const power = mathSearch && query.match(/^([a-zA-Z0-9]{1,12})\s*\^\s*(-?[0-9a-zA-Z]{1,8})$/);
+    const hint = power ? `<p class="formula-query">${renderMath(power[1] + '^{' + power[2] + '}')}</p>` : '';
+    const matches = prompts.flatMap(({ title, words, formulas }, index) => {
+      const match = formulas.find(f => f.key.includes(key));
+      if (!match && (formulaOnly || !terms.every(term => words.includes(term) || formulas.some(f => f.key.includes(term))))) return [];
+      const preview = match && !title.includes(match.source) ? inline(match.source) : '';
+      return [`<button type="button" data-index="${index}"><span class="review-num">${index + 1}.</span>
+          <span class="answer-search-title">${inline(title || 'Вопрос с кодом')}${preview ? '<span class="formula-preview">' + preview + '</span>' : ''}</span></button>`];
+    });
+    results.innerHTML = hint + (matches.join('') || '<p>Вопросы не найдены</p>');
     status.textContent = matches.length ? `Найдено: ${matches.length}` : 'Вопросы не найдены';
     results.hidden = false;
   }
@@ -375,6 +419,7 @@ function openTestSetup(id) {
         </fieldset>` : ''}
         <label class="check"><input type="checkbox" name="shuffleQuestions" ${settings.shuffleQuestions ? 'checked' : ''}> Перемешать вопросы</label>
         <label class="check"><input type="checkbox" name="shuffleAnswers" ${settings.shuffleAnswers ? 'checked' : ''}> Перемешать варианты ответов</label>
+        ${test.id === 'probability' ? `<label class="check"><input type="checkbox" name="exam" ${(existing?.exam ?? device.examTheme) ? 'checked' : ''}> Тема Online Test Pad</label>` : ''}
       </div>
       <div class="form-actions">
         <button class="btn" type="button" onclick="this.closest('dialog').close()">Назад</button>
@@ -406,6 +451,7 @@ function submitSetup(event) {
   if (settings.shuffleAnswers) questions = questions.map(question => question.type === 'match'
     ? { ...question, choices: shuffle(question.choices) }
     : { ...question, opts: shuffle(question.opts) });
+  if (test.id === 'probability') device.examTheme = form.has('exam');
   startSession(test, questions);
 }
 
@@ -443,14 +489,14 @@ function earnedPoints() {
   }, 0));
 }
 function startSession(test, questions) {
-  session = { test, qs: questions, i: 0, ans: {}, res: {}, el: 0, started: Date.now() };
+  session = { test, exam: test.id === 'probability' && device.examTheme, qs: questions, i: 0, ans: {}, res: {}, el: 0, started: Date.now() };
   saveRun();
   go('quiz');
 }
 const elapsed = () => session.el + Math.max(0, Math.round((Date.now() - session.started) / 1000));
 function saveRun() {
   const { test, qs, i, ans, res, review } = session;
-  device.runs[test.id] = { qs, i, ans, res, review, el: elapsed(), d: Date.now() };
+  device.runs[test.id] = { qs, i, ans, res, review, exam: session.exam, el: elapsed(), d: Date.now() };
   save();
 }
 function updateSavedPhotoshopAnswers(run, test) {
@@ -489,6 +535,9 @@ function resumeRun(id) {
   const test = findTest(id), run = device.runs[id];
   if (!test || !run?.qs?.length) return toast('Попытка недоступна.');
   session = { ...run, test, i: Math.min(Math.max(0, run.i), run.qs.length - 1), started: Date.now() };
+  if (id === 'probability') {
+    session.exam = device.examTheme = setupDialog.querySelector('[name=exam]')?.checked ?? run.exam;
+  }
   const updated = updateSavedPhotoshopAnswers(session, test);
   if (!session.res) {
     session.res = {};
@@ -502,7 +551,7 @@ function resumeRun(id) {
     const result = savedResults[index];
     return typeof result === 'boolean' ? [[index, result]] : [];
   }));
-  if (updated) saveRun();
+  if (updated || id === 'probability') saveRun();
   go('quiz');
 }
 addEventListener('pagehide', () => { if (view === 'quiz') saveRun(); });
@@ -575,7 +624,7 @@ function gradeScale() {
   const wrongCount = checked.filter(result => result === false).length;
   const pending = qs.length - correctCount - wrongCount;
   const percent = earnedPoints() / qs.length * 100;
-  const label = `Шкала оценки. Верно ${correctCount} из ${qs.length}. Ошибок ${wrongCount}. Набрано ${fmtScore(percent)}. Оценка ${gradeOf(percent)}.`;
+  const label = `Шкала оценки. Верно ${correctCount} из ${qs.length}. Ошибок ${wrongCount}. Набрано ${fmtScore(percent)}. Оценка ${gradeOf(percent, session.test)}.`;
   return `<div class="grade-scale" role="img" aria-label="${label}">
     <div class="grade-cells" aria-hidden="true" style="--cells:${qs.length}">
       ${'<span class="grade-cell correct"></span>'.repeat(correctCount)}
@@ -583,14 +632,25 @@ function gradeScale() {
       ${'<span class="grade-cell"></span>'.repeat(pending)}
     </div>
     <div class="grade-ticks" aria-hidden="true">
-      ${gradeSteps.map(([minimum, grade]) => {
+      ${stepsFor(session.test).map(([minimum, grade]) => {
         // A rounded score reaches each threshold half a percentage point earlier.
-        const position = minimum - .5;
+        const position = Math.max(1, minimum - .5);
         return `<span class="grade-tick" style="--position:${position}%">${grade}</span>`;
       }).join('')}
     </div>
   </div>`;
 }
+function finishExam() {
+  if (!examActive() || view !== 'quiz') return;
+  const { qs, res, ans } = session;
+  const skipped = qs.filter((q, i) => !answered(i) && !selectionComplete(q, ans[i])).length;
+  if (skipped && !confirm(`Осталось без ответа: ${skipped}. Они будут засчитаны как ошибки. Завершить тест?`)) return;
+  qs.forEach((q, i) => {
+    if (!answered(i)) res[i] = correct(q, ans[i] || []);
+  });
+  finish();
+}
+
 function renderQuestion() {
   const { test, qs, i, ans, res } = session;
   const question = qs[i];
@@ -598,12 +658,14 @@ function renderQuestion() {
   const partial = revealed && !res[i] && test.id === 'photoshop-defense' && !session.review &&
     questionPoints(question, ans[i] || []) > 0;
   $('#view').innerHTML = `<div class="quiz">
-    <div class="quiz-heading">
+    ${examActive() ? `<div class="exam-progress">
+      <strong>${i + 1}</strong><progress max="${qs.length}"></progress><span>${i + 1} из ${qs.length}</span>
+    </div>` : `<div class="quiz-heading">
       <div>${session.review ? '<p class="meta">Повтор ошибок</p>' : ''}<p class="quiz-title">${esc(test.title)}</p></div>
       <span class="quiz-count"><strong>${i + 1}</strong> / ${qs.length}</span>
       <progress max="${qs.length}"></progress>
       ${session.review ? '' : gradeScale()}
-    </div>
+    </div>`}
     <section class="question panel" aria-labelledby="question-title">
       <p class="meta">Вопрос ${i + 1} <span>·</span> ${question.type === 'match' ? 'Соответствие' : question.type === 'multi' ? 'Несколько ответов' : 'Один ответ'}</p>
       <h1 id="question-title" tabindex="-1">${question.q ? inline(question.q) : 'Что делает этот код?'}</h1>
@@ -618,6 +680,7 @@ function renderQuestion() {
       <div class="question-actions">
         <button class="btn" id="question-back" type="button" onclick="previousQuestion()">← Назад</button>
         <button class="btn primary" id="question-next" type="button" onclick="nextQuestion()">Далее →</button>
+        ${examActive() ? '<button class="btn" id="exam-end" type="button" onclick="finishExam()">Завершить</button>' : ''}
       </div>
     </section>
   </div>`;
@@ -657,6 +720,15 @@ function updateQuestionProgress() {
   $('#question-back').disabled = previous === undefined || answered(session.i);
   const forward = $('#question-next');
   forward.disabled = !readyToCheck && remaining > 0 && next === undefined;
+  if (examActive()) {
+    progress.value = session.i + 1;
+    progress.setAttribute('aria-label', 'Вопрос ' + progress.value + ' из ' + total);
+    $('#question-back').hidden = $('#question-back').disabled;
+    $('#question-back').textContent = 'Назад';
+    forward.textContent = 'Далее';
+    forward.hidden = !remaining;
+    return;
+  }
   forward.textContent = remaining ? 'Далее →' : 'Завершить тест';
 }
 function jump(index) {
@@ -748,13 +820,23 @@ function filterReview(onlyErrors) {
 function renderResults() {
   const { test, review, result } = session;
   const { p, points, ok, n, secs } = result;
-  const grade = gradeOf(p);
+  const grade = gradeOf(p, test);
   const wrongCount = n - ok;
   $('#view').innerHTML = `<div class="page">
     <button class="back" onclick="go('library')">← К тестам</button>
     <header class="page-head"><h1>${review ? 'Результат повтора' : 'Результат'}</h1>
       <p>${esc(test.title)}</p></header>
-    <section class="panel result-summary" aria-label="Итог попытки">
+    ${examActive() ? `<section class="exam-result" aria-label="Итог попытки">
+      <h2>Результат</h2>
+      <div class="gauge ${band(p)}" style="--score:${p * 1.8}deg"><strong>${fmtScore(p)}</strong></div>
+      <p>Ваша оценка <strong class="${band(p)}">${grade}</strong></p>
+      <table><thead><tr><th>Показатель</th><th>Значение</th></tr></thead>
+        <tbody><tr><td>Количество баллов (правильных ответов)</td><td>${ok}</td></tr>
+        <tr><td>Максимальное количество баллов</td><td>${n}</td></tr>
+        <tr><td>Процент</td><td>${fmtScore(p)}</td></tr>
+        <tr><td>Ошибки</td><td>${wrongCount}</td></tr></tbody></table>
+      <button class="btn" onclick="openTestSetup(${arg(test.id)})">Новая попытка</button>
+    </section>` : `<section class="panel result-summary" aria-label="Итог попытки">
       ${review ? '' : `<div class="result-grade ${band(p)}" role="img" aria-label="Оценка ${grade}">${grade}</div>`}
       <dl class="result-stats"><div><dt>${review ? 'Исправлено' : 'Верно'}</dt><dd>${ok} из ${n}</dd></div>
         <div><dt>${review ? 'Осталось' : 'Ошибки'}</dt><dd>${wrongCount}</dd></div>
@@ -764,7 +846,7 @@ function renderResults() {
       <div class="actions">
         <button class="btn primary" onclick="openTestSetup(${arg(test.id)})">Новая попытка</button>
       </div>
-    </section>
+    </section>`}
     <section class="review-section">
       <div class="section-head"><h2>Разбор ответов</h2>
         ${wrongCount && ok ? `<div class="review-filters">
