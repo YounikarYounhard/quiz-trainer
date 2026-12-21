@@ -722,9 +722,9 @@ body { isolation: isolate; }
 .repairs i:nth-child(even) { width: 11px; height: 11px; margin: -5px; }
 .garland > svg[viewBox] { height: 100%; width: auto; flex: none; }
 @media (prefers-reduced-motion: no-preference) {
-  .bulb { animation: shimmer 3.6s ease-in-out infinite alternate; }
+  .bulb { animation: shimmer 6s ease-in-out infinite alternate; }
 }
-@keyframes shimmer { from { opacity: .7; } to { opacity: 1; } }
+@keyframes shimmer { from { opacity: .86; } to { opacity: 1; } }
 body:has(.quiz) .garland { display: none; }
 body:has(.garland:not([hidden])):not(.exam) .page { margin-top: 40px; }
 body:has(.garland[hidden]) .test-library { margin-top: 22px; }
