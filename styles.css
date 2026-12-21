@@ -688,13 +688,37 @@ body { isolation: isolate; }
   pointer-events: none;
   overflow: hidden;
 }
+.garland[hidden], .garland[hidden] + .repairs, body:has(.quiz) .repairs { display: none; }
+.lamp .hit { pointer-events: all; cursor: pointer; touch-action: manipulation; }
+.lamp.broken .hit { cursor: default; }
+.lamp.broken .bulb { animation: none; color: #53636b; opacity: .7; }
+.lamp.broken .bulb circle { visibility: hidden; }
+.lamp .crack { display: none; }
+.lamp.broken .crack { display: block; }
+.repairs {
+  position: absolute;
+  inset: 100% 0 auto;
+  height: min(55vh, 360px);
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 2;
+}
+.repairs i {
+  position: absolute;
+  width: 16px; height: 16px;
+  margin: -8px;
+  background: url(assets/crystal.svg) center / contain no-repeat;
+  filter: drop-shadow(0 0 4px #bdeaff);
+}
+.repairs i:nth-child(even) { width: 11px; height: 11px; margin: -5px; }
 .garland > svg[viewBox] { height: 100%; width: auto; flex: none; }
 @media (prefers-reduced-motion: no-preference) {
   .bulb { animation: shimmer 3.6s ease-in-out infinite alternate; }
 }
 @keyframes shimmer { from { opacity: .7; } to { opacity: 1; } }
 body:has(.quiz) .garland { display: none; }
-body:has(.garland):not(.exam) .page { margin-top: 40px; }
+body:has(.garland:not([hidden])):not(.exam) .page { margin-top: 40px; }
+body:has(.garland[hidden]) .test-library { margin-top: 22px; }
 .test-library { margin-top: clamp(46px, 5vw, 64px); }
 .practice { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
 .practice .btn { width: 100%; color: var(--accent); border-color: var(--line-strong); }

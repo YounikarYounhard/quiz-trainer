@@ -1052,6 +1052,55 @@ function setupGarland() {
   const shapes = ['star', 'bauble', 'spark', 'icicle'];
   const colors = ['#ffcc55', '#ff7465', '#71e2b4', '#91ceff', '#ffadc9', '#fff1aa'];
   const strands = [];
+  const repairs = document.createElement('div');
+  repairs.className = 'repairs';
+  repairs.setAttribute('aria-hidden', 'true');
+  garland.after(repairs);
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const durability = () => 2 + Math.floor(Math.random() * 4);
+
+  function repair(lamp) {
+    const rect = lamp.querySelector('.hit').getBoundingClientRect();
+    const area = repairs.getBoundingClientRect();
+    const x = rect.left + rect.width / 2 - area.left;
+    const y = rect.top + rect.height / 2 - area.top;
+    const duration = 1400;
+    if (!reduced.matches && area.width) {
+      // Each broken light attracts its own small trail of snow.
+      for (let i = 0; i < 4; i++) {
+        const crystal = document.createElement('i');
+        const spread = (Math.random() - .5) * 190;
+        const height = area.height * (.55 + Math.random() * .35);
+        crystal.style.left = x + 'px';
+        crystal.style.top = y + 'px';
+        repairs.append(crystal);
+        const flight = crystal.animate([
+          { transform: `translate(${spread}px, ${height}px) rotate(0deg)`, opacity: 0 },
+          { opacity: 1, offset: .24 },
+          { transform: `translate(${-spread * .35}px, ${height * .4}px) rotate(140deg)`, opacity: 1, offset: .6 },
+          { transform: 'translate(0,0) rotate(270deg) scale(.5)', opacity: .9 }
+        ], { duration: duration - 300, delay: i * 100, easing: 'ease-in-out', fill: 'backwards' });
+        flight.onfinish = () => crystal.remove();
+      }
+    }
+    setTimeout(() => {
+      lamp.classList.remove('broken');
+      lamp.hitsLeft = durability();
+      if (!reduced.matches) lamp.animate([{ filter: 'brightness(2.4)' }, { filter: 'brightness(1)' }], 520);
+    }, duration);
+  }
+
+  garland.addEventListener('click', event => {
+    const lamp = event.target.closest('.lamp');
+    if (!lamp || lamp.classList.contains('broken')) return;
+    if (--lamp.hitsLeft > 0) {
+      if (!reduced.matches) lamp.animate([{ opacity: .18 }, { opacity: 1 }], 200);
+      return;
+    }
+    lamp.classList.add('broken');
+    setTimeout(() => repair(lamp), 1100);
+  });
+
   // Keep the same bulbs when changing views, rotating or resizing the screen.
   function addStrand() {
     const strand = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -1065,14 +1114,17 @@ function setupGarland() {
         const y = 56 * (x / 312) * (1 - x / 312);
         const angle = Math.random() * 24 - 12;
         const length = shape === 'icicle' ? .7 + Math.random() * .55 : 1;
-        return `<g transform="translate(${x} ${y}) rotate(${angle})" color="${palette[i]}" fill="currentColor">
+        return `<g class="lamp" transform="translate(${x} ${y}) rotate(${angle})" color="${palette[i]}" fill="currentColor">
           <path d="M0 0V13" stroke="#b89961" stroke-width="1.2"/>
           <g class="bulb" style="animation-delay:-${Math.random() * 7}s">
             <circle cy="13" r="14" opacity=".38" filter="url(#glow)"/>
             <use href="#${shape}" transform="translate(0 13) scale(1 ${length})"/>
           </g>
+          <path class="crack" d="M-1 7 1 11 -2 14 1 18" fill="none" stroke="#101822" stroke-width="1.5"/>
+          <circle class="hit" cy="13" r="20" fill="transparent"/>
         </g>`;
       }).join('');
+    $$('.lamp', strand).forEach(lamp => { lamp.hitsLeft = durability(); });
     strands.push(strand);
     garland.append(strand);
   }
@@ -1112,8 +1164,9 @@ function setupSnow() {
   function apply() {
     const enabled = preference === null ? !motion.matches : preference === 'on';
     layer.hidden = !enabled || document.hidden;
+    $('.garland').hidden = !enabled;
     button.setAttribute('aria-pressed', String(enabled));
-    button.title = enabled ? 'Выключить снег' : 'Включить снег';
+    button.title = enabled ? 'Выключить снег и гирлянду' : 'Включить снег и гирлянду';
   }
   button.addEventListener('click', () => {
     preference = button.getAttribute('aria-pressed') === 'true' ? 'off' : 'on';
