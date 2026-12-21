@@ -401,6 +401,87 @@ document.addEventListener('pointerdown', event => {
   if (results && !event.target.closest('.answer-search')) results.hidden = true;
 });
 
+// The prompt stays the same when questions and answer options are shuffled.
+device.practice ??= {};
+device.practiceRuns ??= {};
+function practiceFor(test) {
+  if (!device.practice[test.id]) {
+    const practice = device.practice[test.id] = { round: 0, items: {} };
+    // Pre-update unfinished attempts still have individual checked answers.
+    const run = device.runs[test.id];
+    run?.qs?.forEach((q, i) => {
+      if (typeof run.res?.[i] === 'boolean' && selectionComplete(q, run.ans?.[i])) {
+        updatePractice(practice, q, run.res[i], false);
+      }
+    });
+    if (run) save();
+  }
+  return device.practice[test.id];
+}
+const promptKey = q => JSON.stringify([q.q, q.code || '']);
+
+function recordAnswer(i) {
+  const { test, qs, ans, res } = session;
+  if (answered(i)) return;
+  const question = qs[i];
+  const practice = practiceFor(test);
+  res[i] = correct(question, ans[i] || []);
+  // Ending an exam early must not fill the queue with unseen questions.
+  if (!selectionComplete(question, ans[i])) return;
+  updatePractice(practice, question, res[i], session.review);
+}
+
+function updatePractice(practice, question, right, review) {
+  const key = promptKey(question);
+  const item = practice.items[key] ??= { misses: 0, attempts: 0, needed: 0, round: 0 };
+  item.attempts++;
+  if (right) {
+    item.needed = Math.max(0, item.needed - 1);
+  } else {
+    item.misses++;
+    item.needed = Math.min(2, item.misses);
+  }
+  if (review) item.round = practice.round;
+}
+
+function queuedQuestions(test) {
+  const { items } = practiceFor(test);
+  const entry = q => items[promptKey(q)];
+  return test.questions.filter(q => entry(q)?.needed).sort((a, b) => {
+    const x = entry(a), y = entry(b);
+    return x.round - y.round || y.misses - x.misses || x.attempts - y.attempts;
+  });
+}
+
+function practiceControl(test) {
+  const saved = device.practiceRuns[test.id];
+  const count = queuedQuestions(test).length;
+  const label = saved ? 'Продолжить разбор' : 'Работа над ошибками';
+  const info = saved ? `Вопрос ${saved.i + 1} из ${saved.qs.length}`
+    : count ? `В очереди ${questionCount(count)}. ${count > 10 ? 'За подход — 10. ' : ''}Для частых ошибок нужны два верных ответа подряд.`
+    : 'Здесь появятся вопросы, на которые ты ответишь неверно.';
+  return `<div class="practice">
+    <button class="btn" type="button" onclick="startPractice(${arg(test.id)})" ${!saved && !count ? 'disabled' : ''}>
+      ${label}${count && !saved ? ' · ' + count : ''}</button>
+    <p>${info}</p></div>`;
+}
+
+function startPractice(id) {
+  const test = findTest(id);
+  if (device.practiceRuns[id]) return resumeRun(id, true);
+  const questions = queuedQuestions(test).slice(0, 10);
+  if (!questions.length) return;
+  practiceFor(test).round++;
+  const mix = setupDialog.open ? setupDialog.querySelector('[name=shuffleAnswers]').checked : settings.shuffleAnswers;
+  startSession(test, mix ? shuffledOptions(questions) : questions, true);
+}
+
+function shuffledOptions(questions) {
+  return questions.map(question => question.type === 'match'
+    ? { ...question, choices: shuffle(question.choices) }
+    : { ...question, opts: shuffle(question.opts) });
+}
+
 function openTestSetup(id) {
   const test = findTest(id);
   if (!test || setupDialog.open) return;
@@ -431,6 +512,7 @@ function openTestSetup(id) {
         <label class="check"><input type="checkbox" name="shuffleQuestions" ${settings.shuffleQuestions ? 'checked' : ''}> Перемешать вопросы</label>
         <label class="check"><input type="checkbox" name="shuffleAnswers" ${settings.shuffleAnswers ? 'checked' : ''}> Перемешать варианты ответов</label>
         ${test.id === 'probability' ? `<label class="check"><input type="checkbox" name="exam" ${(existing?.exam ?? device.examTheme) ? 'checked' : ''}> Тема Online Test Pad</label>` : ''}
+        ${practiceControl(test)}
       </div>
       <div class="form-actions">
         <button class="btn" type="button" onclick="this.closest('dialog').close()">Назад</button>
@@ -459,9 +541,7 @@ function submitSetup(event) {
   if (settings.size === 'short') regular = regular.slice(0, Math.max(0, shortLimit(test) - matching.length));
   let questions = [...regular, ...matching];
   if (settings.size === 'short') questions = questions.slice(0, shortLimit(test));
-  if (settings.shuffleAnswers) questions = questions.map(question => question.type === 'match'
-    ? { ...question, choices: shuffle(question.choices) }
-    : { ...question, opts: shuffle(question.opts) });
+  if (settings.shuffleAnswers) questions = shuffledOptions(questions);
   if (test.id === 'probability') device.examTheme = form.has('exam');
   startSession(test, questions);
 }
@@ -499,15 +579,17 @@ function earnedPoints() {
     return sum + Number(res[index] === true);
   }, 0));
 }
-function startSession(test, questions) {
-  session = { test, exam: test.id === 'probability' && device.examTheme, qs: questions, i: 0, ans: {}, res: {}, el: 0, started: Date.now() };
+function startSession(test, questions, review = false) {
+  session = { test, review, exam: !review && test.id === 'probability' && device.examTheme, qs: questions, i: 0, ans: {}, res: {}, el: 0, started: Date.now() };
   saveRun();
   go('quiz');
 }
 const elapsed = () => session.el + Math.max(0, Math.round((Date.now() - session.started) / 1000));
 function saveRun() {
   const { test, qs, i, ans, res, review } = session;
-  device.runs[test.id] = { qs, i, ans, res, review, exam: session.exam, el: elapsed(), d: Date.now() };
+  practiceFor(test);
+  const runs = review ? device.practiceRuns : device.runs;
+  runs[test.id] = { qs, i, ans, res, review, exam: session.exam, el: elapsed(), d: Date.now() };
   save();
 }
 function updateSavedPhotoshopAnswers(run, test) {
@@ -542,11 +624,11 @@ function updateSavedPhotoshopAnswers(run, test) {
   }
   return updated;
 }
-function resumeRun(id) {
-  const test = findTest(id), run = device.runs[id];
+function resumeRun(id, review = false) {
+  const test = findTest(id), run = (review ? device.practiceRuns : device.runs)[id];
   if (!test || !run?.qs?.length) return toast('Попытка недоступна.');
   session = { ...run, test, i: Math.min(Math.max(0, run.i), run.qs.length - 1), started: Date.now() };
-  if (id === 'probability') {
+  if (!review && id === 'probability') {
     session.exam = device.examTheme = setupDialog.querySelector('[name=exam]')?.checked ?? run.exam;
   }
   const updated = updateSavedPhotoshopAnswers(session, test);
@@ -653,12 +735,10 @@ function gradeScale() {
 }
 function finishExam() {
   if (!examActive() || view !== 'quiz') return;
-  const { qs, res, ans } = session;
+  const { qs, ans } = session;
   const skipped = qs.filter((q, i) => !answered(i) && !selectionComplete(q, ans[i])).length;
   if (skipped && !confirm(`Осталось без ответа: ${skipped}. Они будут засчитаны как ошибки. Завершить тест?`)) return;
-  qs.forEach((q, i) => {
-    if (!answered(i)) res[i] = correct(q, ans[i] || []);
-  });
+  qs.forEach((_, i) => recordAnswer(i));
   finish();
 }
 
@@ -666,19 +746,21 @@ function renderQuestion() {
   const { test, qs, i, ans, res } = session;
   const question = qs[i];
   const revealed = answered(i);
+  const item = session.review && practiceFor(test).items[promptKey(question)];
   const partial = revealed && !res[i] && test.id === 'photoshop-defense' && !session.review &&
     questionPoints(question, ans[i] || []) > 0;
   $('#view').innerHTML = `<div class="quiz">
     ${examActive() ? `<div class="exam-progress">
       <strong>${i + 1}</strong><progress max="${qs.length}"></progress><span>${i + 1} из ${qs.length}</span>
     </div>` : `<div class="quiz-heading">
-      <div>${session.review ? '<p class="meta">Повтор ошибок</p>' : ''}<p class="quiz-title">${esc(test.title)}</p></div>
+      <div>${session.review ? '<p class="meta">Работа над ошибками</p>' : ''}<p class="quiz-title">${esc(test.title)}</p></div>
       <span class="quiz-count"><strong>${i + 1}</strong> / ${qs.length}</span>
       <progress max="${qs.length}"></progress>
       ${session.review ? '' : gradeScale()}
     </div>`}
     <section class="question panel" aria-labelledby="question-title">
       <p class="meta">Вопрос ${i + 1} <span>·</span> ${question.type === 'match' ? 'Соответствие' : question.type === 'multi' ? 'Несколько ответов' : 'Один ответ'}</p>
+      ${item ? `<p class="miss-count">Ошибок — ${item.misses} · Всего ответов — ${item.attempts}</p>` : ''}
       <h1 id="question-title" tabindex="-1">${question.q ? inline(question.q) : 'Что делает этот код?'}</h1>
       ${codeBlock(question.code)}
       ${revealed ? `<p class="feedback ${res[i] ? 'positive' : 'negative'}" id="answer-feedback" tabindex="-1">
@@ -756,8 +838,8 @@ function previousQuestion() {
 }
 function nextQuestion() {
   if (canCheck()) {
-    const { i, qs, ans, res } = session;
-    res[i] = correct(qs[i], ans[i]);
+    const { i, res } = session;
+    recordAnswer(i);
     if (!res[i]) {
       saveRun();
       renderQuestion();
@@ -802,7 +884,7 @@ function finish() {
       hist: [session.result, ...(previous.hist || [])].slice(0, 30)
     };
   }
-  delete device.runs[test.id];
+  delete (review ? device.practiceRuns : device.runs)[test.id];
   save();
   go('results');
 }
@@ -849,8 +931,8 @@ function renderResults() {
       <button class="btn" onclick="openTestSetup(${arg(test.id)})">Новая попытка</button>
     </section>` : `<section class="panel result-summary" aria-label="Итог попытки">
       ${review ? '' : `<div class="result-grade ${band(p)}" role="img" aria-label="Оценка ${grade}">${grade}</div>`}
-      <dl class="result-stats"><div><dt>${review ? 'Исправлено' : 'Верно'}</dt><dd>${ok} из ${n}</dd></div>
-        <div><dt>${review ? 'Осталось' : 'Ошибки'}</dt><dd>${wrongCount}</dd></div>
+      <dl class="result-stats"><div><dt>${review ? 'Верно за подход' : 'Верно'}</dt><dd>${ok} из ${n}</dd></div>
+        <div><dt>${review ? 'Ошибок за подход' : 'Ошибки'}</dt><dd>${wrongCount}</dd></div>
         ${review ? '' : `<div><dt>Баллы</dt><dd>${fmtNumber(points)} из ${n}</dd></div>
           <div><dt>Процент</dt><dd>${fmtScore(p)}</dd></div>`}
         <div><dt>Время</dt><dd>${fmtTime(secs)}</dd></div></dl>
@@ -858,6 +940,8 @@ function renderResults() {
         <button class="btn primary" onclick="openTestSetup(${arg(test.id)})">Новая попытка</button>
       </div>
     </section>`}
+    ${device.practiceRuns[test.id] || queuedQuestions(test).length ? practiceControl(test) :
+      review ? '<p class="practice positive">Все ошибки разобраны.</p>' : ''}
     <section class="review-section">
       <div class="section-head"><h2>Разбор ответов</h2>
         ${wrongCount && ok ? `<div class="review-filters">
@@ -904,24 +988,25 @@ function setupSnow() {
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   let preference = null;
   try { preference = localStorage.getItem('quizhub.snow'); } catch {}
-  const crystals = ['❄', '❅', '❆'];
-  for (let i = 0; i < 54; i++) {
+  // Stagger depth layers so phones can use fewer flakes with the same mix.
+  const flakes = document.createDocumentFragment();
+  for (let i = 0; i < 80; i++) {
     const flake = document.createElement('i');
-    const crystal = i % 2 === 0;
-    const duration = 11 + Math.random() * 14;
-    const drift = Math.random() * 100 - 50;
+    const depth = i % 4;
+    const crystal = i % 9 === 0;
+    const duration = 22 - depth * 4 + Math.random() * 6;
+    const drift = 26 + Math.random() * 86;
     flake.className = crystal ? 'flake crystal' : 'flake';
-    if (crystal) flake.textContent = crystals[(i / 2) % crystals.length];
-    flake.style.left = Math.random() * 100 + '%';
-    flake.style.setProperty('--size', (crystal ? 6 + Math.random() * 7 : 1 + Math.random() * 2.5) + 'px');
-    flake.style.setProperty('--sway', (drift * -.4) + 'px');
+    flake.style.left = (Math.random() * 110 - 10) + '%';
+    flake.style.setProperty('--size', (crystal ? 10 + Math.random() * 8 : 1 + depth + Math.random()) + 'px');
     flake.style.setProperty('--drift', drift + 'px');
-    flake.style.setProperty('--turn', (Math.random() * 260 - 130) + 'deg');
-    flake.style.opacity = .28 + Math.random() * .58;
+    flake.style.setProperty('--turn', (i % 2 ? 270 : -270) + 'deg');
+    flake.style.opacity = .35 + Math.random() * .52;
     flake.style.animationDuration = duration + 's';
     flake.style.animationDelay = -Math.random() * duration + 's';
-    layer.append(flake);
+    flakes.append(flake);
   }
+  layer.append(flakes);
   function apply() {
     const enabled = preference === null ? !motion.matches : preference === 'on';
     layer.hidden = !enabled || document.hidden;

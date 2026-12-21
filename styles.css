@@ -149,7 +149,6 @@ h3 { font-size: 1.125rem; line-height: 1.25; }
 .back:hover { background: var(--wash); }
 
 .test-library {
-  margin-top: clamp(26px, 5vw, 64px);
   color: #fff9ea;
 }
 .test-library h1 {
@@ -665,38 +664,47 @@ body { isolation: isolate; }
 #snowfall { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
 #snowfall .flake {
   position: absolute;
-  top: -20px;
+  top: -24px;
   width: var(--size);
   height: var(--size);
   border-radius: 50%;
-  background: #e9f4ff;
+  background: radial-gradient(circle, #fff 20%, #edf8ffab 55%, transparent 72%);
   animation: snowfall linear infinite;
 }
-#snowfall .crystal {
-  background: none;
-  color: #e9f4ff;
-  font: normal var(--size)/1 "Segoe UI Symbol", sans-serif;
-  text-shadow: 0 0 4px #bacce770;
-}
+#snowfall .crystal { background: url(assets/crystal.svg) center / contain no-repeat; }
 @keyframes snowfall {
-  45% { transform: translate3d(var(--sway), 48vh, 0) rotate(calc(var(--turn) / 2)); }
-  to { transform: translate3d(var(--drift), calc(100vh + 25px), 0) rotate(var(--turn)); }
+  0% { transform: translate3d(0,0,0); }
+  25% { transform: translate3d(calc(var(--drift) * .46), calc(25vh + 7px), 0) rotate(calc(var(--turn) * .25)); }
+  50% { transform: translate3d(calc(var(--drift) * .31), calc(50vh + 14px), 0) rotate(calc(var(--turn) * .5)); }
+  75% { transform: translate3d(calc(var(--drift) * .87), calc(75vh + 21px), 0) rotate(calc(var(--turn) * .75)); }
+  to { transform: translate3d(var(--drift), calc(100vh + 28px), 0) rotate(var(--turn)); }
 }
-.topbar { background: #112822f2; border-bottom: 1px solid #d1b88260; }
+.topbar { position: relative; background: #112822f2; border-bottom: 1px solid #d1b88260; }
 .garland {
-  --bulb-width: 4px;
-  --bulb-height: 6px;
-  height: 20px;
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 45px;
   pointer-events: none;
-  background-image:
-    radial-gradient(ellipse var(--bulb-width) var(--bulb-height) at 19% 57%, #fff2ca 22%, #ffce75 45%, #e2852555 67%, transparent 100%),
-    radial-gradient(ellipse var(--bulb-width) var(--bulb-height) at 50% 70%, #ffe2cc 20%, #f6a17f 44%, #dc563444 68%, transparent 100%),
-    radial-gradient(ellipse var(--bulb-width) var(--bulb-height) at 81% 57%, #f8f6df 20%, #e7d593 44%, #deaf4d55 68%, transparent 100%),
-    radial-gradient(ellipse 50% 52% at 50% 0, transparent 89%, #84967a 95%, transparent 104%);
-  background-size: 84px 23px;
-  background-position: center top;
-  background-repeat: repeat-x;
+  background: url(assets/lights.svg) center top / auto 100% repeat-x;
 }
+body:has(.quiz) .garland { display: none; }
+body:has(.garland):not(.exam) .page { margin-top: 40px; }
+.test-library { margin-top: clamp(46px, 5vw, 64px); }
+.practice { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+.practice .btn { width: 100%; color: var(--accent); border-color: var(--line-strong); }
+.practice p, .miss-count { font-size: .875rem; color: var(--muted); margin-top: 6px; }
+.miss-count { margin-bottom: 10px; }
+@media (prefers-reduced-motion: no-preference) {
+  .test-tile, .result-summary, .exam-result { animation: show-settings .26s ease-out backwards; }
+  .test-tile:nth-child(2) { animation-delay: .055s; }
+  .question:not(:has(.feedback)) h1, .question:not(:has(.feedback)) .options { animation: arrive .17s ease-out; }
+  .option, .option-num, .btn { transition: background-color .15s, border-color .15s, transform .15s; }
+  .option.selected .option-num { animation: pick .22s ease-out; }
+  .btn:active:not(:disabled) { transform: scale(.97); }
+  .result-grade { animation: pick .32s ease-out; }
+}
+@keyframes arrive { from { opacity: .4; transform: translateY(4px); } }
+@keyframes pick { 50% { transform: scale(1.13); } }
 .mark { color: #f5d399; background: none; font-size: 23px; }
 .header-inner { column-gap: clamp(6px, 2vw, 22px); }
 .snow-button {
@@ -714,9 +722,10 @@ body { isolation: isolate; }
   .winter-street {
     background-image: linear-gradient(90deg,#081825ca,#101d298a 65%,#10192466), url("assets/christmas-village-mobile.webp");
   }
-  #snowfall .flake:nth-child(n+27) { display: none; }
+  #snowfall .flake:nth-child(n+41) { display: none; }
   .snow-label { display: none; }
-  .garland { --bulb-width: 3px; --bulb-height: 4px; height: 14px; background-size: 59px 16px; }
+  .garland { height: 33px; }
+  .test-library { margin-top: 34px; }
   .header-inner { min-height: 48px; }
   .quiz { padding-top: 12px; }
   .quiz-heading { gap: 7px 10px; margin-bottom: 12px; padding: 10px 12px; }

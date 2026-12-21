@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="270" height="45" viewBox="0 0 270 45">
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      use { animation: shimmer 4s ease-in-out infinite alternate; }
+      use:nth-of-type(even) { animation-delay: -3s; }
+      use:nth-of-type(3n) { animation-delay: -5s; }
+    }
+    @keyframes shimmer { from {opacity:.68} to {opacity:1} }
+  </style>
+  <defs>
+    <radialGradient id="halo">
+      <stop stop-color="#ffdc84" stop-opacity=".85"/>
+      <stop offset=".45" stop-color="#ffbd51" stop-opacity=".25"/>
+      <stop offset="1" stop-color="#ffb940" stop-opacity="0"/>
+    </radialGradient>
+    <g id="light">
+      <circle cy="10" r="15" fill="url(#halo)"/>
+      <path d="M-2 0H2L3 5H-3Z" fill="#192d24" stroke="#967a46" stroke-width=".7"/>
+      <ellipse cy="9.5" rx="3.6" ry="5.6" fill="currentColor"/>
+      <ellipse cx="-.6" cy="9" rx="1.8" ry="3.7" fill="#ffffdf"/>
+    </g>
+  </defs>
+  <path d="M0 0Q135 38 270 0" fill="none" stroke="#10261f" stroke-width="3"/>
+  <path d="M0 0Q135 38 270 0" fill="none" stroke="#998558"/>
+  <g color="#ffbe49">
+    <use href="#light" transform="translate(18 5) rotate(13)"/>
+    <use href="#light" transform="translate(57 13) rotate(8)" color="#f36a50"/>
+    <use href="#light" transform="translate(96 17) rotate(5)"/>
+    <use href="#light" transform="translate(135 19)" color="#74dcae"/>
+    <use href="#light" transform="translate(174 17) rotate(-5)"/>
+    <use href="#light" transform="translate(213 13) rotate(-8)" color="#f36a50"/>
+    <use href="#light" transform="translate(252 5) rotate(-13)"/>
+  </g>
+</svg>
