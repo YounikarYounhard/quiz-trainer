@@ -1177,7 +1177,35 @@ function setupGarland() {
     return { x, y, area };
   }
 
-  function wave(lamp, radius) {
+  // The spring adds rotation to the slow CSS sway without restarting it.
+  const swinging = new Map();
+  let lastFrame = 0;
+  function tick(now) {
+    const dt = Math.min(.032, Math.max(0, (now - lastFrame) / 1000));
+    lastFrame = now;
+    for (const [node, state] of swinging) {
+      state.speed -= (53 * state.angle + 6 * state.speed) * dt;
+      state.angle += state.speed * dt;
+      if (reduced.matches || (Math.abs(state.angle) < .05 && Math.abs(state.speed) < .3)) {
+        node.style.removeProperty('rotate');
+        swinging.delete(node);
+      } else {
+        node.style.rotate = state.angle + 'deg';
+      }
+    }
+    if (swinging.size) requestAnimationFrame(tick);
+  }
+  function nudge(node, impulse) {
+    if (reduced.matches) return;
+    if (!swinging.size) {
+      lastFrame = performance.now();
+      requestAnimationFrame(tick);
+    }
+    const state = swinging.get(node) || { angle: 0, speed: 0 };
+    state.speed = Math.max(-110, Math.min(110, state.speed + impulse));
+    swinging.set(node, state);
+  }
+  function wave(lamp, radius, direction = 0) {
     if (reduced.matches) return;
     const lamps = $$('.lamp', garland);
     const origin = lamps.indexOf(lamp);
@@ -1185,17 +1213,24 @@ function setupGarland() {
       const distance = Math.abs(i - origin);
       if (distance > radius || neighbor.classList.contains('broken')) return;
       const swing = $('.swing', neighbor);
-      const angle = (i < origin ? -1 : 1) * 28 / (1 + distance * .35);
+      if (direction) {
+        nudge(swing, direction * (distance ? 12 : 65));
+        return;
+      }
       const delay = 65 * distance;
-      swing.animate([0, angle, -angle * .65, angle * .3, 0].map(deg =>
-        ({ transform: `rotate(${deg}deg)` })), { duration: 720, delay, easing: 'ease-out' });
+      setTimeout(() => nudge(swing, (i < origin ? 1 : -1) * 100 / (1 + distance * .35)), delay);
       $('.bulb > circle', neighbor).animate(
-        [{ opacity: .38 }, { opacity: .95 }, { opacity: .38 }], { duration: 390, delay });
+        [{ opacity: .38 }, { opacity: .82 }, { opacity: .38 }], { duration: 600, delay, easing: 'ease-in-out' });
     });
   }
+  let lastPointerX;
+  garland.addEventListener('pointermove', event => { lastPointerX = event.clientX; });
+  garland.addEventListener('pointerleave', () => { lastPointerX = undefined; });
   garland.addEventListener('pointerover', event => {
     const lamp = event.target.closest('.lamp:not(.broken)');
-    if (lamp && event.pointerType === 'mouse') wave(lamp, 1);
+    if (lamp && event.pointerType === 'mouse' && !lamp.contains(event.relatedTarget)) {
+      wave(lamp, 1, event.clientX < lastPointerX ? 1 : -1);
+    }
   });
 
   function shatter(lamp) {
