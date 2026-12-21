@@ -1336,29 +1336,34 @@ function setupSnow() {
   }
   layer.append(flakes);
   // A tap on the open landscape sends a small flurry out from that point.
-  let lastFlurry = -Infinity;
-  document.addEventListener('pointerdown', event => {
+  document.addEventListener('click', event => {
     if (layer.hidden || motion.matches || view !== 'library' || setupDialog.open ||
-        event.button !== 0 || !event.target.matches('#view, .test-library, .test-tiles, body') ||
-        event.timeStamp - lastFlurry < 300) return;
-    lastFlurry = event.timeStamp;
-    for (let i = 0; i < 9; i++) {
+        !event.target.matches('#view, .test-library, .test-tiles, body') ||
+        layer.querySelector('.flurry')) return;
+    const count = event.pointerType === 'touch' || innerWidth <= 650 ? 4 : 6;
+    for (let i = 0; i < count; i++) {
       const flake = document.createElement('span');
       flake.className = 'flurry';
       flake.style.left = event.clientX + 'px';
       flake.style.top = event.clientY + 'px';
       layer.append(flake);
-      const x = (Math.random() - .5) * 195;
-      const y = 30 + Math.random() * 65;
-      const flight = flake.animate([
-        { transform: 'scale(.25)', opacity: 0 },
-        { transform: `translate(${x * .7}px, -${y}px) rotate(90deg)`, opacity: .95, offset: .36 },
-        { transform: `translate(${x}px, ${110 - y}px) rotate(240deg)`, opacity: 0 }
-      ], { duration: 1050 + Math.random() * 490, easing: 'ease-out' });
+      const drift = (i / (count - 1) - .5) * 112;
+      const lift = 22 + Math.random() * 22;
+      const frames = Array.from({ length: 25 }, (_, step) => {
+        const t = step / 24;
+        const x = drift * t;
+        const y = 52 * t * t - 4 * lift * t * (1 - t);
+        return {
+          transform: `translate3d(${x}px, ${y}px, 0) rotate(${90 * t}deg)`,
+          opacity: .58 * Math.sin(Math.PI * t)
+        };
+      });
+      const flight = flake.animate(frames, {
+        duration: 1700 + Math.random() * 350, delay: i * 55, fill: 'both'
+      });
       flight.onfinish = flight.oncancel = () => flake.remove();
     }
   });
-
   function apply() {
     const enabled = preference === null ? !motion.matches : preference === 'on';
     layer.hidden = !enabled || document.hidden;
