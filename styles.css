@@ -683,15 +683,22 @@ body { isolation: isolate; }
 .garland {
   position: absolute;
   inset: 100% 0 auto;
+  display: flex;
   height: 45px;
   pointer-events: none;
-  background: url(assets/lights.svg) center top / auto 100% repeat-x;
+  overflow: hidden;
 }
+.garland > svg[viewBox] { height: 100%; width: auto; flex: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .bulb { animation: shimmer 3.6s ease-in-out infinite alternate; }
+}
+@keyframes shimmer { from { opacity: .7; } to { opacity: 1; } }
 body:has(.quiz) .garland { display: none; }
 body:has(.garland):not(.exam) .page { margin-top: 40px; }
 .test-library { margin-top: clamp(46px, 5vw, 64px); }
 .practice { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
 .practice .btn { width: 100%; color: var(--accent); border-color: var(--line-strong); }
+.practice .refresh-practice { margin-top: 10px; }
 .practice p, .miss-count { font-size: .875rem; color: var(--muted); margin-top: 6px; }
 .miss-count { margin-bottom: 10px; }
 @media (prefers-reduced-motion: no-preference) {

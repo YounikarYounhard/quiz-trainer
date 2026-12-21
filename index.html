@@ -42,7 +42,30 @@
   <div id="snowfall" aria-hidden="true" hidden></div>
   <a class="skip" href="#view">К содержанию</a>
   <header class="topbar">
-    <div class="garland" aria-hidden="true"></div>
+    <div class="garland" aria-hidden="true">
+      <svg width="0" height="0" style="position:absolute">
+        <defs>
+          <filter id="glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="4"/></filter>
+          <path id="wire" d="M0 0Q156 28 312 0" fill="none"/>
+          <g id="star">
+            <path d="M0 -9 2.4 -3 9 -2.5 4 1.8 5.6 8 0 4.4 -5.6 8 -4 1.8 -9 -2.5 -2.4 -3Z" stroke="currentColor" stroke-linejoin="round"/>
+            <path d="M0 -6 1.5 -1.6 5.8 -1.2 2.3 1.2 3.35 5 0 2.7 -3.35 5 -2.3 1.2 -5.8 -1.2 -1.5 -1.6Z" fill="#fff" opacity=".45"/>
+          </g>
+          <g id="bauble">
+            <rect x="-3" y="-10" width="6" height="4" rx="1" fill="#d2af68"/>
+            <circle r="7.5"/><circle cx="-2.5" cy="-3" r="2" fill="#fff" opacity=".85"/>
+            <path d="M-5 4Q0 9 5 4" fill="none" stroke="#000" opacity=".18"/>
+          </g>
+          <g id="spark">
+            <circle r="4.3"/><circle r="2.6" fill="#fff" opacity=".85"/>
+          </g>
+          <g id="icicle">
+            <path d="M0 -9 4 -4 0 12 -4 -4Z"/>
+            <path d="M0 -8 0 9 -2.5 -4Z" fill="#fff" opacity=".75"/>
+          </g>
+        </defs>
+      </svg>
+    </div>
     <div class="wrap header-inner">
       <button class="logo" type="button" onclick="leaveForLibrary()">
         <span class="mark" aria-hidden="true">✷</span><span>Тренажёр тестов</span>

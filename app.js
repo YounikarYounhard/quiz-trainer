@@ -404,44 +404,64 @@ document.addEventListener('pointerdown', event => {
 // The prompt stays the same when questions and answer options are shuffled.
 device.practice ??= {};
 device.practiceRuns ??= {};
-function practiceFor(test) {
-  if (!device.practice[test.id]) {
-    const practice = device.practice[test.id] = { round: 0, items: {} };
-    // Pre-update unfinished attempts still have individual checked answers.
-    const run = device.runs[test.id];
-    run?.qs?.forEach((q, i) => {
-      if (typeof run.res?.[i] === 'boolean' && selectionComplete(q, run.ans?.[i])) {
-        updatePractice(practice, q, run.res[i], false);
-      }
-    });
-    if (run) save();
-  }
-  return device.practice[test.id];
-}
+const practiceInterval = 10;
 const promptKey = q => JSON.stringify([q.q, q.code || '']);
 
-function recordAnswer(i) {
-  const { test, qs, ans, res } = session;
-  if (answered(i)) return;
-  const question = qs[i];
-  const practice = practiceFor(test);
-  res[i] = correct(question, ans[i] || []);
-  // Ending an exam early must not fill the queue with unseen questions.
-  if (!selectionComplete(question, ans[i])) return;
-  updatePractice(practice, question, res[i], session.review);
+function practiceFor(test) {
+  const practice = device.practice[test.id] ??= { round: 0, items: {} };
+  if (practice.completed == null) {
+    // Older versions kept only an aggregate count of finished attempts.
+    practice.completed = device.stats[test.id]?.runs || 0;
+    practice.publishedAt = practice.completed >= practiceInterval ? practice.completed : 0;
+    practice.pending = {};
+    save();
+  }
+  return practice;
 }
 
-function updatePractice(practice, question, right, review) {
-  const key = promptKey(question);
-  const item = practice.items[key] ??= { misses: 0, attempts: 0, needed: 0, round: 0 };
+function publishPractice(practice) {
+  for (const [key, delta] of Object.entries(practice.pending)) {
+    const item = practice.items[key] ??= { misses: 0, attempts: 0, needed: 0, round: 0 };
+    item.attempts += delta.attempts;
+    item.misses += delta.misses;
+    if (delta.misses) {
+      item.needed = Math.min(2, item.misses);
+      item.round = 0;
+    }
+  }
+  practice.pending = {};
+  practice.publishedAt = practice.completed;
+}
+
+function collectAttempt(test, qs, ans, res) {
+  // Early exam submission and unfinished runs don't advance the unlock counter.
+  if (!qs.every((q, i) => selectionComplete(q, ans[i]) && typeof res[i] === 'boolean')) return;
+  const practice = practiceFor(test);
+  for (const [i, q] of qs.entries()) {
+    const delta = practice.pending[promptKey(q)] ??= { attempts: 0, misses: 0 };
+    delta.attempts++;
+    if (!res[i]) delta.misses++;
+  }
+  practice.completed++;
+  if (practice.completed === practiceInterval) publishPractice(practice);
+}
+
+function recordAnswer(i) {
+  const { test, qs, ans, res, review } = session;
+  if (answered(i)) return;
+  const question = qs[i];
+  res[i] = correct(question, ans[i] || []);
+  if (!review) return;
+  const practice = practiceFor(test);
+  const item = practice.items[promptKey(question)];
+  if (!item) return;
   item.attempts++;
-  if (right) {
-    item.needed = Math.max(0, item.needed - 1);
-  } else {
+  if (res[i]) item.needed = Math.max(0, item.needed - 1);
+  else {
     item.misses++;
     item.needed = Math.min(2, item.misses);
   }
-  if (review) item.round = practice.round;
+  item.round = practice.round;
 }
 
 function queuedQuestions(test) {
@@ -454,20 +474,41 @@ function queuedQuestions(test) {
 }
 
 function practiceControl(test) {
+  const { completed, publishedAt } = practiceFor(test);
+  const progress = completed - publishedAt;
   const saved = device.practiceRuns[test.id];
-  const count = queuedQuestions(test).length;
-  const label = saved ? 'Продолжить разбор' : 'Работа над ошибками';
-  const info = saved ? `Вопрос ${saved.i + 1} из ${saved.qs.length}`
+  const count = publishedAt ? queuedQuestions(test).length : 0;
+  const label = publishedAt && saved ? 'Продолжить разбор' : 'Работа над ошибками';
+  const info = !publishedAt ? `Пройди тест 10 раз, чтобы открыть разбор. Пройдено ${completed} из 10.`
+    : saved ? `Вопрос ${saved.i + 1} из ${saved.qs.length}`
     : count ? `В очереди ${questionCount(count)}. ${count > 10 ? 'За подход — 10. ' : ''}Для частых ошибок нужны два верных ответа подряд.`
-    : 'Здесь появятся вопросы, на которые ты ответишь неверно.';
+    : 'В этой подборке ошибок не осталось.';
   return `<div class="practice">
-    <button class="btn" type="button" onclick="startPractice(${arg(test.id)})" ${!saved && !count ? 'disabled' : ''}>
+    <button class="btn" type="button" onclick="startPractice(${arg(test.id)})" ${!publishedAt || (!saved && !count) ? 'disabled' : ''}>
       ${label}${count && !saved ? ' · ' + count : ''}</button>
-    <p>${info}</p></div>`;
+    <p>${info}</p>
+    ${!publishedAt ? '' : progress < practiceInterval
+      ? `<p>До обновления подборки — ${plural(practiceInterval - progress, 'попытка', 'попытки', 'попыток')}.</p>`
+      : saved ? '<p>Заверши разбор, чтобы обновить подборку.</p>'
+      : `<button class="btn small refresh-practice" type="button" onclick="refreshPractice(${arg(test.id)})">Обновить подборку</button>`}
+  </div>`;
+}
+
+function refreshPractice(id) {
+  const test = findTest(id);
+  if (!test || device.practiceRuns[id]) return;
+  const practice = practiceFor(test);
+  if (!practice.publishedAt || practice.completed - practice.publishedAt < practiceInterval) return;
+  publishPractice(practice);
+  save();
+  const panel = $('.practice', setupDialog.open ? setupDialog : $('#view'));
+  panel.outerHTML = practiceControl(test);
+  toast('Подборка обновлена');
 }
 
 function startPractice(id) {
   const test = findTest(id);
+  if (!test || !practiceFor(test).publishedAt) return;
   if (device.practiceRuns[id]) return resumeRun(id, true);
   const questions = queuedQuestions(test).slice(0, 10);
   if (!questions.length) return;
@@ -626,6 +667,7 @@ function updateSavedPhotoshopAnswers(run, test) {
 }
 function resumeRun(id, review = false) {
   const test = findTest(id), run = (review ? device.practiceRuns : device.runs)[id];
+  if (test && review && !practiceFor(test).publishedAt) return;
   if (!test || !run?.qs?.length) return toast('Попытка недоступна.');
   session = { ...run, test, i: Math.min(Math.max(0, run.i), run.qs.length - 1), started: Date.now() };
   if (!review && id === 'probability') {
@@ -878,6 +920,7 @@ function finish() {
   const now = Date.now(), p = points / qs.length * 100;
   session.result = { d: now, p, points, ok, n: qs.length, secs: elapsed() };
   if (!review) {
+    collectAttempt(test, qs, session.ans, res);
     const previous = device.stats[test.id] || { best: 0, runs: 0, hist: [] };
     device.stats[test.id] = {
       best: Math.max(previous.best, p), runs: previous.runs + 1, last: now, title: test.title,
@@ -940,8 +983,7 @@ function renderResults() {
         <button class="btn primary" onclick="openTestSetup(${arg(test.id)})">Новая попытка</button>
       </div>
     </section>`}
-    ${device.practiceRuns[test.id] || queuedQuestions(test).length ? practiceControl(test) :
-      review ? '<p class="practice positive">Все ошибки разобраны.</p>' : ''}
+    ${practiceControl(test)}
     <section class="review-section">
       <div class="section-head"><h2>Разбор ответов</h2>
         ${wrongCount && ok ? `<div class="review-filters">
@@ -981,6 +1023,43 @@ function renderHistory() {
         <button class="btn primary" onclick="go('library')">К тестам</button></div>`}
   </div>`;
 }
+
+function setupGarland() {
+  const garland = $('.garland');
+  const shapes = ['star', 'bauble', 'spark', 'icicle'];
+  const colors = ['#ffcc55', '#ff7465', '#71e2b4', '#91ceff', '#ffadc9', '#fff1aa'];
+  const strands = [];
+  // Keep the same bulbs when changing views, rotating or resizing the screen.
+  function addStrand() {
+    const strand = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    strand.setAttribute('viewBox', '0 0 312 45');
+    const order = shuffle([...shapes, ...shuffle(shapes).slice(0, 2)]);
+    const palette = shuffle(colors);
+    strand.innerHTML = `<use href="#wire" stroke="#17231c" stroke-width="2.5"/>
+      <use href="#wire" stroke="#998558" stroke-width=".9"/>` +
+      order.map((shape, i) => {
+        const x = 26 + 52 * i;
+        const y = 56 * (x / 312) * (1 - x / 312);
+        const angle = Math.random() * 24 - 12;
+        const length = shape === 'icicle' ? .7 + Math.random() * .55 : 1;
+        return `<g transform="translate(${x} ${y}) rotate(${angle})" color="${palette[i]}" fill="currentColor">
+          <path d="M0 0V13" stroke="#b89961" stroke-width="1.2"/>
+          <g class="bulb" style="animation-delay:-${Math.random() * 7}s">
+            <circle cy="13" r="14" opacity=".38" filter="url(#glow)"/>
+            <use href="#${shape}" transform="translate(0 13) scale(1 ${length})"/>
+          </g>
+        </g>`;
+      }).join('');
+    strands.push(strand);
+    garland.append(strand);
+  }
+  new ResizeObserver(() => {
+    const width = garland.clientHeight * 312 / 45;
+    if (!width) return;
+    while (strands.length < Math.ceil(garland.clientWidth / width) + 1) addStrand();
+  }).observe(garland);
+}
+setupGarland();
 
 function setupSnow() {
   const layer = $('#snowfall');
