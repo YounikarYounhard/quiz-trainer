@@ -1059,11 +1059,47 @@ function setupGarland() {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const durability = () => 2 + Math.floor(Math.random() * 4);
 
-  function repair(lamp) {
+  function lampPosition(lamp) {
     const rect = lamp.querySelector('.hit').getBoundingClientRect();
     const area = repairs.getBoundingClientRect();
     const x = rect.left + rect.width / 2 - area.left;
     const y = rect.top + rect.height / 2 - area.top;
+    return { x, y, area };
+  }
+
+  function shatter(lamp) {
+    if (reduced.matches) return;
+    const { x, y } = lampPosition(lamp);
+    const color = lamp.getAttribute('color');
+    for (let i = 0; i < 10; i++) {
+      const shard = document.createElement('span');
+      shard.className = 'shard';
+      shard.style.left = x + 'px';
+      shard.style.top = y + 'px';
+      shard.style.color = color;
+      shard.style.width = 3 + Math.random() * 5 + 'px';
+      shard.style.height = 5 + Math.random() * 7 + 'px';
+      repairs.append(shard);
+      const vx = (i % 2 ? 1 : -1) * (28 + Math.random() * 110);
+      const vy = Math.random() * 235 - 135;
+      const spin = (Math.random() - .5) * 1440;
+      const duration = 640 + Math.random() * 280;
+      const frames = Array.from({ length: 17 }, (_, step) => {
+        const progress = step / 16;
+        const t = duration * progress / 1000;
+        const dy = vy * t + 430 * t * t;
+        return {
+          transform: `translate(${vx * t}px, ${dy}px) rotate(${i * 43 + spin * t}deg) rotateY(${550 * t}deg)`,
+          opacity: Math.min(1, (1 - progress) * 3)
+        };
+      });
+      const flight = shard.animate(frames, duration);
+      flight.onfinish = flight.oncancel = () => shard.remove();
+    }
+  }
+
+  function repair(lamp) {
+    const { x, y, area } = lampPosition(lamp);
     const duration = 1400;
     if (!reduced.matches && area.width) {
       // Each broken light attracts its own small trail of snow.
@@ -1097,6 +1133,7 @@ function setupGarland() {
       if (!reduced.matches) lamp.animate([{ opacity: .18 }, { opacity: 1 }], 200);
       return;
     }
+    shatter(lamp);
     lamp.classList.add('broken');
     setTimeout(() => repair(lamp), 1100);
   });

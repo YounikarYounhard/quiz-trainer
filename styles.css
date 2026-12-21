@@ -703,6 +703,13 @@ body { isolation: isolate; }
   overflow: hidden;
   z-index: 2;
 }
+.repairs .shard {
+  position: absolute;
+  margin: -4px 0 0 -3px;
+  background: linear-gradient(115deg, white 25%, currentColor 32% 65%, #fff9 80%);
+  clip-path: polygon(0 0, 100% 30%, 25% 100%);
+}
+.repairs .shard:nth-child(even) { clip-path: polygon(20% 0, 100% 55%, 85% 100%, 0 68%); }
 .repairs i {
   position: absolute;
   width: 16px; height: 16px;
