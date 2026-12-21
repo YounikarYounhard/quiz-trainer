@@ -1011,8 +1011,48 @@ function reviewQuestions(onlyErrors) {
     </details>`;
   }).join('');
 }
+// Closing a review keeps its native open state until the content has folded up.
+document.addEventListener('click', event => {
+  const summary = event.target.closest('.review > summary');
+  if (!summary || motionPreference.matches) return;
+  event.preventDefault();
+  const review = summary.parentElement;
+  if (review.fold) {
+    review.fold.reverse();
+    return;
+  }
+  const opening = !review.open;
+  review.open = true;
+  const collapsed = summary.offsetHeight + 2;
+  const expanded = review.offsetHeight;
+  const fold = review.animate([{ height: collapsed + 'px' }, { height: expanded + 'px' }],
+    { duration: 210, easing: 'ease-in-out', direction: opening ? 'normal' : 'reverse' });
+  review.fold = fold;
+  fold.onfinish = () => {
+    review.open = opening === (fold.playbackRate > 0);
+    delete review.fold;
+  };
+});
+
+document.addEventListener('change', event => {
+  if (motionPreference.matches) return;
+  if (event.target.matches('.choice input, .check input')) {
+    event.target.animate([{ transform: 'scale(.75)' }, { transform: 'scale(1.28)' },
+      { transform: 'scale(1)' }], 230);
+  }
+  if (event.target.matches('.match-row select')) {
+    event.target.closest('.match-row').animate([
+      { boxShadow: 'inset 4px 0 var(--accent)' }, { boxShadow: 'inset 0 0 transparent' }
+    ], 460);
+  }
+});
+
 function filterReview(onlyErrors) {
-  $('#review-list').innerHTML = reviewQuestions(onlyErrors);
+  const list = $('#review-list');
+  list.innerHTML = reviewQuestions(onlyErrors);
+  if (!motionPreference.matches) list.animate([
+    { opacity: .3, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }
+  ], { duration: 200, easing: 'ease-out' });
   $$('.review-filter').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.errors === String(onlyErrors))));
 }
 function renderResults() {

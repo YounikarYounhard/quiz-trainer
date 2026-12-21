@@ -214,7 +214,8 @@ h3 { font-size: 1.125rem; line-height: 1.25; }
   border-radius: 8px;
   box-shadow: 0 14px 48px #05120ec2;
 }
-.test-settings[open] { display: flex; flex-direction: column; animation: show-settings .18s ease-out; }
+.test-settings { flex-direction: column; }
+.test-settings[open] { display: flex; animation: show-settings .18s ease-out; }
 .test-settings::backdrop { background: #091914a8; }
 html:has(.test-settings[open]) { overflow: hidden; }
 @keyframes show-settings {
@@ -1027,3 +1028,50 @@ body:has(.garland[hidden]) .test-library { margin-top: 22px; }
 @keyframes turn-on { from { transform: rotate(-150deg) scale(.7); } }
 @keyframes turn-off { from { transform: rotate(100deg); } }
 @keyframes breeze { 25%,75% { translate: -18px 0; } 50% { translate: 20px 0; } }
+
+/* Keep the dialog in the top layer until both it and its backdrop fade out. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (transition-behavior: allow-discrete) {
+    .test-settings, .test-settings::backdrop {
+      opacity: 0;
+      transition: opacity .17s ease, transform .2s ease, display .2s allow-discrete, overlay .2s allow-discrete;
+    }
+    .test-settings { transform: translateY(14px) scale(.96); }
+    .test-settings[open], .test-settings[open]::backdrop {
+      opacity: 1;
+      transform: none;
+      animation: none;
+    }
+    .test-settings:not([open]) { pointer-events: none; }
+    .test-settings:not([open])::backdrop { pointer-events: none; }
+    .answer-search-results, .garland, #snowfall {
+      transition: opacity .17s ease, translate .17s ease, display .17s allow-discrete;
+    }
+    .answer-search-results[hidden], .garland[hidden], #snowfall[hidden] {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .answer-search-results[hidden] { translate: 0 -7px; }
+    .garland[hidden] { translate: 0 -100%; }
+    @starting-style {
+      .test-settings[open], .test-settings[open]::backdrop { opacity: 0; }
+      .test-settings[open] { transform: translateY(14px) scale(.96); }
+      #snowfall:not([hidden]) { opacity: 0; }
+    }
+  }
+  .choice, .match-row, .review-filter, .dialog-close, .back {
+    transition: background-color .18s, border-color .18s, color .18s, transform .18s;
+  }
+  .choice:active, .check:active, .back:active { transform: scale(.98); }
+  .dialog-close:hover { transform: rotate(12deg); }
+  .dialog-close:active { transform: rotate(30deg) scale(.88); }
+  .answer-search-field input { transition: box-shadow .2s, border-color .2s; }
+  .answer-search-field:focus-within input { border-color: var(--accent); box-shadow: 0 0 0 3px var(--wash); }
+  .answer-search-icon { transition: transform .24s; }
+  .answer-search-field:focus-within .answer-search-icon { transform: rotate(-20deg) scale(1.12); }
+  .review summary::after { transition: transform .2s; }
+  .review[open] summary::after { transform: rotate(180deg); }
+  .review { overflow: clip; }
+  .option.correct .answer-state, .option.wrong .answer-state, .review-explanation { animation: arrive .25s ease-out; }
+  .test-settings[open] .form-actions { animation: arrive .24s ease-out; }
+}
