@@ -870,7 +870,7 @@ function renderQuestion() {
       ${session.review || session.deferred ? '' : gradeScale()}
     </div>`}
     <section class="question panel" aria-labelledby="question-title">
-      <p class="meta">Вопрос ${i + 1} <span>·</span> ${question.type === 'match' ? 'Соответствие' : question.type === 'multi' ? '<span id="selection-count" aria-live="polite"></span>' : 'Один ответ'}</p>
+      <p class="meta">Вопрос ${i + 1} <span>·</span> ${question.type === 'match' ? 'Соответствие' : question.type === 'multi' ? (test.id === 'networks' ? '<span id="selection-count" aria-live="polite"></span>' : 'Несколько ответов') : 'Один ответ'}</p>
       ${item ? `<p class="miss-count">Ошибок — ${item.misses} · Всего ответов — ${item.attempts}</p>` : ''}
       <h1 id="question-title" tabindex="-1">${question.q ? inline(question.q) : 'Что делает этот код?'}</h1>
       ${codeBlock(question.code)}
@@ -890,7 +890,8 @@ function renderQuestion() {
   </div>`;
   updateQuestionProgress();
 }
-const selectionLimit = question => question.opts.filter(option => option.ok).length;
+const selectionLimit = question => session.test.id === 'networks'
+  ? question.opts.filter(option => option.ok).length : Infinity;
 function syncChoices() {
   const { i, qs, ans } = session;
   const selected = ans[i] || [];
