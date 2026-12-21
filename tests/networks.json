@@ -2,7 +2,7 @@
   "id": "networks",
   "title": "Компьютерные сети",
   "label": "Ком. Сет.",
-  "icon": "networks.svg",
+  "icon": "networks.png",
   "questions": [
     {
       "q": "Что представляет собой компьютерная сеть?",
