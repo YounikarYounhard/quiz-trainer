@@ -229,11 +229,43 @@ function clearTestLink() {
   url.searchParams.delete('t');
   history.replaceState(null, '', url);
 }
+const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
+const tabIcons = {
+  library: '<rect x="4" y="4" width="16" height="17" rx="3"/><path d="M9 2h6v4H9zM8 11l1 1 2-2m3 1h2m-8 5 1 1 2-2m3 1h2"/>',
+  history: '<path d="M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l3 2"/>',
+  answers: '<path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1Zm0 0v14M5 11l1.5 1.5L9 10m6 0h4m-4 4h3"/>'
+};
+function tabButton(id, label, active) {
+  return `<button class="tab" title="${label}" aria-label="${label}" ${active ? 'aria-current="page"' : ''} onclick="go('${id}')">
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${tabIcons[id]}</svg>
+    <span>${label}</span></button>`;
+}
+
+function animateView() {
+  if (motionPreference.matches) return;
+  const items = $$('.history-row, .result-stats > div, .exam-result tr').slice(0, 7);
+  items.forEach((item, i) => item.animate([
+    { opacity: 0, transform: 'translateY(7px)' },
+    { opacity: 1, transform: 'none' }
+  ], { duration: 230, delay: 32 * i, easing: 'ease-out', fill: 'backwards' }));
+}
+
 function go(next) {
+  const previous = $('.tab[aria-current]')?.getBoundingClientRect();
   view = next;
   if (setupDialog.open) setupDialog.close();
   if (next === 'library' || next === 'answers') clearTestLink();
   render();
+  const active = $('.tab[aria-current]');
+  if (previous?.width && active && !motionPreference.matches) {
+    const rect = active.getBoundingClientRect();
+    const shift = previous.left + previous.width / 2 - rect.left - rect.width / 2;
+    if (rect.width && shift) {
+      active.style.setProperty('--shift', shift + 'px');
+      active.classList.add('tab-enter');
+    }
+  }
+  animateView();
   window.scrollTo(0, 0);
   $('#view').focus({ preventScroll: true });
 }
@@ -245,6 +277,8 @@ function cycleTheme() {
   const choices = Object.keys(themeLabels);
   const mode = choices[(choices.indexOf(themeMode()) + 1) % choices.length];
   themeMode(mode);
+  if (!motionPreference.matches) $('#theme-button span').animate(
+    [{ transform: 'rotate(-180deg)' }, { transform: 'rotate(0)' }], 350);
   $('#theme-button').setAttribute('aria-label', 'Тема — ' + themeLabels[mode].toLowerCase());
   $('#theme-button').title = 'Тема — ' + themeLabels[mode].toLowerCase();
   toast('Тема — ' + themeLabels[mode].toLowerCase());
@@ -257,9 +291,9 @@ function render() {
   const onTest = ['library', 'results'].includes(view);
   $('#topact').innerHTML = view === 'quiz'
     ? '<button class="btn small" onclick="leaveForLibrary()">Сохранить и выйти</button>'
-    : `<button class="tab" ${onTest ? 'aria-current="page"' : ''} onclick="go('library')">Тесты</button>
-       <button class="tab" ${view === 'history' ? 'aria-current="page"' : ''} onclick="go('history')">История</button>
-       <button class="tab" ${['answers', 'answer-key'].includes(view) ? 'aria-current="page"' : ''} onclick="go('answers')">Ответы</button>
+    : `${tabButton('library', 'Тесты', onTest)}
+       ${tabButton('history', 'История', view === 'history')}
+       ${tabButton('answers', 'Ответы', ['answers', 'answer-key'].includes(view))}
        <button class="theme-button" id="theme-button" title="Тема — ${themeLabels[themeMode()].toLowerCase()}"
          aria-label="Тема — ${themeLabels[themeMode()].toLowerCase()}" onclick="cycleTheme()"><span aria-hidden="true">◐</span><span class="theme-text">Тема</span></button>`;
   ({ library: renderLibrary, quiz: renderQuestion, results: renderResults, history: renderHistory,
@@ -890,9 +924,11 @@ function updateQuestionProgress() {
   forward.textContent = remaining ? 'Далее →' : 'Завершить тест';
 }
 function jump(index) {
+  const direction = index < session.i ? -1 : 1;
   session.i = index;
   saveRun();
   renderQuestion();
+  $('.question').style.setProperty('--slide', direction * 10 + 'px');
   window.scrollTo(0, 0);
   $('#question-title').focus({ preventScroll: true });
 }
@@ -902,12 +938,14 @@ function previousQuestion() {
   if (previous !== undefined) jump(previous);
 }
 function nextQuestion() {
-  if (canCheck()) {
+  const checking = canCheck();
+  if (checking) {
     const { i, res } = session;
     recordAnswer(i);
     if (!res[i]) {
       saveRun();
       renderQuestion();
+      $$('.grade-cell.wrong').at(-1)?.classList.add('earned');
       $('#answer-feedback').focus();
       return;
     }
@@ -917,6 +955,7 @@ function nextQuestion() {
   if (next === undefined) return;
   const returned = next < session.i;
   jump(next);
+  if (checking) $$('.grade-cell.correct').at(-1)?.classList.add('earned');
   if (returned) toast('Возвращаемся к пропущенным вопросам');
 }
 addEventListener('keydown', event => {
@@ -1056,7 +1095,7 @@ function setupGarland() {
   repairs.className = 'repairs';
   repairs.setAttribute('aria-hidden', 'true');
   garland.after(repairs);
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const reduced = motionPreference;
   const durability = () => 2 + Math.floor(Math.random() * 4);
 
   function lampPosition(lamp) {
@@ -1066,6 +1105,27 @@ function setupGarland() {
     const y = rect.top + rect.height / 2 - area.top;
     return { x, y, area };
   }
+
+  function wave(lamp, radius) {
+    if (reduced.matches) return;
+    const lamps = $$('.lamp', garland);
+    const origin = lamps.indexOf(lamp);
+    lamps.forEach((neighbor, i) => {
+      const distance = Math.abs(i - origin);
+      if (distance > radius || neighbor.classList.contains('broken')) return;
+      const swing = $('.swing', neighbor);
+      const angle = (i < origin ? -1 : 1) * 28 / (1 + distance * .35);
+      const delay = 65 * distance;
+      swing.animate([0, angle, -angle * .65, angle * .3, 0].map(deg =>
+        ({ transform: `rotate(${deg}deg)` })), { duration: 720, delay, easing: 'ease-out' });
+      $('.bulb > circle', neighbor).animate(
+        [{ opacity: .38 }, { opacity: .95 }, { opacity: .38 }], { duration: 390, delay });
+    });
+  }
+  garland.addEventListener('pointerover', event => {
+    const lamp = event.target.closest('.lamp:not(.broken)');
+    if (lamp && event.pointerType === 'mouse') wave(lamp, 1);
+  });
 
   function shatter(lamp) {
     if (reduced.matches) return;
@@ -1122,6 +1182,7 @@ function setupGarland() {
     setTimeout(() => {
       lamp.classList.remove('broken');
       lamp.hitsLeft = durability();
+      wave(lamp, 6);
       if (!reduced.matches) lamp.animate([{ filter: 'brightness(2.4)' }, { filter: 'brightness(1)' }], 520);
     }, duration);
   }
@@ -1129,6 +1190,7 @@ function setupGarland() {
   garland.addEventListener('click', event => {
     const lamp = event.target.closest('.lamp');
     if (!lamp || lamp.classList.contains('broken')) return;
+    wave(lamp, 4);
     if (--lamp.hitsLeft > 0) {
       if (!reduced.matches) lamp.animate([{ opacity: .18 }, { opacity: 1 }], 200);
       return;
@@ -1152,12 +1214,14 @@ function setupGarland() {
         const angle = Math.random() * 24 - 12;
         const length = shape === 'icicle' ? .7 + Math.random() * .55 : 1;
         return `<g class="lamp" transform="translate(${x} ${y}) rotate(${angle})" color="${palette[i]}" fill="currentColor">
+          <g class="swing" style="animation-delay:-${Math.random() * 8}s">
           <path d="M0 0V13" stroke="#b89961" stroke-width="1.2"/>
           <g class="bulb" style="animation-delay:-${Math.random() * 7}s">
             <circle cy="13" r="14" opacity=".38" filter="url(#glow)"/>
             <use href="#${shape}" transform="translate(0 13) scale(1 ${length})"/>
           </g>
           <path class="crack" d="M-1 7 1 11 -2 14 1 18" fill="none" stroke="#101822" stroke-width="1.5"/>
+          </g>
           <circle class="hit" cy="13" r="20" fill="transparent"/>
         </g>`;
       }).join('');
@@ -1176,7 +1240,7 @@ setupGarland();
 function setupSnow() {
   const layer = $('#snowfall');
   const button = $('#snow-button');
-  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const motion = motionPreference;
   let preference = null;
   try { preference = localStorage.getItem('quizhub.snow'); } catch {}
   // Stagger depth layers so phones can use fewer flakes with the same mix.
@@ -1198,6 +1262,30 @@ function setupSnow() {
     flakes.append(flake);
   }
   layer.append(flakes);
+  // A tap on the open landscape sends a small flurry out from that point.
+  let lastFlurry = -Infinity;
+  document.addEventListener('pointerdown', event => {
+    if (layer.hidden || motion.matches || view !== 'library' || setupDialog.open ||
+        event.button !== 0 || !event.target.matches('#view, .test-library, .test-tiles, body') ||
+        event.timeStamp - lastFlurry < 300) return;
+    lastFlurry = event.timeStamp;
+    for (let i = 0; i < 9; i++) {
+      const flake = document.createElement('span');
+      flake.className = 'flurry';
+      flake.style.left = event.clientX + 'px';
+      flake.style.top = event.clientY + 'px';
+      layer.append(flake);
+      const x = (Math.random() - .5) * 195;
+      const y = 30 + Math.random() * 65;
+      const flight = flake.animate([
+        { transform: 'scale(.25)', opacity: 0 },
+        { transform: `translate(${x * .7}px, -${y}px) rotate(90deg)`, opacity: .95, offset: .36 },
+        { transform: `translate(${x}px, ${110 - y}px) rotate(240deg)`, opacity: 0 }
+      ], { duration: 1050 + Math.random() * 490, easing: 'ease-out' });
+      flight.onfinish = flight.oncancel = () => flake.remove();
+    }
+  });
+
   function apply() {
     const enabled = preference === null ? !motion.matches : preference === 'on';
     layer.hidden = !enabled || document.hidden;
