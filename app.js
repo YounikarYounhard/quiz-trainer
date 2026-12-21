@@ -140,7 +140,7 @@ async function readTest(file) {
     id: String(raw.id || 'shared-' + file),
     title: String(raw.title || file.replace(/\.json$/i, '')),
     label: String(raw.label || ''),
-    icon: typeof raw.icon === 'string' && /^[\w-]+\.(png|webp)$/i.test(raw.icon) ? raw.icon : '',
+    icon: typeof raw.icon === 'string' && /^[\w-]+\.(png|webp|svg)$/i.test(raw.icon) ? raw.icon : '',
     questions
   };
 }
@@ -354,6 +354,7 @@ function renderAnswerKey() {
         ${question.explanation ? `<p class="review-explanation">${inline(question.explanation)}</p>` : ''}
       </article>`).join('')}</div>
   </div>`;
+  $('.answer-key').insertAdjacentHTML('beforeend', wordLink(answerTest));
   setupAnswerSearch(questions);
 }
 
@@ -580,6 +581,13 @@ function shuffledOptions(questions) {
     : { ...question, opts: shuffle(question.opts) });
 }
 
+function wordLink(test) {
+  if (!['probability', 'photoshop-defense', 'networks'].includes(test.id)) return '';
+  return `<a class="word-download" href="downloads/${test.id}.docx" download="${esc(test.label || test.title).replace(/\.$/, '')}.docx">
+    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
+    Скачать вопросы и ответы (.docx)</a>`;
+}
+
 function openTestSetup(id) {
   const test = findTest(id);
   if (!test || setupDialog.open) return;
@@ -610,7 +618,9 @@ function openTestSetup(id) {
         <label class="check"><input type="checkbox" name="shuffleQuestions" ${settings.shuffleQuestions ? 'checked' : ''}> Перемешать вопросы</label>
         <label class="check"><input type="checkbox" name="shuffleAnswers" ${settings.shuffleAnswers ? 'checked' : ''}> Перемешать варианты ответов</label>
         ${test.id === 'probability' ? `<label class="check"><input type="checkbox" name="exam" ${(existing?.exam ?? device.examTheme) ? 'checked' : ''}> Тема Online Test Pad</label>` : ''}
+        <label class="check"><input type="checkbox" name="deferred" ${existing?.deferred ? 'checked' : ''}> Показывать ошибки только в конце</label>
         ${practiceControl(test)}
+        ${wordLink(test)}
       </div>
       <div class="form-actions">
         <button class="btn" type="button" onclick="this.closest('dialog').close()">Назад</button>
@@ -678,7 +688,8 @@ function earnedPoints() {
   }, 0));
 }
 function startSession(test, questions, review = false) {
-  session = { test, review, exam: !review && test.id === 'probability' && device.examTheme, qs: questions, i: 0, ans: {}, res: {}, el: 0, started: Date.now() };
+  const deferred = setupDialog.open ? setupDialog.querySelector('[name=deferred]').checked : false;
+  session = { test, review, deferred, exam: !review && test.id === 'probability' && device.examTheme, qs: questions, i: 0, ans: {}, res: {}, el: 0, started: Date.now() };
   saveRun();
   go('quiz');
 }
@@ -687,7 +698,7 @@ function saveRun() {
   const { test, qs, i, ans, res, review } = session;
   practiceFor(test);
   const runs = review ? device.practiceRuns : device.runs;
-  runs[test.id] = { qs, i, ans, res, review, exam: session.exam, el: elapsed(), d: Date.now() };
+  runs[test.id] = { qs, i, ans, res, review, deferred: session.deferred, exam: session.exam, el: elapsed(), d: Date.now() };
   save();
 }
 function updateSavedPhotoshopAnswers(run, test) {
@@ -727,6 +738,7 @@ function resumeRun(id, review = false) {
   if (test && review && !practiceFor(test).publishedAt) return;
   if (!test || !run?.qs?.length) return toast('Попытка недоступна.');
   session = { ...run, test, i: Math.min(Math.max(0, run.i), run.qs.length - 1), started: Date.now() };
+  if (setupDialog.open) session.deferred = setupDialog.querySelector('[name=deferred]').checked;
   if (!review && id === 'probability') {
     session.exam = device.examTheme = setupDialog.querySelector('[name=exam]')?.checked ?? run.exam;
   }
@@ -743,7 +755,7 @@ function resumeRun(id, review = false) {
     const result = savedResults[index];
     return typeof result === 'boolean' ? [[index, result]] : [];
   }));
-  if (updated || id === 'probability') saveRun();
+  if (updated || setupDialog.open || id === 'probability') saveRun();
   go('quiz');
 }
 addEventListener('pagehide', () => { if (view === 'quiz') saveRun(); });
@@ -855,10 +867,10 @@ function renderQuestion() {
       <div>${session.review ? '<p class="meta">Работа над ошибками</p>' : ''}<p class="quiz-title">${esc(test.title)}</p></div>
       <span class="quiz-count"><strong>${i + 1}</strong> / ${qs.length}</span>
       <progress max="${qs.length}"></progress>
-      ${session.review ? '' : gradeScale()}
+      ${session.review || session.deferred ? '' : gradeScale()}
     </div>`}
     <section class="question panel" aria-labelledby="question-title">
-      <p class="meta">Вопрос ${i + 1} <span>·</span> ${question.type === 'match' ? 'Соответствие' : question.type === 'multi' ? 'Несколько ответов' : 'Один ответ'}</p>
+      <p class="meta">Вопрос ${i + 1} <span>·</span> ${question.type === 'match' ? 'Соответствие' : question.type === 'multi' ? '<span id="selection-count" aria-live="polite"></span>' : 'Один ответ'}</p>
       ${item ? `<p class="miss-count">Ошибок — ${item.misses} · Всего ответов — ${item.attempts}</p>` : ''}
       <h1 id="question-title" tabindex="-1">${question.q ? inline(question.q) : 'Что делает этот код?'}</h1>
       ${codeBlock(question.code)}
@@ -878,16 +890,32 @@ function renderQuestion() {
   </div>`;
   updateQuestionProgress();
 }
+const selectionLimit = question => question.opts.filter(option => option.ok).length;
+function syncChoices() {
+  const { i, qs, ans } = session;
+  const selected = ans[i] || [];
+  const counter = $('#selection-count');
+  const limit = counter ? selectionLimit(qs[i]) : 1;
+  if (counter) counter.textContent = `Выбрано ${selected.length} из ${limit}`;
+  $$('.option input', $('#view')).forEach(input => {
+    input.checked = selected.includes(Number(input.value));
+    input.disabled = !!counter && !input.checked && selected.length >= limit;
+    input.closest('.option').classList.toggle('selected', input.checked);
+  });
+}
 function selectAnswer(index, checked) {
   const { i, qs, ans } = session;
   if (answered(i)) return;
   const current = ans[i] || [];
+  if (qs[i].type === 'multi' && checked && (current.includes(index) || current.length >= selectionLimit(qs[i]))) {
+    syncChoices();
+    return;
+  }
   const updated = qs[i].type === 'multi'
     ? checked ? [...current, index] : current.filter(value => value !== index)
     : [index];
   if (updated.length) ans[i] = updated;
   else delete ans[i];
-  $$('.option input', $('#view')).forEach(input => input.closest('.option').classList.toggle('selected', input.checked));
   updateQuestionProgress();
   saveRun();
 }
@@ -902,6 +930,7 @@ function selectMatch(row, value) {
   saveRun();
 }
 function updateQuestionProgress() {
+  syncChoices();
   const { previous, next, remaining } = questionNavigation();
   const readyToCheck = canCheck();
   const total = session.qs.length;
@@ -942,7 +971,7 @@ function nextQuestion() {
   if (checking) {
     const { i, res } = session;
     recordAnswer(i);
-    if (!res[i]) {
+    if (!res[i] && !session.deferred) {
       saveRun();
       renderQuestion();
       $$('.grade-cell.wrong').at(-1)?.classList.add('earned');
@@ -1290,15 +1319,17 @@ function setupSnow() {
     const depth = i % 4;
     const crystal = i % 9 === 0;
     const duration = 22 - depth * 4 + Math.random() * 6;
-    const drift = 26 + Math.random() * 86;
+    const drift = (Math.random() - .35) * 125;
     flake.className = crystal ? 'flake crystal' : 'flake';
-    flake.style.left = (Math.random() * 110 - 10) + '%';
+    flake.style.left = ((i % 10 + Math.random()) * 10) + '%';
     flake.style.setProperty('--size', (crystal ? 10 + Math.random() * 8 : 1 + depth + Math.random()) + 'px');
     flake.style.setProperty('--drift', drift + 'px');
     flake.style.setProperty('--turn', (i % 2 ? 270 : -270) + 'deg');
     flake.style.opacity = .35 + Math.random() * .52;
     flake.style.animationDuration = duration + 's';
-    flake.style.animationDelay = -Math.random() * duration + 's';
+    // Spread each set of 40 across the viewport, including on mobile.
+    const phase = ((i * 17) % 40 + Math.random()) / 40;
+    flake.style.animationDelay = -(phase * duration) + 's';
     flakes.append(flake);
   }
   layer.append(flakes);

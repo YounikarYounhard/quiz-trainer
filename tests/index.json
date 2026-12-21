@@ -3,6 +3,7 @@
  "_комментарий": "Список тестов, которые видит группа. Чтобы вернуть Python-тест — впиши python-base.json обратно в tests.",
  "tests": [
   "photoshop-defense.json",
-  "probability.json"
+  "probability.json",
+  "networks.json"
  ]
 }

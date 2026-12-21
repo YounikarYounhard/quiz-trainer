@@ -1075,3 +1075,24 @@ body:has(.garland[hidden]) .test-library { margin-top: 22px; }
   .option.correct .answer-state, .option.wrong .answer-state, .review-explanation { animation: arrive .25s ease-out; }
   .test-settings[open] .form-actions { animation: arrive .24s ease-out; }
 }
+
+.garland, .garland * {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.word-download {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; margin-top: 12px; padding: 8px 0; border-top: 1px solid var(--line);
+  font-size: .9rem; color: var(--accent); text-underline-offset: 3px;
+}
+.word-download svg { flex: none; }
+@media (max-width: 470px) {
+  .test-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .test-tile { width: 100%; min-width: 0; padding: 10px 2px; min-height: 108px; }
+  .test-tile strong { font-size: clamp(.78rem, 3.65vw, .93rem); }
+  .tile-icon { width: 48px; height: 48px; }
+}
+
+.option:has(input:disabled) { opacity: .57; cursor: default; background: transparent; border-color: var(--line); }
