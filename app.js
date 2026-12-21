@@ -515,16 +515,16 @@ function practiceControl(test) {
   const saved = device.practiceRuns[test.id];
   const count = publishedAt ? queuedQuestions(test).length : 0;
   const label = publishedAt && saved ? 'Продолжить разбор' : 'Работа над ошибками';
-  const info = !publishedAt ? `Пройди тест 10 раз, чтобы открыть разбор. Пройдено ${completed} из 10.`
-    : saved ? `Вопрос ${saved.i + 1} из ${saved.qs.length}`
-    : count ? `В очереди ${questionCount(count)}. ${count > 10 ? 'За подход — 10. ' : ''}Для частых ошибок нужны два верных ответа подряд.`
+  const info = !publishedAt ? `Пройди тест ${practiceInterval}&nbsp;раз, чтобы открыть разбор.<br>Пройдено&nbsp;${completed}&nbsp;из&nbsp;${practiceInterval}.`
+    : saved ? `Вопрос&nbsp;${saved.i + 1}&nbsp;из&nbsp;${saved.qs.length}`
+    : count ? `В очереди ${questionCount(count).replace(' ', '&nbsp;')}. ${count > 10 ? 'За подход — 10. ' : ''}Для частых ошибок нужны два верных ответа подряд.`
     : 'В этой подборке ошибок не осталось.';
   return `<div class="practice">
     <button class="btn" type="button" onclick="startPractice(${arg(test.id)})" ${!publishedAt || (!saved && !count) ? 'disabled' : ''}>
       ${label}${count && !saved ? ' · ' + count : ''}</button>
     <p>${info}</p>
     ${!publishedAt ? '' : progress < practiceInterval
-      ? `<p>До обновления подборки — ${plural(practiceInterval - progress, 'попытка', 'попытки', 'попыток')}.</p>`
+      ? `<p>До обновления подборки — ${plural(practiceInterval - progress, 'попытка', 'попытки', 'попыток').replace(' ', '&nbsp;')}.</p>`
       : saved ? '<p>Заверши разбор, чтобы обновить подборку.</p>'
       : `<button class="btn small refresh-practice" type="button" onclick="refreshPractice(${arg(test.id)})">Обновить подборку</button>`}
   </div>`;
