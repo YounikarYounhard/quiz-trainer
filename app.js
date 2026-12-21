@@ -220,7 +220,8 @@ const codeBlock = source => source?.trim() ? `<pre class="code" tabindex="0" ari
 let view = 'library', session = null, answerTest = null;
 const setupDialog = $('#test-settings');
 const shortQuestionCount = 30;
-const shortLimit = test => test.id === 'probability' ? 40 : shortQuestionCount;
+const shortLimits = { probability: 40, networks: 20 };
+const shortLimit = test => shortLimits[test.id] ?? shortQuestionCount;
 const settings = { size: 'short', shuffleQuestions: true, shuffleAnswers: true };
 const themeLabels = { auto: 'Системная', dark: 'Тёмная', light: 'Светлая' };
 function clearTestLink() {
