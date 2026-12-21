@@ -494,27 +494,50 @@ function practiceControl(test) {
   </div>`;
 }
 
+const picker = $('#practice-picker');
+let pickTimer;
+function preparePractice(test, action) {
+  if (picker.open) return;
+  $('#picker-subject').textContent = test.title;
+  picker.showModal();
+  pickTimer = setTimeout(() => {
+    if (!picker.open) return;
+    picker.close();
+    action();
+  }, 2400);
+}
+picker.addEventListener('close', () => {
+  if (!picker.open) clearTimeout(pickTimer);
+});
+addEventListener('pagehide', () => {
+  if (picker.open) picker.close();
+});
+
 function refreshPractice(id) {
   const test = findTest(id);
   if (!test || device.practiceRuns[id]) return;
   const practice = practiceFor(test);
   if (!practice.publishedAt || practice.completed - practice.publishedAt < practiceInterval) return;
-  publishPractice(practice);
-  save();
-  const panel = $('.practice', setupDialog.open ? setupDialog : $('#view'));
-  panel.outerHTML = practiceControl(test);
-  toast('Подборка обновлена');
+  preparePractice(test, () => {
+    publishPractice(practice);
+    save();
+    const panel = $('.practice', setupDialog.open ? setupDialog : $('#view'));
+    panel.outerHTML = practiceControl(test);
+    toast('Подборка обновлена');
+  });
 }
 
 function startPractice(id) {
   const test = findTest(id);
   if (!test || !practiceFor(test).publishedAt) return;
   if (device.practiceRuns[id]) return resumeRun(id, true);
-  const questions = queuedQuestions(test).slice(0, 10);
-  if (!questions.length) return;
-  practiceFor(test).round++;
-  const mix = setupDialog.open ? setupDialog.querySelector('[name=shuffleAnswers]').checked : settings.shuffleAnswers;
-  startSession(test, mix ? shuffledOptions(questions) : questions, true);
+  preparePractice(test, () => {
+    const questions = queuedQuestions(test).slice(0, 10);
+    if (!questions.length) return;
+    practiceFor(test).round++;
+    const mix = setupDialog.open ? setupDialog.querySelector('[name=shuffleAnswers]').checked : settings.shuffleAnswers;
+    startSession(test, mix ? shuffledOptions(questions) : questions, true);
+  });
 }
 
 function shuffledOptions(questions) {

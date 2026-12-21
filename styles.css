@@ -898,3 +898,28 @@ body:has(.garland):not(.exam) .page { margin-top: 40px; }
 @media (max-width: 530px) {
   .header-inner:has(.tab) .logo > :last-child { display: none; }
 }
+
+#practice-picker { width: min(320px, calc(100% - 32px)); padding: 26px 18px 18px; text-align: center; align-items: center; overflow-y: auto; }
+#practice-picker::backdrop { background: #041511bc; backdrop-filter: blur(4px); }
+#practice-picker h2 { font-size: 1.18rem; }
+#picker-subject { margin: 6px 0 16px; color: var(--muted); font-size: .9rem; }
+.picking { position: relative; width: 96px; height: 74px; }
+.picking i {
+  position: absolute; top: 6px; left: 28px; width: 40px; height: 50px;
+  background: var(--paper); border: 2px solid var(--accent); border-radius: 6px;
+  transform-origin: 50% 95%; transform: rotate(var(--angle));
+}
+.picking i::after {
+  content: ""; position: absolute; inset: 12px 7px auto;
+  height: 2px; background: var(--accent); box-shadow: 0 7px var(--accent), 0 14px var(--accent);
+}
+.picking i:first-child { --angle: -30deg; animation-delay: -.3s; }
+.picking i:nth-child(2) { --angle: 0deg; animation-delay: -.15s; }
+.picking i:last-child { --angle: 30deg; }
+@media (prefers-reduced-motion: no-preference) {
+  .picking i { animation: deal 1.2s ease-in-out infinite; }
+}
+@keyframes deal {
+  0%, 100% { transform: rotate(var(--angle)); }
+  50% { transform: translateY(-7px) rotate(0deg); }
+}
