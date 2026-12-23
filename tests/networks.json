@@ -667,23 +667,23 @@
       "opts": [
         {
           "t": "B",
-          "ok": true
+          "ok": false
         },
         {
           "t": "D",
-          "ok": false
+          "ok": true
         },
         {
           "t": "A",
-          "ok": true
+          "ok": false
         },
         {
           "t": "C",
-          "ok": true
+          "ok": false
         },
         {
           "t": "E",
-          "ok": false
+          "ok": true
         }
       ],
       "type": "multi"
