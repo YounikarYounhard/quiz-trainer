@@ -1,18 +1,7 @@
 <!doctype html>
 <html lang="ru">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="icon" href="../assets/delphi.svg">
-  <link rel="stylesheet" href="delphi.css?v=ide2">
-  <script defer src="navigation.js?v=ide2"></script>
-  <title>Лекции · Delphi</title>
-  <script defer src="lesson.js?v=ide2"></script>
-</head>
-<body>
-  <aside class="sidebar" aria-label="Разделы Delphi"></aside>
-  <div class="workspace">
-    <main class="lecture">Загрузка…</main>
-  </div>
-</body>
+<meta charset="utf-8">
+<title>Delphi</title>
+<script>location.replace('index.html#' + 'lesson-' + (new URLSearchParams(location.search).get('n') || '17'));</script>
+<a href="index.html">Перейти к Delphi</a>
 </html>

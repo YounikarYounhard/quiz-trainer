@@ -3,28 +3,43 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#142923">
   <link rel="icon" href="../assets/delphi.svg">
-  <link rel="stylesheet" href="delphi.css?v=ide2">
-  <script defer src="navigation.js?v=ide2"></script>
+  <script src="../assets/theme.js"></script>
+  <link rel="stylesheet" href="../assets/theme.css">
+  <link rel="stylesheet" href="delphi.css?v=winter1">
+  <script defer src="winter.js"></script>
+  <script defer src="navigation.js?v=winter1"></script>
   <title>Delphi · Задачи</title>
-  <script defer src="designer.js"></script>
 </head>
 <body>
   <aside class="sidebar" aria-label="Разделы Delphi"></aside>
-  <div class="workspace">
-    <main class="designer">
-      <section class="form-window" aria-label="Редактор узора">
-        <h1><img src="../assets/delphi.svg" width="17" height="17" alt=""> Form1 — Ковёр</h1>
-        <div class="tools">
-          <div class="palette" aria-label="Палитра"></div>
-          <button type="button" id="pattern">Новый узор</button>
-          <button type="button" id="undo" disabled>Отменить</button>
-          <button type="button" id="clear">Очистить</button>
-        </div>
-        <canvas width="752" height="464" aria-label="Полотно для симметричного рисования"></canvas>
-        <div class="hint">Выбери цвет и рисуй мышью. Узор отражается по горизонтали и вертикали.</div>
-      </section>
-    </main>
-  </div>
+  <main class="workspace" tabindex="-1">
+    <section class="scene" aria-label="Зимняя заставка">
+      <canvas aria-hidden="true"></canvas>
+      <button id="pause" type="button"></button>
+    </section>
+    <section class="assignment" hidden>
+      <header>
+        <h1>Пример задания на экзамен</h1>
+        <a class="download" href="../downloads/delphi/exam.docx" download="Пример задания на экзамен.docx">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
+          Скачать DOCX
+        </a>
+      </header>
+        <p>В СУБД Access создайте базу данных согласно варианту. Таблица имеет не менее 6 полей, включая счетчик. Обязательно должно быть числовое поле, поле Дата/Время, поле для хранения Фото.</p>
+        <ol>
+        <li>Создайте табличную форму, в которой отображается 4 любых поля из таблицы (остальные скрыты). Под сеткой создать кнопки для добавления и удаления записей таблицы (занятие <a href="#lesson-17">17</a>).</li>
+        <li>При добавлении или редактировании записи открывается страничная форма для ввода данных. Поле Дата/Время заполняется с помощью календаря, поле для Фото заполняется с помощью диалога выбора файла. На страничной форме создайте две кнопки для сохранения или отмены изменений. (занятие <a href="#lesson-17">17</a>)</li>
+        <li>Под сеткой разместите текстовые поля для ввода условий фильтрации по 2 текстовым и 1 числовому (в диапазоне от и до) полям. Реализуйте возможность фильтрации данных на форме. (занятие <a href="#lesson-19">19</a>)</li>
+        <li>Выполните условное форматирование данных в сетке (окрашивание разным цветом строк сетки) в зависимости от условия по числовому полю. (занятие <a href="#lesson-18">18</a>)</li>
+        <li>Реализуйте формирование отчета по всем найденным записям таблицы в формате Word или Excel (согласно варианту). (занятия <a href="#lesson-27">27</a>, <a href="#lesson-28">28</a>)</li>
+        </ol>
+    </section>
+    <section class="reader" hidden>
+      <div class="lesson-actions"><a class="download" download></a></div>
+      <article class="lecture" aria-live="polite"></article>
+    </section>
+  </main>
 </body>
 </html>

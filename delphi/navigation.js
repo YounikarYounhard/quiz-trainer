@@ -7,64 +7,130 @@ const lessons = new Map([
   ['27', 'Отчёты в Word'],
   ['28', 'Отчёты в Excel']
 ]);
-const requested = new URLSearchParams(location.search).get('n');
-const currentLesson = document.querySelector('.lecture') ? (lessons.has(requested) ? requested : '17') : null;
-const exam = !!document.querySelector('.assignment');
 const sidebar = document.querySelector('.sidebar');
-const selected = active => active ? 'aria-current="page"' : '';
-const folder = '<i class="folder" aria-hidden="true"></i>';
-const sheet = '<i class="sheet" aria-hidden="true"></i>';
-const disk = '<i class="disk" aria-hidden="true"></i>';
+const icon = path => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+  stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`;
+const folder = icon('M3 6a2 2 0 0 1 2-2h5l3 3h6a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2ZM3 10h18');
+const disk = icon('M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5');
 sidebar.innerHTML = `
   <a class="back" href="../index.html" aria-label="На главную — Тренажёр тестов">
-    <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
-      <path d="M15 3 2 16l13 13v-8h14V11H15Z" fill="#68ae39" stroke="#285b15" stroke-linejoin="round"/>
-      <path d="M5 16 14 7v6h13" fill="none" stroke="#cef5a4" stroke-width="2"/>
-    </svg>
+    ${icon('M20 12H4m7-7-7 7 7 7')}
     <span>На главную<small>Тренажёр тестов</small></span>
   </a>
   <div class="brand">
-    <a href="index.html"><img src="../assets/delphi.svg" width="24" height="24" alt="">Delphi 2007</a>
-    <button type="button" aria-controls="sections" aria-expanded="false">Разделы ▾</button>
+    <a href="#home"><img src="../assets/delphi.svg" width="32" height="32" alt="">Delphi</a>
+    <button id="theme" type="button"></button>
+    <button id="menu" type="button" aria-controls="sections" aria-expanded="false">Разделы ▾</button>
   </div>
   <div id="sections">
-    <nav aria-label="Дерево проекта">
-      <div class="pane-title">Менеджер проекта</div>
-      <a class="root" href="index.html" ${selected(!exam && !currentLesson)}><img src="../assets/delphi.svg" width="16" height="16" alt="">Ковёр · Form1</a>
+    <nav aria-label="Материалы Delphi">
       <div class="tree">
         <details id="lectures">
           <summary>${folder}Лекции</summary>
           <div class="branch">
-            ${Array.from(lessons, ([n, title]) => `<a href="lesson.html?n=${n}" ${selected(n === currentLesson)}>${sheet}<span>${n}. ${title}</span></a>`).join('')}
+            ${Array.from(lessons, ([n, title]) => `<a href="#lesson-${n}"><span>${n}</span>${title}</a>`).join('')}
           </div>
         </details>
         <details id="exam">
           <summary>${folder}Экзамен</summary>
-          <div class="branch"><a href="exam.html" ${selected(exam)}>${sheet}Задание</a></div>
+          <div class="branch"><a href="#exam-task">Задание</a></div>
         </details>
       </div>
     </nav>
     <section class="files">
       <div class="pane-title">Загрузки</div>
-      <a href="../downloads/delphi/Delphi-projects.zip" download>${disk}Все выполненные работы <small>9,4 МБ</small></a>
+      <a href="../downloads/delphi/Delphi-projects.zip" download>${disk}Все работы <small>9,4 МБ</small></a>
       <a href="../downloads/delphi/Delphi-2007-Lite.zip" download>${disk}Delphi 2007 Lite <small>141 МБ</small></a>
       <small>Установщик без цифровой подписи. Инструкция в архиве.</small>
     </section>
   </div>`;
+const theme = document.querySelector('#theme');
+function updateThemeButton() {
+  const dark = document.documentElement.dataset.theme === 'dark';
+  theme.innerHTML = dark
+    ? icon('M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0') + 'Светлая'
+    : icon('M20 15a9 9 0 0 1-11-11 9 9 0 1 0 11 11Z') + 'Тёмная';
+  theme.title = 'Включить ' + (dark ? 'светлую' : 'тёмную') + ' тему';
+}
+theme.onclick = () => themeMode(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+new MutationObserver(updateThemeButton).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+updateThemeButton();
+
+const menu = document.querySelector('#menu');
+menu.onclick = () => menu.setAttribute('aria-expanded', menu.getAttribute('aria-expanded') !== 'true');
+sidebar.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') {
+    menu.click();
+    menu.focus();
+  }
+});
 for (const group of sidebar.querySelectorAll('details')) {
   let saved;
   try { saved = sessionStorage.getItem('delphi.' + group.id); } catch {}
-  group.open = !!group.querySelector('[aria-current]') || (saved === null ? group.id === 'lectures' : saved === 'true');
+  group.open = saved == null ? group.id === 'lectures' : saved === 'true';
   group.addEventListener('toggle', () => {
     try { sessionStorage.setItem('delphi.' + group.id, group.open); } catch {}
   });
 }
-const toggle = sidebar.querySelector('button');
-toggle.onclick = () => toggle.setAttribute('aria-expanded', toggle.getAttribute('aria-expanded') !== 'true');
-sidebar.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
-    toggle.click();
-    toggle.focus();
+
+const scene = document.querySelector('.scene');
+const assignment = document.querySelector('.assignment');
+const reader = document.querySelector('.reader');
+const lecture = document.querySelector('.lecture');
+const pages = new Map();
+let activeLesson;
+
+async function showLesson(number) {
+  const download = reader.querySelector('.download');
+  download.href = '../downloads/delphi/Project-' + number + '.zip';
+  download.textContent = 'Скачать выполненную работу №' + number + ' · ZIP';
+  lecture.textContent = 'Загрузка…';
+  try {
+    if (!pages.has(number)) {
+      const url = new URL('../downloads/delphi/prwork' + number + '.htm', location.href);
+      const response = await fetch(url);
+      if (!response.ok) throw new Error();
+      const html = new TextDecoder('windows-1251').decode(await response.arrayBuffer());
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      doc.querySelectorAll('img').forEach(img => {
+        img.src = new URL(img.getAttribute('src'), url);
+      });
+      doc.querySelectorAll('a[href]').forEach(a => {
+        a.href = new URL(a.getAttribute('href'), url);
+        a.download = '';
+      });
+      pages.set(number, doc.body);
+    }
+    if (activeLesson === number) lecture.replaceChildren(...pages.get(number).cloneNode(true).childNodes);
+  } catch {
+    if (activeLesson !== number) return;
+    lecture.innerHTML = 'Не удалось открыть лекцию. <button type="button">Повторить</button>';
+    lecture.querySelector('button').onclick = () => showLesson(number);
   }
+}
+
+function navigate() {
+  const number = location.hash.match(/^#lesson-(\d+)$/)?.[1];
+  activeLesson = lessons.has(number) ? number : null;
+  const exam = location.hash === '#exam-task';
+  document.title = (lessons.get(activeLesson) || (exam ? 'Задание на экзамен' : 'Задачи')) + ' · Delphi';
+  scene.hidden = !!activeLesson || exam;
+  assignment.hidden = !exam;
+  reader.hidden = !activeLesson;
+  for (const link of sidebar.querySelectorAll('a[href^="#"]')) {
+    if (link.hash === (location.hash || '#home')) {
+      link.setAttribute('aria-current', 'page');
+      const parent = link.closest('details');
+      if (parent) parent.open = true;
+    } else link.removeAttribute('aria-current');
+  }
+  menu.setAttribute('aria-expanded', 'false');
+  if (activeLesson) showLesson(activeLesson);
+  window.scrollTo(0, 0);
+}
+sidebar.addEventListener('click', event => {
+  const link = event.target.closest('a');
+  if (link?.hash && link.hash === location.hash) navigate();
 });
-if (currentLesson) document.title = lessons.get(currentLesson) + ' · Delphi';
+window.addEventListener('hashchange', navigate);
+navigate();
