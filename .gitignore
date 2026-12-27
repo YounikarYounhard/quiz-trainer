@@ -2,3 +2,6 @@ _старая версия/
 .vercel
 .DS_Store
 node_modules/
+
+/public/
+/downloads/delphi/Delphi-2007-Lite.zip

@@ -44,7 +44,8 @@
 ## Локальный запуск
 
 ```sh
-python -m http.server 5599
+python build.py
+python -m http.server 5599 --directory public
 ```
 
-Открой [localhost:5599](http://localhost:5599). Ссылка `?t=bazy-dannyh` открывает настройки конкретного теста. Для Vercel используй пресет Other с пустыми полями команды сборки и выходной папки.
+Открой [localhost:5599](http://localhost:5599). Ссылка `?t=bazy-dannyh` открывает настройки конкретного теста. Сборка объединяет файлы из `build-input` в единый ZIP Delphi и собирает сайт в `public`. На Vercel команда сборки задана в `vercel.json`.
