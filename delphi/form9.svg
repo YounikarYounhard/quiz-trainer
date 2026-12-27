@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 358 264" font-family="Tahoma, sans-serif" font-size="11"><rect width="100%" height="100%" fill="#ece9d8"/><rect width="100%" height="24" fill="#225399"/><text x="9" y="16" fill="white">9 · Карточка сотрудника</text>
+<text x="15" y="50.5">Таб.номер</text>
+<text x="15" y="82.5">Фамилия</text>
+<text x="15" y="114.5">Имя</text>
+<text x="15" y="146.5">Отчество</text>
+<text x="15" y="178.5">Дата рождения</text>
+<text x="15" y="210.5">Оклад</text>
+<rect x="101" y="36" width="135" height="21" fill="white" stroke="#8e9298"/>
+<text x="105" y="50" fill="#526178">DBEdit1</text>
+<rect x="101" y="68" width="135" height="21" fill="white" stroke="#8e9298"/>
+<text x="105" y="82" fill="#526178">DBEdit2</text>
+<rect x="101" y="100" width="135" height="21" fill="white" stroke="#8e9298"/>
+<text x="105" y="114" fill="#526178">DBEdit3</text>
+<rect x="101" y="132" width="135" height="21" fill="white" stroke="#8e9298"/>
+<text x="105" y="146" fill="#526178">DBEdit4</text>
+<rect x="101" y="164" width="135" height="21" fill="white" stroke="#8e9298"/>
+<text x="105" y="178" fill="#526178">DBEdit5</text>
+<rect x="101" y="196" width="135" height="21" fill="white" stroke="#8e9298"/>
+<text x="105" y="210" fill="#526178">DBEdit6</text>
+<rect x="253" y="36" width="95" height="110" fill="white" stroke="#8e9298"/>
+<text x="256" y="95.0">Фото</text>
+<rect x="260" y="174" width="78" height="25" fill="#f6f5ee" stroke="#8e9298"/>
+<text x="263" y="190.5">Сохранить</text>
+<rect x="260" y="210" width="78" height="25" fill="#f6f5ee" stroke="#8e9298"/>
+<text x="263" y="226.5">Отменить</text></svg>

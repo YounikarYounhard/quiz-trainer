@@ -36,7 +36,7 @@ sidebar.innerHTML = `
         </details>
         <details id="exam">
           <summary>${folder}Экзамен</summary>
-          <div class="branch"><a href="#exam-task">Задание</a></div>
+          <div class="branch"><a href="#exam-task">Задание</a><a href="#guide-word" id="guide-link">Как выполнить</a></div>
         </details>
       </div>
     </nav>
@@ -110,12 +110,38 @@ async function showLesson(number) {
   }
 }
 
+const guide = document.querySelector('.guide');
+const chapters = [...guide.querySelectorAll('h2')];
+guide.querySelectorAll('.steps button').forEach((button, index) => {
+  button.onclick = () => chapters[index].scrollIntoView();
+});
+
+function switchGuide(mode) {
+  const db = mode === 'word' ? 'personal.mdb' : 'sotr.mdb';
+  guide.dataset.mode = mode;
+  sidebar.querySelector('#guide-link').href = '#guide-' + mode;
+  for (const link of guide.querySelectorAll('.guide-tabs a')) {
+    if (link.hash === location.hash) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  }
+  const database = guide.querySelector('[data-file=db]');
+  database.textContent = 'База · ' + db;
+  database.href = '../downloads/delphi/exam/' + db;
+  guide.querySelector('[data-file=project]').href = '../downloads/delphi/exam/' + mode + '.zip';
+  guide.querySelector('[data-file=templates]').href = '../downloads/delphi/exam/' + mode + '-templates.zip';
+}
+
 function navigate() {
   const number = location.hash.match(/^#lesson-(\d+)$/)?.[1];
   activeLesson = lessons.has(number) ? number : null;
   const exam = location.hash === '#exam-task';
-  document.title = (lessons.get(activeLesson) || (exam ? 'Задание на экзамен' : 'Задачи')) + ' · Delphi';
-  scene.hidden = !!activeLesson || exam;
+  const mode = location.hash.match(/^#guide-(word|excel)$/)?.[1];
+  const keepChapter = mode && !guide.hidden && window.scrollY > 100;
+  const chapter = keepChapter && chapters.filter(h => h.getBoundingClientRect().top <= 90).pop();
+  guide.hidden = !mode;
+  if (mode) switchGuide(mode);
+  document.title = (mode ? 'Как выполнить задание' : lessons.get(activeLesson) || (exam ? 'Задание на экзамен' : 'Задачи')) + ' · Delphi';
+  scene.hidden = !!activeLesson || exam || !!mode;
   assignment.hidden = !exam;
   reader.hidden = !activeLesson;
   for (const link of sidebar.querySelectorAll('a[href^="#"]')) {
@@ -127,7 +153,8 @@ function navigate() {
   }
   menu.setAttribute('aria-expanded', 'false');
   if (activeLesson) showLesson(activeLesson);
-  window.scrollTo(0, 0);
+  if (chapter) chapter.scrollIntoView();
+  else window.scrollTo(0, 0);
 }
 sidebar.addEventListener('click', event => {
   const link = event.target.closest('a');

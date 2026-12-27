@@ -7,9 +7,9 @@
   <link rel="icon" href="../assets/delphi.svg">
   <script src="../assets/theme.js?v=2" data-key="quizhub.delphi.theme" data-default-mode="light"></script>
   <link rel="stylesheet" href="../assets/theme.css">
-  <link rel="stylesheet" href="delphi.css?v=studio3">
+  <link rel="stylesheet" href="delphi.css?v=guide1">
   <script defer src="studio.js"></script>
-  <script defer src="navigation.js?v=studio3"></script>
+  <script defer src="navigation.js?v=guide1"></script>
   <title>Delphi · Задачи</title>
 </head>
 <body>
@@ -35,11 +35,441 @@
         <li>Выполните условное форматирование данных в сетке (окрашивание разным цветом строк сетки) в зависимости от условия по числовому полю. (занятие <a href="#lesson-18">18</a>)</li>
         <li>Реализуйте формирование отчета по всем найденным записям таблицы в формате Word или Excel (согласно варианту). (занятия <a href="#lesson-27">27</a>, <a href="#lesson-28">28</a>)</li>
         </ol>
+        <a href="#guide-word">Как выполнить задание →</a>
     </section>
     <section class="reader" hidden>
       <div class="lesson-actions"><a class="download" download></a></div>
       <article class="lecture" aria-live="polite"></article>
     </section>
+<section class="guide" hidden>
+  <div class="guide-tabs" role="group" aria-label="Формат отчёта">
+    <a href="#guide-word">Word</a><a href="#guide-excel">Excel</a>
+  </div>
+  <article class="lecture">
+    <h1>Сотрудники · отчёт в <span class="word">Word</span><span class="excel">Excel</span></h1>
+    <p>Практическое занятие по экзаменационному заданию. Соберём приложение в Delphi 2007, откроем таблицу Access, сделаем карточку сотрудника и выведем найденные записи в отчёт. Переключатель меняет базу, проект, шаблоны и код отчёта.</p>
+    <div class="guide-files">
+      <a download data-file="db"></a><a download data-file="templates">Шаблоны · ZIP</a><a download data-file="project">Проект с базой · ZIP</a>
+    </div>
+    <p><b>Чтобы посмотреть готовый пример,</b> распакуй проект в отдельную папку с правом записи. Открой Project8.dpr и нажми F9. Для отчёта нужен установленный настольный <span class="word">Word</span><span class="excel">Excel</span>. Если собираешь с нуля, скачай базу и следуй шагам ниже.</p>
+    <p class="excel"><b>Поправка для Excel.</b> В исходном Unit8.pas объявлено w: Variant, а вызовы Excel идут через e. В архиве проекта объявление заменено на e: Variant.</p>
+    <nav class="steps" aria-label="Разделы инструкции">
+      <button>1. База</button><button>2. Сетка</button><button>3. Карточка</button><button>4. Фильтр</button><button>5. Шаблоны</button><button>6. Отчёт</button><button>7. Проверка</button>
+    </nav>
+    <h2>1. Подготовь базу и проект</h2>
+    <p>В этом варианте файл называется <b class="word">personal.mdb</b><b class="excel">sotr.mdb</b>. Внутри нужна таблица <code>sotr</code>. Открой её в Access в режиме конструктора и сравни имена с таблицей ниже. Имена в коде пиши латиницей.</p>
+    <table><thead><tr><th>Поле</th><th>Что хранится</th><th>Тип при создании в Access</th></tr></thead>
+    <tbody><tr><td>tabnom</td><td>Табельный номер</td><td>Числовой, длинное целое</td></tr>
+    <tr><td>fam, imya, otch</td><td>Фамилия, имя, отчество</td><td>Три отдельных коротких текстовых поля</td></tr>
+    <tr><td>datar</td><td>Дата рождения</td><td>Дата и время</td></tr>
+    <tr><td>oklad</td><td>Оклад</td><td>Числовой, двойное с плавающей точкой</td></tr>
+    <tr><td>foto</td><td>Фото</td><td>Поле объекта OLE</td></tr></tbody></table>
+    <p>В задании требуется счётчик. Если создаёшь свою базу, добавь отдельное ключевое поле <code>id</code> типа «Счётчик». В примере tabnom вводится вручную. Поле id в сетке не показывай. Для проверки введи несколько записей с разными фамилиями и окладами ниже и выше 1500.</p>
+    <ol><li>В Delphi создай VCL Forms Application. Через File → Save All сохрани модуль как Unit8.pas, проект как Project8.dpr. В Object Inspector установи Name = Form8, Caption = Сотрудники.</li>
+    <li>Скопируй MDB рядом с Project8.exe. Здесь же создай папку Shablon. Если для EXE задан отдельный каталог, копируй файлы туда. Не запускай проект из ZIP.</li>
+    <li>С палитры dbGo перенеси ADOConnection и ADOTable. Из Data Access добавь DataSource. На время настройки установи Connected и Active в False.</li>
+    <li>Открой ADOConnection1 → ConnectionString → Build. Выбери Microsoft Jet 4.0 OLE DB Provider, укажи скачанный MDB, нажми Test Connection. Установи LoginPrompt = False. В готовых формах сохранено Connected = True. Если при открытии Delphi не находит файл, заново укажи путь.</li>
+    <li>У ADOTable1 выбери Connection = ADOConnection1 и TableName = sotr. У DataSource1 выбери DataSet = ADOTable1. Вкладка Events → двойной щелчок по OnCreate создаёт обработчик. Для переноса на другой ПК можно указать путь относительно EXE прямо в нём.</li></ol>
+    <pre>procedure TForm8.FormCreate(Sender: TObject);
+begin
+  ADOConnection1.Connected := False;
+  ADOConnection1.ConnectionString :=
+    'Provider=Microsoft.Jet.OLEDB.4.0;Data Source=' +
+    ExtractFilePath(Application.ExeName) + '<span class="word">personal.mdb</span><span class="excel">sotr.mdb</span>';
+  ADOConnection1.Connected := True;
+  ADOTable1.Open;
+end;</pre>
+    <p>Для этого варианта сохрани форму с отключённым соединением. В исходном проекте путь уже записан в DFM, поэтому там FormCreate только открывает таблицу. В FormClose отключи ADOConnection1.</p>
+    <h2>2. Собери главную форму</h2>
+    <figure><img src="form8.svg" alt="Расположение сетки, фото, кнопок отчёта и полей фильтрации"><figcaption>Схема Form8 по файлу Unit8.dfm</figcaption></figure>
+    <p>Размести DBGrid1, DBNavigator1 и DBImage1 с палитры Data Controls. У всех трёх выбери DataSource = DataSource1. У DBImage1 укажи DataField = foto и Stretch = True.</p>
+    <p>Дважды щёлкни по ADOTable1 → правой кнопкой в редакторе полей → Add All Fields. У otch, oklad, foto и дополнительного id задай Visible = False. В сетке останутся tabnom, fam, imya, datar. Через DisplayLabel задай понятные заголовки. Скрытые поля остаются доступны из кода.</p>
+    <p>Добавь кнопки в порядке из таблицы. В свойстве Name укажи имя, в Caption — надпись. Чтобы вставить код, создай событие двойным щелчком в Events. Из раскрывающихся примеров переноси тело нужной процедуры, если заголовок уже создан.</p>
+    <table><tr><th>Name</th><th>Caption</th><th>Назначение</th></tr>
+    <tr><td>Button1, Button2</td><td>+, −</td><td>Загрузить или очистить фото</td></tr>
+    <tr><td>Button3, Button4</td><td>Анкета, Список</td><td>Одна запись или таблица</td></tr>
+    <tr><td>Button5, Button6</td><td>Добавить, Удалить</td><td>Работа с записями</td></tr>
+    <tr><td>Button7, Button8</td><td>Отобрать, Очистить</td><td>Применить и сбросить фильтр</td></tr></table>
+    <p>Для кнопок + и − добавь OpenPictureDialog1. Сначала проверь на небольшом BMP. При переключении записей навигатором фото должно меняться вместе с выбранным сотрудником.</p>
+    <details><summary>Unit8 · Загрузка и удаление фото</summary><pre>procedure TForm8.Button1Click(Sender: TObject);
+begin
+    if OpenPictureDialog1.Execute then
+    begin
+        ADOTable1.Edit;
+        TBlobField(ADOTable1.FieldByName('foto')).LoadFromFile(OpenPictureDialog1.FileName);
+        ADOTable1.Post;
+    end;
+end;
+
+procedure TForm8.Button2Click(Sender: TObject);
+begin
+    if ADOTable1.FieldByName('foto').AsString&lt;&gt;'' then
+        if Application.MessageBox('Очистить поле с фото?',
+                                  'Подтвердите операцию',
+                                   MB_YesNo+MB_IconQuestion)=IdYes then
+        begin
+            ADOTable1.Edit;
+            TBlobField(ADOTable1.FieldByName('foto')).Clear;
+            ADOTable1.Post;
+        end;
+end;</pre></details>
+    <h2>3. Настрой добавление и редактирование</h2>
+    <p>File → New → Form. Укажи Name = Form9, сохрани как Unit9.pas. В Project → Options → Forms оставь Form8 в Auto-create forms, Form9 перенеси в Available forms. Окно карточки создаётся при каждом вызове.</p>
+    <figure><img src="form9.svg" alt="Карточка сотрудника с шестью полями, фотографией и кнопками"><figcaption>Схема Form9 по файлу Unit9.dfm</figcaption></figure>
+    <p>В Unit8 после implementation добавь <code>uses Unit9;</code>, а в Unit9 там же — <code>uses Unit8;</code>. Для работы с записями нужен модуль DB. У DBEdit1–DBEdit6 поставь DataSource = Form8.DataSource1 и по порядку укажи DataField: tabnom, fam, imya, otch, datar, oklad. Для DBImage1 укажи тот же источник и поле foto.</p>
+    <ol><li>Button5Click на Form8 вызывает Append. Для редактирования по двойному щелчку в DBGrid1.OnDblClick вызови Edit. В обоих случаях открой Form9 через ShowModal. Button6Click удаляет запись после подтверждения.</li>
+    <li>На Form9 положи DateTimePicker1 поверх DBEdit5. Задай Visible = False. В DBEdit5.OnEnter покажи календарь и передай ему фокус. В DateTimePicker1.OnExit скопируй дату в DBEdit5 и скрой календарь.</li>
+    <li>Добавь на Form9 собственный OpenPictureDialog1. В DBImage1.OnDblClick загрузи файл в foto. Запись пока редактируется, поэтому Post здесь не вызывай.</li>
+    <li>Назови кнопки Form9 «Сохранить» и «Отменить». Первая проверяет номер и вызывает Post, вторая — Cancel. В OnClose отмени незавершённое редактирование и выставь Action := caFree.</li></ol>
+    <details><summary>Unit8 · Добавление, двойной щелчок и удаление</summary><pre>procedure TForm8.Button5Click(Sender: TObject);
+begin
+  ADOTable1.Append;
+  form9:=TForm9.Create(nil);
+  form9.ShowModal;
+end;
+
+procedure TForm8.DBGrid1DblClick(Sender: TObject);
+begin
+  if ADOTable1.RecordCount&gt;0 then
+  begin
+    ADOTable1.Edit;
+    form9:=TForm9.Create(nil);
+    form9.ShowModal;
+  end;
+end;
+
+procedure TForm8.Button6Click(Sender: TObject);
+begin
+  if ADOTable1.RecordCount &gt;0 then
+    if Application.MessageBox ('Удалить запись?','Запрос на удаление',
+                               MB_YesNo+ MB_IconQuestion)=IdYes then
+      ADOTable1.Delete;
+end;</pre></details>
+    <details><summary>Unit9 · Календарь и фото</summary><pre>procedure TForm9.DBEdit5Enter(Sender: TObject);
+begin
+  DateTimePicker1.Visible:=true;
+  if DBEdit5.Text&lt;&gt;'' then
+    DateTimePicker1.Date:=StrToDate(DBEdit5.Text);
+  DateTimePicker1.SetFocus;
+end;
+
+procedure TForm9.DateTimePicker1Exit(Sender: TObject);
+begin
+  DateTimePicker1.Visible:=false;
+  DBEdit5.Text:=DateToStr(DateTimePicker1.Date);
+end;
+
+procedure TForm9.DBImage1DblClick(Sender: TObject);
+begin
+  if OpenPictureDialog1.Execute = true then
+    TBlobField(Form8.ADOTable1.FieldByName('foto')).LoadFromFile(OpenPictureDialog1.FileName);
+end;</pre></details>
+    <details><summary>Unit9 · Сохранение, отмена и закрытие</summary><pre>procedure TForm9.Button1Click(Sender: TObject);
+begin
+  if DBedit1.Text&lt;&gt;'' then
+  begin
+    Form8.ADOTable1.Post;
+    Close;
+  end
+  else
+  begin
+    Application.MessageBox('Табельный номер не может быть пустым',
+                           'Ошибка ввода!',MB_OK+MB_IconStop);
+    DBEdit1.SetFocus;
+  end;
+end;
+
+procedure TForm9.Button2Click(Sender: TObject);
+begin
+  Form8.ADOTable1.Cancel;
+  Close;
+end;
+
+procedure TForm9.FormClose(Sender: TObject; var Action: TCloseAction);
+begin
+  if Form8.ADOTable1.State in [dsEdit, dsInsert] then
+    Form8.ADOTable1.Cancel;
+  Action:=caFree;
+end;</pre></details>
+    <h2>4. Отфильтруй и раскрась записи</h2>
+    <p>На Form8 размести GroupBox1 с пятью обычными TEdit. Очисти Text у каждого. Edit1 — точный номер, Edit2 — начало фамилии, Edit3 — начало имени, Edit4 и Edit5 — нижняя и верхняя границы оклада. В числовые поля вводи только числа.</p>
+    <p>Button7Click собирает заполненные условия через AND. Например, для фамилии на «Ив» и оклада от 1200 до 2000 получится выражение ниже. Значения 1200 и 2000 входят в диапазон.</p>
+    <pre>fam like 'Ив%' and oklad &gt;= 1200 and oklad &lt;= 2000</pre>
+    <p>Присвой строку свойству Filter, затем установи Filtered = True. Кнопкой «Очистить» выключи фильтр и очисти поля. Для подсветки открой DBGrid1 → Events → OnDrawColumnCell. Сравни oklad с 1500, залей Rect и выведи текст ячейки. При 1500 должна работать вторая ветка.</p>
+    <details><summary>Unit8 · Отбор и очистка</summary><pre>procedure TForm8.Button7Click(Sender: TObject);
+var s:string;
+begin
+    s:='';
+    if Edit1.Text&lt;&gt;'' then
+        s:='tabnom='+Edit1.Text;
+    if Edit2.Text&lt;&gt;'' then
+        if s&lt;&gt;'' then
+            s:=s+' and fam like '''+Edit2.Text+'%'''
+        else
+            s:=s+'fam like '''+Edit2.Text+'%''';
+    if Edit3.Text&lt;&gt;'' then
+        if s&lt;&gt;'' then
+            s:=s+' and imya like '''+Edit3.Text+'%'''
+        else
+            s:=s+'imya like '''+Edit3.Text+'%''';
+    if Edit4.Text&lt;&gt;'' then
+        if s&lt;&gt;'' then
+            s:=s+' and oklad &gt;= '+Edit4.TEXT
+        else
+            s:=s+'oklad &gt;= '+Edit4.Text;
+    if Edit5.Text&lt;&gt;'' then
+        if s&lt;&gt;'' then
+            s:=s+' and oklad &lt;= '+Edit5.Text
+        else
+            s:=s+'oklad &lt;= '+Edit5.Text;
+    if s&lt;&gt;'' then
+    begin
+        ADOTable1.Filter:=s;
+        ADOTable1.Filtered:=true;
+    end
+    else
+        Application.MessageBox('Условие поиска не задано',
+                               'Ошибочное действие', MB_OK+MB_IconStop);
+end;
+
+procedure TForm8.Button8Click(Sender: TObject);
+begin
+    Edit1.Clear;
+    Edit2.Clear;
+    Edit3.Clear;
+    Edit4.Clear;
+    Edit5.Clear;
+    Edit1.Setfocus;
+    ADOTable1.Filtered:=false;
+end;</pre></details>
+    <details><summary>Unit8 · Условное форматирование сетки</summary><pre>procedure TForm8.DBGrid1DrawColumnCell(Sender: TObject; const Rect: TRect;
+  DataCol: Integer; Column: TColumn; State: TGridDrawState);
+begin
+    if ADOTable1.FieldByName('oklad').Value&lt;1500 then
+        DBGrid1.Canvas.Brush.Color:=$00FFAFC8
+    else
+        DBGrid1.Canvas.Brush.Color:=$00A5FFB6;
+    DBGrid1.Canvas.FillRect(Rect);
+    if Column.Title.Caption &lt;&gt; ' ' then
+        DBGrid1.Canvas.TextOut(Rect.Left+2,Rect.Top+2,Column.Field.Text);
+end;</pre></details>
+    <h2>5. Создай два шаблона <span class="word">Word</span><span class="excel">Excel</span></h2>
+    <p>Для экзаменационного отчёта по найденным записям нужен <b>Spisok</b>. Анкета нужна для отдельной кнопки, которая выводит текущего сотрудника. Сохрани оба файла в папке Shablon рядом с EXE. Проверь расширения в Проводнике.</p>
+    <div class="word">
+      <h3>Spisok.dotx · таблица сотрудников</h3>
+      <ol><li>Создай пустой документ Word. Вставка → Таблица → 6 столбцов, 1 строка. Это должна быть первая таблица документа. Не добавляй пустых строк под заголовком.</li>
+      <li>Заполни заголовки слева направо по образцу. Не объединяй ячейки. Расширь столбцы фамилии и даты. Оставь высоту строк автоматической для фотографий.</li>
+      <li>Файл → Сохранить как → Обзор → тип «Шаблон Word (*.dotx)». Выбери папку Shablon и имя Spisok. Закрой документ. В списке не нужны закладки — код обращается к ячейкам по номеру.</li></ol>
+      <div class="wide"><table><tr><th>№ п/п</th><th>Таб. номер</th><th>Фамилия</th><th>Имя</th><th>Дата рождения</th><th>Фото</th></tr></table></div>
+      <h3>Anketa.dotx · закладки для одной записи</h3>
+      <p>Создай другой документ. Вставь таблицу из пяти столбцов и двух строк. В нижней строке размести метки. В последней ячейке оставь курсор на пустом месте.</p>
+      <div class="wide"><table><tr><th>Таб. номер</th><th>Фамилия</th><th>Имя</th><th>Дата рождения</th><th>Фото</th></tr><tr><td>#tab#</td><td>#fam#</td><td>#imya#</td><td>#datar#</td><td> </td></tr></table></div>
+      <ol><li>Выдели только текст #tab#, без конца ячейки. Вставка → Ссылки → Закладка. Введи <code>tab</code> без решёток и нажми «Добавить».</li>
+      <li>Повтори для fam, imya, datar. В пустой ячейке фото создай закладку foto в позиции курсора. Печатные метки сами по себе закладками не становятся.</li>
+      <li>Снова открой окно закладок. По очереди выбери каждую и нажми «Перейти». Если все пять ведут в нужные ячейки, сохрани как Anketa.dotx. Для правки готового шаблона открывай его из Word через Файл → Открыть.</li></ol>
+    </div>
+    <div class="excel">
+      <h3>Spisok.xlt · список с итогом</h3>
+      <ol><li>Создай пустую книгу. На первом листе оставь строки 1 и 2 свободными. В A3:E3 внеси пять заголовков по образцу. Строка 4 — первая строка данных.</li>
+      <li>Увеличь ширину столбцов C и D. Выдели E4:E1000 → Ctrl+1 → Дата. Для A и B выбери числовой формат без дробной части. Не объединяй ячейки в области данных.</li>
+      <li>Файл → Сохранить как → Обзор → «Шаблон Excel 97–2003 (*.xlt)». Вручную выбери Shablon и сохрани Spisok.xlt. Итоговую строку оставь программе.</li></ol>
+      <div class="wide"><table><tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th></tr><tr><th>3</th><td>№ п/п</td><td>Таб. номер</td><td>Фамилия</td><td>Имя</td><td>Дата рождения</td></tr><tr><th>4</th><td colspan="5">Сюда программа запишет первого сотрудника</td></tr></table></div>
+      <h3>Anketa.xlt · карточка на первом листе</h3>
+      <p>Создай ещё одну книгу. Заполни только A1:A4. Справа оставь пустые ячейки B1:B4. В таблице показано, что появится в них после запуска.</p>
+      <table><tr><th>Строка</th><th>A · подпись</th><th>B · поле из базы</th></tr><tr><td>1</td><td>Табельный номер</td><td>tabnom</td></tr><tr><td>2</td><td>Фамилия</td><td>fam</td></tr><tr><td>3</td><td>Имя</td><td>imya</td></tr><tr><td>4</td><td>Дата рождения</td><td>datar</td></tr></table>
+      <p>Для B4 задай формат даты. Сохрани как Anketa.xlt тем же способом. Если Excel предлагает .xltx, выбери именно старый тип .xlt — его ищет код. Переименование расширения не конвертирует книгу. В этом варианте фото остаётся в приложении.</p>
+    </div>
+    <h2>6. Подключи отчёты к кнопкам</h2>
+    <p>В Unit8 в раздел uses добавь ComObj и Variants. В объявлении класса TForm8 рядом с обработчиками объяви <code>procedure Spisok;</code>. Для объекта Office после объявления класса нужен следующий блок. Если Form8 уже объявлена, добавь только вторую переменную.</p>
+    <pre>var
+  Form8: TForm8;
+  <span class="word">w</span><span class="excel">e</span>: Variant;</pre>
+    <p>Помести ProgressBar1 на Form8 и задай Visible = False. Добавь PopupMenu1. Дважды щёлкни по нему и создай пункты N1 «Все данные» и N2 «Только отобранные данные». Назначь OnClick обоим пунктам. У Button4 создай событие OnClick для открытия меню.</p>
+    <details><summary>Unit8 · Меню кнопки «Список»</summary><pre>procedure TForm8.Button4Click(Sender: TObject);
+begin
+    PopupMenu1.Popup(Form8.Left+Button4.Left,Form8.Top+Button4.Top+Button4.Height);
+end;
+
+procedure TForm8.N1Click(Sender: TObject);
+begin
+    ADOTable1.Filtered:=false;
+    Spisok;
+end;
+
+procedure TForm8.N2Click(Sender: TObject);
+begin
+    Button7Click(Sender);
+    Spisok;
+end;</pre></details>
+    <p>N1 отключает отбор и вызывает Spisok. N2 сначала вызывает Button7Click, затем Spisok. Поэтому перед выбором N2 обязательно задай условия и проверь строки в сетке. В исходнике сообщение о пустом условии само по себе не останавливает N2.</p>
+    <div class="word">
+      <p>В Button3Click подключись к Word.Application и создай новый документ из Anketa.dotx. Через Bookmarks.Item обратись к нужному месту. Например, для номера:</p>
+      <pre>w.ActiveDocument.Bookmarks.Item('tab').Range.Text :=
+  ADOTable1.FieldByName('tabnom').AsString;</pre>
+      <p>Для foto проект сохраняет изображение во временный файл, вставляет его через InlineShapes.AddPicture и удаляет файл. Поэтому папка проекта должна быть доступна для записи. Если фотография отсутствует, ячейка останется пустой.</p>
+      <p>В Spisok создай документ по Spisok.dotx и вызови First. На каждой записи добавь строку через Tables.Item(1).Rows.Add. Номер сотрудника в списке — r, строка таблицы — r+1, поскольку первая занята заголовком. В колонке 6 размести фото. Счётчик фотографий p увеличивай только для непустых снимков.</p>
+      <details><summary>Unit8 · Анкета Word с фотографией</summary><pre>procedure TForm8.Button3Click(Sender: TObject);
+begin
+    ProgressBar1.Min:=0;
+    ProgressBar1.Max:=8;
+    ProgressBar1.Visible:=true;
+    try
+        w:=GetActiveOleObject('Word.Application');
+    except
+        w:=CreateOleObject('Word.Application');
+    end;
+    ProgressBar1.Position:=ProgressBar1.Position+1;
+    w.Documents.Add(ExtractFilePath(Application.ExeName)+'Shablon\Anketa.dotx');
+    ProgressBar1.Position:=ProgressBar1.Position+1;
+    w.ActiveDocument.Bookmarks.Item('tab').Range.Text:=ADOTable1.FieldByName('tabnom').Value;
+    ProgressBar1.Position:=ProgressBar1.Position+1;
+    w.ActiveDocument.Bookmarks.Item('fam').Range.Text:=ADOTable1.FieldByName('fam').Value;
+    ProgressBar1.Position:=ProgressBar1.Position+1;
+    w.ActiveDocument.Bookmarks.Item('imya').Range.Text:=ADOTable1.FieldByName('imya').Value;
+    ProgressBar1.Position:=ProgressBar1.Position+1;
+    w.ActiveDocument.Bookmarks.Item('datar').Range.Text:=ADOTable1.FieldByName('datar').Value;
+    ProgressBar1.Position:=ProgressBar1.Position+1;
+    if ADOTable1.FieldByName('foto').AsString &lt;&gt;'' then
+    begin
+        TBlobField(ADOTable1.FieldByName('foto')).SaveToFile(ExtractFilePath(Application.ExeName)+'pict.jpg');
+        w.ActiveDocument.Bookmarks.Item('foto').Range.InlineShapes.AddPicture(FileName:=ExtractFilePath(Application.ExeName)+'pict.jpg', LinkToFile:=False,SaveWithDocument:=True);
+        w.ActiveDocument.InlineShapes.Item(1).Width:=50;
+        w.ActiveDocument.InlineShapes.Item(1).Height:=60;
+        DeleteFile(ExtractFilePath(Application.ExeName)+'pict.jpg');
+    end;
+    ProgressBar1.Position:=ProgressBar1.Position+1;
+    w.Visible:=true;
+    ProgressBar1.Visible:=false;
+end;</pre></details>
+      <details><summary>Unit8 · Выгрузка списка в Word</summary><pre>procedure TForm8.Spisok;
+var r,c,p:integer;
+begin
+    ProgressBar1.Min:=0;
+    ProgressBar1.Max:=ADOTable1.RecordCount+2;
+    ProgressBar1.Visible:=true;
+    try
+        w:=GetActiveOleObject('Word.Application');
+    except
+        w:=CreateOleObject('Word.Application');
+    end;
+    ProgressBar1.Position:=ProgressBar1.Position+1;
+    w.Documents.Add(ExtractFilePath(Application.ExeName)+'Shablon\Spisok.dotx');
+    ProgressBar1.Position:=ProgressBar1.Position+1;
+    ADOTable1.First;
+    r:=0;
+    p:=0;
+    while not ADOTable1.Eof do
+    begin
+        w.ActiveDocument.Tables.Item(1).Rows.Add;
+        r:=r+1;
+        w.ActiveDocument.Tables.Item(1).Cell(r+1,1).Range.Text:=IntToStr(r);
+        w.ActiveDocument.Tables.Item(1).Cell(r+1,2).Range.Text:=ADOTable1.FieldByName('tabnom').AsString;
+        w.ActiveDocument.Tables.Item(1).Cell(r+1,3).Range.Text:=ADOTable1.FieldByName('fam').AsString;
+        w.ActiveDocument.Tables.Item(1).Cell(r+1,4).Range.Text:=ADOTable1.FieldByName('imya').AsString;
+        w.ActiveDocument.Tables.Item(1).Cell(r+1,5).Range.Text:=ADOTable1.FieldByName('datar').AsString;
+        if ADOTable1.FieldByName('foto').AsString &lt;&gt;'' then
+        begin
+            p:=p+1;
+            TBlobField(ADOTable1.FieldByName('foto')).SaveToFile(ExtractFilePath(Application.ExeName)+'pict'+IntToStr(p));
+            w.ActiveDocument.Tables.Item(1).Cell(r+1,6).Range.InlineShapes.AddPicture(FileName:=ExtractFilePath(Application.ExeName)+'pict'+IntToStr(p), LinkToFile:=False,SaveWithDocument:=True);
+            w.ActiveDocument.InlineShapes.Item(p).Width:=50;
+            w.ActiveDocument.InlineShapes.Item(p).Height:=60;
+            DeleteFile(ExtractFilePath(Application.ExeName)+'pict'+IntToStr(p));
+        end;
+        ADOTable1.Next;
+        ProgressBar1.Position:=ProgressBar1.Position+1;
+    end;
+    w.Visible:=true;
+    ProgressBar1.Visible:=false;
+end;</pre></details>
+    </div>
+    <div class="excel">
+      <p>В Button3Click получи объект Excel.Application. Через WorkBooks.Add создай книгу по Anketa.xlt. В Cells первый индекс обозначает строку, второй — столбец. Например, B2 получит фамилию:</p>
+      <pre>e.ActiveWorkBook.Sheets.Item[1].Cells[2,2].Value :=
+  ADOTable1.FieldByName('fam').AsString;</pre>
+      <p>В Spisok открой Spisok.xlt. Начни с i = 3 и n = 0. До записи каждой строки увеличивай оба числа на единицу. Первая запись попадёт в строку 4 с номером 1. После каждой строки установи границы A:E и вызови Next.</p>
+      <p>Для двух сотрудников данные займут строки 4 и 5. В D6 запиши «Количество», в E6 — <code>=COUNTA(A4:A5)</code>. Код подставляет последнюю строку автоматически. Если в сетке нет записей, останови вывод перед созданием книги, чтобы итог не учитывал заголовок.</p>
+      <details><summary>Unit8 · Анкета Excel</summary><pre>procedure TForm8.Button3Click(Sender: TObject);
+begin
+begin
+    ProgressBar1.Min:=0;
+    ProgressBar1.Max:=7;
+    ProgressBar1.Visible:=true;
+    try
+        e:=GetActiveOleObject('Excel.Application');
+    except
+        e:=CreateOleObject('Excel.Application');
+    end;
+    ProgressBar1.Position:=ProgressBar1.Position+1;
+    e.WorkBooks.Add(ExtractFilePath(Application.ExeName)+'Shablon\Anketa.xlt');
+    ProgressBar1.Position:=ProgressBar1.Position+1;
+    e.ActiveWorkBook.Sheets.Item[1].Name:=ADOTable1.FieldByName('fam').AsString;
+    ProgressBar1.Position:=ProgressBar1.Position+1;
+    e.ActiveWorkBook.Sheets.Item[1].Cells[1,2].Value:=ADOTable1.FieldByName('tabnom').AsInteger;
+    ProgressBar1.Position:=ProgressBar1.Position+1;
+    e.ActiveWorkBook.Sheets.Item[1].Cells[2,2].Value:=ADOTable1.FieldByName('fam').AsString;
+    ProgressBar1.Position:=ProgressBar1.Position+1;
+    e.ActiveWorkBook.Sheets.Item[1].Cells[3,2].Value:=ADOTable1.FieldByName('imya').AsString;
+    ProgressBar1.Position:=ProgressBar1.Position+1;
+    e.ActiveWorkBook.Sheets.Item[1].Cells[4,2].Value:=ADOTable1.FieldByName('datar').AsDateTime;
+    ProgressBar1.Position:=ProgressBar1.Position+1;
+    e.Visible:=true;
+    ProgressBar1.Visible:=false;
+end;
+end;</pre></details>
+      <details><summary>Unit8 · Список, границы и подсчёт записей</summary><pre>procedure TForm8.Spisok;
+var i,n:integer;
+begin
+    ProgressBar1.Min:=0;
+    ProgressBar1.Max:=ADOTable1.RecordCount+3;
+    ProgressBar1.Visible:=true;
+    try
+        e:=GetActiveOleObject('Excel.Application');
+    except
+        e:=CreateOleObject('Excel.Application');
+    end;
+    ProgressBar1.Position:=ProgressBar1.Position+1;
+    e.WorkBooks.Add(ExtractFilePath(Application.ExeName)+'Shablon\Spisok.xlt');
+    ProgressBar1.Position:=ProgressBar1.Position+1;
+    ADOTable1.First;
+        i:=3;
+    n:=0;
+    while not ADOTable1.Eof do
+    begin
+        i:=i+1;
+        n:=n+1;
+        e.ActiveWorkBook.Sheets.Item[1].Cells[i,1].Value:=n;
+        e.ActiveWorkBook.Sheets.Item[1].Cells[i,2].Value:=ADOTable1.FieldByName('tabnom').AsInteger;
+        e.ActiveWorkBook.Sheets.Item[1].Cells[i,3].Value:=ADOTable1.FieldByName('fam').AsString;
+        e.ActiveWorkBook.Sheets.Item[1].Cells[i,4].Value:=ADOTable1.FieldByName('imya').AsString;
+        e.ActiveWorkBook.Sheets.Item[1].Cells[i,5].Value:=ADOTable1.FieldByName('datar').AsDateTime;
+        e.ActiveWorkBook.Sheets.Item[1].Range['a'+IntToStr(i)+':e'+IntToStr(i)].Borders.LineStyle:=1;
+            e.ActiveWorkBook.Sheets.Item[1].Range['a'+IntToStr(i)+':e'+IntToStr(i)].Borders.Weight:=2;
+        ADOTable1.Next;
+        ProgressBar1.Position:=ProgressBar1.Position+1;
+    end;
+    i:=i+1;
+    e.ActiveWorkBook.Sheets.Item[1].Cells[i,4].Value:='Количество';
+        e.ActiveWorkBook.Sheets.Item[1].Cells[i,5].Formula:='=counta(A4:A'+IntToStr(i-1)+')';
+    e.ActiveWorkBook.Sheets.Item[1].Range['a'+IntToStr(i)+':e'+IntToStr(i)].Borders.LineStyle:=1;
+        e.ActiveWorkBook.Sheets.Item[1].Range['a'+IntToStr(i)+':e'+IntToStr(i)].Borders.Weight:=2;
+    e.ActiveWorkBook.Sheets.Item[1].Range['a'+IntToStr(i)+':e'+IntToStr(i)].Interior.ColorIndex:=16;
+    ProgressBar1.Position:=ProgressBar1.Position+1;
+    e.Visible:=true;
+    ProgressBar1.Visible:=false;
+end;</pre></details>
+    </div>
+    <h2>7. Проверь результат перед сдачей</h2>
+    <ol><li>Запусти проект клавишей F9. Проверь четыре колонки, выбор сотрудника и смену фото. Добавь запись с новым номером, календарём и фото. Измени её двойным щелчком и проверь «Отменить».</li>
+    <li>Проверь окраску при окладах 1499 и 1500. Задай фильтр так, чтобы осталось две строки. Убедись, что «Анкета» выводит текущего сотрудника.</li>
+    <li>Нажми «Список» → «Только отобранные данные». <span class="word">В Word должны быть заголовок и две строки в таблице с шестью столбцами.</span><span class="excel">В Excel должны заполниться A4:E5, а E6 должна показать 2.</span> Сравни фамилии с сеткой.</li>
+    <li>Нажми «Очистить», затем «Список» → «Все данные». Сверь число записей с исходной таблицей. Сохрани полученный отчёт под новым именем.</li></ol>
+    <h3>Если что-то не работает</h3>
+    <p><b>Не открывается таблица.</b> Проверь имя MDB, TableName = sotr и соединение. Если Delphi сообщает об отсутствии провайдера, проверь наличие 32-разрядного провайдера Jet для Win32.</p>
+    <p><b>Не найден шаблон.</b> Проверь расположение EXE, папку Shablon и фактические расширения. <span class="word">Если Word сообщает об отсутствующем элементе коллекции, проверь пять закладок и первую таблицу в Spisok.dotx.</span><span class="excel">Если в ячейках видны решётки, расширь столбец. Если ошибка возникает при переименовании листа, проверь фамилию на недопустимые символы и длину.</span></p>
+    <p>Для повторения открывай занятия <a href="#lesson-17">17</a>, <a href="#lesson-18">18</a>, <a href="#lesson-19">19</a> и <a class="word" href="#lesson-27">27</a><a class="excel" href="#lesson-28">28</a>.</p>
+  </article>
+</section>
   </main>
 </body>
 </html>
