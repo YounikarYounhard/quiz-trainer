@@ -319,7 +319,16 @@ function renderLibrary() {
     <h1 id="library-title">${answers ? 'Ответы' : 'Тесты'}</h1>
     ${tests.length ? `<div class="test-tiles">${tests.map(test => testTile(test, answers)).join('')}</div>` : `<p>${emptyText}</p>`}
     ${catalogFailed ? '<button class="btn small" onclick="loadCatalog()">Повторить загрузку</button>' : ''}
-  </section>`;
+  </section>${answers ? '' : `
+  <section class="test-library tasks" aria-labelledby="tasks-title">
+    <h2 id="tasks-title">Задачи</h2>
+    <div class="test-tiles">
+      <a class="test-tile" href="delphi/index.html">
+        <img class="tile-icon" src="assets/delphi.svg" alt="" width="58" height="58">
+        <strong>Delphi</strong>
+      </a>
+    </div>
+  </section>`}`;
 }
 
 function openAnswerKey(id) {

@@ -1096,3 +1096,7 @@ body:has(.garland[hidden]) .test-library { margin-top: 22px; }
 }
 
 .option:has(input:disabled) { opacity: .57; cursor: default; background: transparent; border-color: var(--line); }
+
+.test-library.tasks { margin-top: 32px; }
+.tasks h2 { margin-bottom: 18px; font: 600 clamp(2.1rem, 5vw, 3rem)/1.12 Georgia, serif; }
+.tasks a { text-decoration: none; }

@@ -1,0 +1,359 @@
+<html><head><meta http-equiv=Content-Type content="text/html; charset=windows-1251"><link rel=Edit-Time-Data href="prwork11.files/editdata.mso"><title>
+Занятие 19</title><style>
+<!--
+ p.MsoNormal
+	{mso-style-parent:"";
+	margin-bottom:.0001pt;
+	text-indent:0cm;
+	font-size:12.0pt;
+	font-family:"Times New Roman";
+	margin-left:0cm; margin-right:0cm; margin-top:0cm}
+p
+	{margin-bottom:.0001pt;
+	text-indent:30.0pt;
+	font-size:12.0pt;
+	font-family:"Times New Roman";
+	margin-left:0cm; margin-right:0cm; margin-top:0cm}
+-->
+</style>
+<!--[if gte mso 10]><style> table.MsoNormalTable
+	{mso-style-parent:"";
+	font-size:10.0pt;
+	font-family:"Times New Roman";
+	}
+</style>
+<![endif]--></head><body lang=RU link=#0000FF vlink=#0000FF><div class=Section1><p align=center style='text-align:center'><span style='font-size:13.5pt'>Практическое занятие № 19</span></p><p align=center style='text-align:center'>&nbsp;</p><p>
+	Тема: &quot;Сортировка и фильтрация данных в таблицах&quot;</p><p>Цель работы: получить практические навыки по выполнению сортировки и фильтрации данных в разных СУБД</p><p>&nbsp;</p><p align=center style='text-align:center'><span style='font-size:13.5pt'>Ход работы</span></p><p>&nbsp;</p><p>
+	Скачайте БД Access (<a href="prwork19.zip">скачать</a>), которая содержит таблицу <span lang=EN-US>sotr </span>со следующей структурой:</p><p>&nbsp;</p><div align=center><table class=MsoNormalTable border=1 cellspacing=0 cellpadding=0 width=400
+ style='width:300.0pt;'><tr><td style='padding:.75pt .75pt .75pt .75pt'><p class=MsoNormal align=center style='text-align:center'>Имя поля</p></td><td style='padding:.75pt .75pt .75pt .75pt'><p class=MsoNormal align=center style='text-align:center'>Тип</p></td><td width=186 style='width:139.5pt;padding:.75pt .75pt .75pt .75pt'><p class=MsoNormal align=center style='text-align:center'>Размер</p></td></tr><tr><td style='padding:.75pt .75pt .75pt .75pt'><p class=MsoNormal align=center style='text-align:center'>tabnom</p></td><td style='padding:.75pt .75pt .75pt .75pt'><p class=MsoNormal align=center style='text-align:center'>счетчик</p></td><td width=186 style='width:139.5pt;padding:.75pt .75pt .75pt .75pt'><p class=MsoNormal align=center style='text-align:center'>ключевое</p></td></tr><tr><td style='padding:.75pt .75pt .75pt .75pt'><p class=MsoNormal align=center style='text-align:center'>fam</p></td><td style='padding:.75pt .75pt .75pt .75pt'><p class=MsoNormal align=center style='text-align:center'>varchar</p></td><td width=186 style='width:139.5pt;padding:.75pt .75pt .75pt .75pt'><p class=MsoNormal align=center style='text-align:center'>20</p></td></tr><tr><td style='padding:.75pt .75pt .75pt .75pt'><p class=MsoNormal align=center style='text-align:center'>imya</p></td><td style='padding:.75pt .75pt .75pt .75pt'><p class=MsoNormal align=center style='text-align:center'>varchar</p></td><td width=186 style='width:139.5pt;padding:.75pt .75pt .75pt .75pt'><p class=MsoNormal align=center style='text-align:center'>15</p></td></tr><tr><td style='padding:.75pt .75pt .75pt .75pt'><p class=MsoNormal align=center style='text-align:center'>otch</p></td><td style='padding:.75pt .75pt .75pt .75pt'><p class=MsoNormal align=center style='text-align:center'>varchar</p></td><td width=186 style='width:139.5pt;padding:.75pt .75pt .75pt .75pt'><p class=MsoNormal align=center style='text-align:center'>20</p></td></tr><tr><td style='padding:.75pt .75pt .75pt .75pt'><p class=MsoNormal align=center style='text-align:center'>datar</p></td><td style='padding:.75pt .75pt .75pt .75pt'><p class=MsoNormal align=center style='text-align:center'>date</p></td><td width=186 style='width:139.5pt;padding:.75pt .75pt .75pt .75pt'><p class=MsoNormal align=center style='text-align:center'>&nbsp;</p></td></tr><tr><td style='padding:.75pt .75pt .75pt .75pt'><p class=MsoNormal align=center style='text-align:center'>oklad</p></td><td style='padding:.75pt .75pt .75pt .75pt'><p class=MsoNormal align=center style='text-align:center'>float</p></td><td width=186 style='width:139.5pt;padding:.75pt .75pt .75pt .75pt'><p class=MsoNormal align=center style='text-align:center'>2 знака после запятой</p></td></tr></table></div><p>&nbsp;</p><p>В среде <span lang=EN-US>Delphi </span>создайте программу для работы с данными таблицы. При этом форма должна иметь вид:</p><p>&nbsp;</p><p align=center style='text-align:center'>
+	<img border=0
+id="_x0000_i1025" src="prwork19_1.jpg" width="595" height="298"></p><p>&nbsp;</p><div><p style='background:#CCCCCC'>Указания: для формы задайте свойства: Caption=Список сотрудников, Position=DesktopCenter, Borderstyle=bsSingle, Height=340. </p><p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:#CCCCCC'>
+		На форму нанесите компонент ADOConnection (ADO). В свойстве 
+		ConnectionString укажите параметры подключения к БД <span lang=EN-US>Access</span>. В свойстве LoginPrompt укажите false, чтобы программа не запрашивала логин и пароль при соединении с БД.</p><p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:#CCCCCC'>Нанесить на форму компонент ADOTable (ADO). В свойстве Connection укажите соединение с БД ADOConnection1, в свойстве TableName укажите таблицу Sotr. </p><p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:#CCCCCC'>&nbsp;</p><p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:#CCCCCC'>Для того, чтобы программа корректно подключала таблицу в событии формы OnCreate введите код:</p><p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:#CCCCCC'>&nbsp;</p><p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:#CCCCCC'><span
+lang=EN-US style='font-family:"Courier New";'>procedure TForm1.FormCreate(Sender: TObject);</span></p><p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:#CCCCCC'><span
+lang=EN-US style='font-family:"Courier New";'>begin</span></p><p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:#CCCCCC'><span
+lang=EN-US style='font-family:"Courier New";'>&nbsp;&nbsp;&nbsp; ADOTable1.Active:=true;</span></p><p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:#CCCCCC'><span
+lang=EN-US style='font-family:"Courier New";'>end;</span></p><p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:#CCCCCC'><i><span
+lang=EN-US style='font-size:13.5pt;'>&nbsp;</span></i></p><p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:#CCCCCC'>Для того, чтобы программа корректно отключала таблицу в свойстве формы OnDestroy введите код:</p><p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:#CCCCCC'>&nbsp;</p><p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:#CCCCCC'><span
+lang=EN-US style='font-family:"Courier New";'>procedure TForm1.FormDestroy(Sender: TObject);</span></p><p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:#CCCCCC'><span
+lang=EN-US style='font-family:"Courier New";'>begin</span></p><p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:#CCCCCC'><span
+lang=EN-US style='font-family:"Courier New";'>&nbsp;&nbsp;&nbsp; ADOConnection1.Connected:=false;</span></p><p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:#CCCCCC'><span
+lang=EN-US style='font-family:"Courier New";'>end;</span></p><p style='background:#CCCCCC'>&nbsp;</p><p style='background:#CCCCCC'>Нанесите на форму компонент DataSource (DataAccess). Установите для него свойство DataSet =<span lang=EN-US>ADO</span>Table1.</p><p style='background:#CCCCCC'>Нанесите на форму компонент&nbsp; DbGrid (DataControls).&nbsp; Установите для него свойство DataSource=DataSource1.</p></div><p>&nbsp;</p><p>Данные в сетке можно сортировать с помощью щелчков на заголовках колонок сетки.</p><p>&nbsp;</p><div><p style='background:#CCCCCC'>Указания: для организации сортировки в сетке в событии <span lang=EN-US>OnTitleClick </span>сетки введите код:</p><p style='background:#CCCCCC'>&nbsp;</p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>procedure TForm1.DBGrid1TitleClick(Column: TColumn);</span></p><p style='background:#CCCCCC'><span style='font-family:"Courier New"'>begin</span></p><p style='background:#CCCCCC'><span style='font-family:"Courier New"'>&nbsp;&nbsp;&nbsp;<span
+style='color:green'> //если сетка отсортирована по убыванию</span></span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp; if ADOTable1.IndexFieldNames=Column.FieldName+' DESC' then</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span
+style='color:green'>//</span></span><span style='font-family:"Courier New";
+color:green'>сортируем</span><span style='font-family:"Courier New";color:green;
+'> </span><span style='font-family:"Courier New";
+color:green'>по</span><span style='font-family:"Courier New";color:green;
+'> </span><span style='font-family:"Courier New";
+color:green'>возрастанию</span><span lang=EN-US style='font-family:"Courier New";
+color:green;'>&nbsp;&nbsp;&nbsp;&nbsp;</span><span
+lang=EN-US style='font-family:"Courier New";'>&nbsp;&nbsp;&nbsp; </span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ADOTable1.IndexFieldNames:=Column.FieldName</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp; else</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span
+style='color:green'>//</span></span><span style='font-family:"Courier New";
+color:green'>иначе</span><span style='font-family:"Courier New";color:green;
+'> </span><span style='font-family:"Courier New";
+color:green'>сортируем</span><span style='font-family:"Courier New";color:green;
+'> </span><span style='font-family:"Courier New";
+color:green'>по</span><span style='font-family:"Courier New";color:green;
+'> </span><span style='font-family:"Courier New";
+color:green'>убыванию</span><span lang=EN-US style='font-family:"Courier New";
+color:green;'>&nbsp;&nbsp;&nbsp;&nbsp;</span><span
+lang=EN-US style='font-family:"Courier New";'> &nbsp; </span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ADOTable1.IndexFieldNames:=Column.FieldName+' DESC';</span></p><p style='background:#CCCCCC'><span style='font-family:"Courier New"'>end;</span></p></div><p>&nbsp;</p><p>На форме разместите кнопку, которая увеличивает форму по высоте и отображает поля для ввода параметров поиска. Такая форма будет иметь вид:</p><p>&nbsp;</p><p align=center style='text-align:center'>&nbsp;<img border=0 id="_x0000_i1031" src="prwork19_2.jpg" width="595" height="463"></p><p>&nbsp;</p><div><p style='background:#CCCCCC'>Указания: на форму добавьте кнопку Button (Standard) и задайте свойство Caption=Найти. Кнопка должна увеличить высоту формы и отобразить поля для ввода ключей поиска данных. Для этого в событии OnClick кнопки введите код:</p><p style='background:#CCCCCC'>&nbsp;</p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>procedure TForm1.Button1Click(Sender: TObject);</span></p><p style='background:#CCCCCC'><span style='font-family:"Courier New"'>begin</span></p><p style='background:#CCCCCC'><span style='font-family:"Courier New"'>&nbsp;&nbsp; <span style='color:green'>&nbsp;//постепенно увеличиваем высоту формы до 480 точек&nbsp; </span></span></p>
+		<p style='background:#CCCCCC'>
+		<span style="font-family: Courier New; color: #008000; background-position: 0 0">&nbsp;&nbsp;&nbsp;
+		</span><span style="font-family: Courier New; color: #008000">//после 
+		каждого увеличения делаем паузу для эффекта анимации</span></p>
+		<p style='background:#CCCCCC'>
+		<span style="font-family: Courier New; background-position: 0 0">&nbsp;&nbsp;&nbsp;
+		</span><span style='font-family:"Courier New"'>while Height</span><span lang=EN-US style='font-family:"Courier New";
+'> < 480 do</span></p><p style='background:#CCCCCC'><span style='font-family:"Courier New"'>&nbsp;&nbsp;&nbsp; begin&nbsp;&nbsp;&nbsp; </span></p><p style='background:#CCCCCC'><span style='font-family:"Courier New"'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span style='color:green'>//увеличиваем высоту с шагом в 5 точек&nbsp;&nbsp; </span></span></p><p style='background:#CCCCCC'><span style='font-family:"Courier New"'>&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; Height:=Height+5;</span></p><p style='background:#CCCCCC'><span style='font-family:"Courier New"'>&nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp; <span style='color:green'>//центрируем форму по вертикали &nbsp;&nbsp;&nbsp; </span></span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; Top:=(Screen.Height-Height) div 2;</span></p>
+		<p style='background:#CCCCCC'><span style="font-family: Courier New">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+		<font color="#008000">//делаем паузу</font></span></p>
+		<p style='background:#CCCCCC'><span style="font-family: Courier New">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+		<span lang="en-us">Sleep(50);</span></span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp; </span><span style='font-family:
+"Courier New"'>end;</span></p><p style='background:#CCCCCC'><span style='font-family:"Courier New"'>&nbsp;&nbsp;<span
+style='color:green'> &nbsp;//ставим курсор в первое поле для ввода критериев поиска</span></span></p><p style='background:#CCCCCC'><span style='font-family:"Courier New"'>&nbsp;&nbsp;&nbsp; Edit1.SetFocus;</span></p><p style='background:#CCCCCC'><span style='font-family:"Courier New"'>end;</span></p></div><p>&nbsp;</p><p>Пользователь может произвольно заполнять нужные поля для поиска. Поля &quot;Дата от&quot; и &quot;Дата до&quot; заполняются с помощью календаря (<span
+lang=EN-US>DateTimePicker</span>). Поиск по дате рождения и окладу выполняется по диапазону значений.</p><p>&nbsp;</p><div><p style='background:#CCCCCC'>Указания: увеличьте высоту формы, задав для нее свойство Height=480. На форму нанесите 8 компонентов Edit (Standard). Разместите и подпишите их так, как показано на рисунке в задании.</p><p style='background:#CCCCCC'>Для полей задания диапазона дат нужно использовать компоненты DateTimePicker. Добавьте на форму два компонента DateTimePicker (Win32), задайте им такой же размер, который имеют соответствующие компоненты <span lang=EN-US>Ed</span>it, задайте им свойство Visible=false, разместите их поверх соответссующих текстовых полей.</p><p style='background:#CCCCCC'>Для комбинации календаря с полем для текстового поля &quot;Дата от&quot; событии OnEnter введите код:</p><p style='background:#CCCCCC'>&nbsp;</p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>procedure TForm1.Edit5Enter(Sender: TObject);</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>begin</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp; <span style='color:green'>//</span></span><span
+style='font-family:"Courier New";color:green'>делаем</span><span
+style='font-family:"Courier New";color:green;'> </span><span
+style='font-family:"Courier New";color:green'>календарь</span><span
+style='font-family:"Courier New";color:green;'> </span><span
+style='font-family:"Courier New";color:green'>видимым</span><span lang=EN-US
+style='font-family:"Courier New";color:green;'> &nbsp;&nbsp; </span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp; DateTimePicker1.Visible:=true;</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp; </span><span style='font-family:
+"Courier New";color:green'>//ставим курсор в поле с календарем</span></p><p style='background:#CCCCCC'><span style='font-family:"Courier New"'>&nbsp;&nbsp;&nbsp; DateTimePicker1.SetFocus;</span></p><p style='background:#CCCCCC'><span style='font-family:"Courier New"'>end;</span></p><p style='background:#CCCCCC'>&nbsp;</p><p style='background:#CCCCCC'>Для календаря, размещенного над полем &quot;Дата от&quot;, в событии&nbsp; OnExit введите код:</p><p style='background:#CCCCCC'>&nbsp;</p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>procedure TForm1.DateTimePicker1Exit(Sender: TObject);</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>begin</span></p><p style='background:#CCCCCC'><span lang=EN-US>&nbsp;&nbsp;&nbsp;</span><span
+lang=EN-US style='font-family:"Courier New";color:green;'>&nbsp;&nbsp; //</span><span style='font-family:"Courier New";color:green'>делаем</span><span
+style='font-family:"Courier New";color:green;'> </span><span
+style='font-family:"Courier New";color:green'>календарь</span><span
+style='font-family:"Courier New";color:green;'> </span><span
+style='font-family:"Courier New";color:green'>невидимым</span><span
+style='font-family:"Courier New";color:green;'> </span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp; DateTimePicker1.Visible:=false;</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp; &nbsp; <span style='color:green'>//</span></span><span
+style='font-family:"Courier New";color:green'>в</span><span style='font-family:
+"Courier New";color:green;'> </span><span
+style='font-family:"Courier New";color:green'>поле</span><span
+style='font-family:"Courier New";color:green;'> </span><span
+style='font-family:"Courier New";color:green'>записываем</span><span
+style='font-family:"Courier New";color:green;'> </span><span
+style='font-family:"Courier New";color:green'>выбранную</span><span
+style='font-family:"Courier New";color:green;'> </span><span
+style='font-family:"Courier New";color:green'>дату</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp; Edit5.Text:=DateToStr(DateTimePicker1.Date);</span></p><p style='background:#CCCCCC'><span style='font-family:"Courier New"'>end;</span></p><p style='background:#CCCCCC'>&nbsp;</p><p style='background:#CCCCCC'>Аналогично для поля &quot;Дата до&quot; в событии OnEnter введите код:</p><p style='background:#CCCCCC'>&nbsp;</p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>procedure TForm1.Edit6Enter(Sender: TObject);</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>begin</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp; <span style='color:green'>//</span></span><span
+style='font-family:"Courier New";color:green'>делаем</span><span
+style='font-family:"Courier New";color:green;'> </span><span
+style='font-family:"Courier New";color:green'>календарь</span><span
+style='font-family:"Courier New";color:green;'> </span><span
+style='font-family:"Courier New";color:green'>видимым</span><span lang=EN-US
+style='font-family:"Courier New";color:green;'> &nbsp;&nbsp; </span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp; DateTimePicker2.Visible:=true;</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;<span style='color:green'> </span></span><span
+style='font-family:"Courier New";color:green'>//ставим курсор в поле с календарем</span></p><p style='background:#CCCCCC'><span style='font-family:"Courier New"'>&nbsp;&nbsp;&nbsp; DateTimePicker2.SetFocus;</span></p><p style='background:#CCCCCC'><span style='font-family:"Courier New"'>end; &nbsp;</span></p><p style='background:#CCCCCC'>&nbsp;</p><p style='background:#CCCCCC'>Аналогично для календаря, размещенного над полем &quot;Дата до&quot;, в событии OnExit введите код:</p><p style='background:#CCCCCC'>&nbsp;</p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>procedure TForm1.DateTimePicker2Exit(Sender: TObject);</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>begin</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp; <span style='color:green'>//</span></span><span
+style='font-family:"Courier New";color:green'>делаем</span><span
+style='font-family:"Courier New";color:green;'> </span><span
+style='font-family:"Courier New";color:green'>календарь</span><span
+style='font-family:"Courier New";color:green;'> </span><span
+style='font-family:"Courier New";color:green'>невидимым</span><span lang=EN-US
+style='font-family:"Courier New";color:green;'>&nbsp;&nbsp;&nbsp; </span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp; DateTimePicker2.Visible:=false;</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;<span style='color:green'> //</span></span><span
+style='font-family:"Courier New";color:green'>в</span><span style='font-family:
+"Courier New";color:green;'> </span><span
+style='font-family:"Courier New";color:green'>поле</span><span
+style='font-family:"Courier New";color:green;'> </span><span
+style='font-family:"Courier New";color:green'>записываем</span><span
+style='font-family:"Courier New";color:green;'> </span><span
+style='font-family:"Courier New";color:green'>выбранную</span><span
+style='font-family:"Courier New";color:green;'> </span><span
+style='font-family:"Courier New";color:green'>дату</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp; Edit6.Text:=DateToStr(DateTimePicker2.Date);</span></p><p style='background:#CCCCCC'><span style='font-family:"Courier New"'>end;</span></p></div><p>&nbsp;</p><p>Кнопка &quot;Отобрать&quot; фильтрует данные в таблице.</p><p>&nbsp;</p><div><p style='background:#CCCCCC'>
+		Указания:&nbsp; нанесите на форму кнопку Button (Standard) и задайте свойство Caption=Отобрать. Кнопка отбирает в сетке записи в соответствии с заданными условиями поиска. Для кнопки введите код:</p><p style='background:#CCCCCC'>&nbsp;</p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>procedure TForm1.Button2Click(Sender: TObject);</span></p><p style='background:#CCCCCC'><span style='font-family:"Courier New";
+color:green'>//переменная для формирования условия поиска</span></p><p style='background:#CCCCCC'><span style='font-family:"Courier New"'>var s:string;</span></p><p style='background:#CCCCCC'><span style='font-family:"Courier New"'>begin</span></p><p style='background:#CCCCCC'><span lang=UK style='font-family:"Courier New";
+color:green;'>&nbsp;&nbsp;&nbsp; </span><span
+style='font-family:"Courier New";color:green'>//сначала условие поиска не задано</span></p><p style='background:#CCCCCC'><span lang=UK style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp; </span><span style='font-family:"Courier New"'>s:='';</span></p><p style='background:#CCCCCC'><span style='font-family:"Courier New"'>&nbsp;</span></p><p style='background:#CCCCCC'><span lang=UK style='font-family:"Courier New";
+color:green;'>&nbsp;&nbsp;&nbsp; </span><span
+style='font-family:"Courier New";color:green'>//задаем условие поиска для поля &quot;</span><span lang=EN-US style='font-family:"Courier New";color:green;
+'>tabnom</span><span style='font-family:"Courier New";
+color:green'>&quot; (числовое)</span></p><p style='background:#CCCCCC'><span lang=UK style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp; </span><span lang=EN-US
+style='font-family:"Courier New";'>if Edit1.Text&lt;&gt;'' then</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp; </span><span lang=UK
+style='font-family:"Courier New";'>&nbsp;&nbsp;&nbsp; </span><span
+lang=EN-US style='font-family:"Courier New";'>s:=s+'tabnom ='+Edit1.Text;</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;</span></p><p style='background:#CCCCCC'><span lang=UK style='font-family:"Courier New";
+color:green;'>&nbsp;&nbsp;&nbsp; </span><span
+style='font-family:"Courier New";color:green'>//задаем условие поиска для поля &quot;fam&quot; (текстовое)</span></p><p style='background:#CCCCCC'><span lang=UK style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp; </span><span lang=EN-US
+style='font-family:"Courier New";'>if Edit2.Text&lt;&gt;'' then</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp; </span><span lang=UK
+style='font-family:"Courier New";'>&nbsp;&nbsp;&nbsp; </span><span
+lang=EN-US style='font-family:"Courier New";'>if s&lt;&gt;'' then</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; </span><span
+lang=UK style='font-family:"Courier New";'>&nbsp;&nbsp;&nbsp; </span><span lang=EN-US style='font-family:"Courier New";'>s:=s+' and fam like '''+Edit2.Text+'%'''</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp; </span><span lang=UK
+style='font-family:"Courier New";'>&nbsp;&nbsp;&nbsp; </span><span
+lang=EN-US style='font-family:"Courier New";'>else</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; </span><span
+lang=UK style='font-family:"Courier New";'>&nbsp;&nbsp;&nbsp; </span><span lang=EN-US style='font-family:"Courier New";'>s:=s+'fam like '''+Edit2.Text+'%''';</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;</span></p><p style='background:#CCCCCC'><span lang=UK style='font-family:"Courier New";
+color:green;'>&nbsp;&nbsp;&nbsp; </span><span
+style='font-family:"Courier New";color:green'>//задаем условие поиска для поля &quot;imya&quot; (текстовое)</span></p><p style='background:#CCCCCC'><span lang=UK style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp; </span><span lang=EN-US
+style='font-family:"Courier New";'>if edIt3.Text&lt;&gt;'' then</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp; </span><span lang=UK
+style='font-family:"Courier New";'>&nbsp;&nbsp;&nbsp; </span><span
+lang=EN-US style='font-family:"Courier New";'>if s&lt;&gt;'' then</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; </span><span
+lang=UK style='font-family:"Courier New";'>&nbsp;&nbsp;&nbsp; </span><span lang=EN-US style='font-family:"Courier New";'>s:=s+' and imya like '''+Edit3.Text+'%'''</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp; </span><span lang=UK
+style='font-family:"Courier New";'>&nbsp;&nbsp;&nbsp; </span><span
+lang=EN-US style='font-family:"Courier New";'>else</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; </span><span
+lang=UK style='font-family:"Courier New";'>&nbsp;&nbsp;&nbsp; </span><span lang=EN-US style='font-family:"Courier New";'>s:=s+'imya like '''+Edit3.Text+'%''';</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;</span></p><p style='background:#CCCCCC'><span lang=UK style='font-family:"Courier New";
+color:green;'>&nbsp;&nbsp;&nbsp; </span><span
+style='font-family:"Courier New";color:green'>//задаем условие поиска для поля &quot;otch&quot; (текстовое)</span></p><p style='background:#CCCCCC'><span lang=UK style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp; </span><span lang=EN-US
+style='font-family:"Courier New";'>if Edit4.Text&lt;&gt;'' then</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp; </span><span lang=UK
+style='font-family:"Courier New";'>&nbsp;&nbsp;&nbsp; </span><span
+lang=EN-US style='font-family:"Courier New";'>if s&lt;&gt;'' then</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; </span><span
+lang=UK style='font-family:"Courier New";'>&nbsp;&nbsp;&nbsp; </span><span lang=EN-US style='font-family:"Courier New";'>s:=s+' and otch like '''+Edit4.Text+'%'''</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp; </span><span lang=UK
+style='font-family:"Courier New";'>&nbsp;&nbsp;&nbsp; </span><span
+lang=EN-US style='font-family:"Courier New";'>else</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; </span><span
+lang=UK style='font-family:"Courier New";'>&nbsp;&nbsp;&nbsp; </span><span lang=EN-US style='font-family:"Courier New";'>s:=s+'otch like '''+Edit4.Text+'%''';</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;</span></p><p style='background:#CCCCCC'><span lang=UK style='font-family:"Courier New";
+color:green;'>&nbsp;&nbsp;&nbsp; </span><span
+style='font-family:"Courier New";color:green'>//задаем условие поиска для поля &quot;datar&quot; (</span><span lang=UK style='font-family:"Courier New";
+color:green;'>дата</span><span lang=UK style='font-family:
+"Courier New";color:green'> </span><span lang=UK style='font-family:"Courier New";
+color:green;'>от</span><span style='font-family:"Courier New";
+color:green'>) (дата/время)</span></p><p style='background:#CCCCCC'><span lang=UK style='font-family:"Courier New";
+color:green;'>&nbsp;&nbsp;&nbsp; </span><span
+style='font-family:"Courier New";color:green'>//обратите внимание на то, что содержимое поля Edit5 конвертируется</span></p><p style='background:#CCCCCC'><span lang=UK style='font-family:"Courier New";
+color:green;'>&nbsp;&nbsp;&nbsp; </span><span
+style='font-family:"Courier New";color:green'>//в формат представления дат в 
+		<span lang="en-us">Access</span>: '<span lang="en-us">#dd/mm/yyyy#</span>'</span></p><p style='background:#CCCCCC'><span lang=UK style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp; </span>
+		<span lang=EN-US style='font-family:"Courier New";
+'>if Edit5.Text&lt;&gt;'' then</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp; </span><span lang=UK
+style='font-family:"Courier New";'>&nbsp;&nbsp;&nbsp; </span><span
+lang=EN-US style='font-family:"Courier New";'>if s&lt;&gt;'' then</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; </span><span
+lang=UK style='font-family:"Courier New";'>&nbsp;&nbsp;&nbsp; </span><span lang=EN-US style='font-family:"Courier New";'>s:=s+' and datar &gt;= '+FormatDateTime('<b><span style='color:red'>#dd&quot;/&quot;mm&quot;/&quot;yyyy#</span></b>',StrToDate(Edit5.Text))</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp; </span><span lang=UK
+style='font-family:"Courier New";'>&nbsp;&nbsp;&nbsp; </span><span
+lang=EN-US style='font-family:"Courier New";'>else</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; </span><span
+lang=UK style='font-family:"Courier New";'>&nbsp;&nbsp;&nbsp; </span><span lang=EN-US style='font-family:"Courier New";'>s:=s+'datar &gt;= '+FormatDateTime('<b><span style='color:red'>#dd&quot;/&quot;mm&quot;/&quot;yyyy#</span></b>',StrToDate(Edit5.Text));</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;</span></p><p style='background:#CCCCCC'><span lang=UK style='font-family:"Courier New";
+color:green;'>&nbsp;&nbsp;&nbsp;</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+color:green;'>&nbsp;&nbsp;&nbsp; </span><span
+style='font-family:"Courier New";color:green'>//задаем условие поиска для поля &quot;datar&quot; (</span><span lang=UK style='font-family:"Courier New";
+color:green;'>дата</span><span lang=UK style='font-family:
+"Courier New";color:green'> </span><span lang=UK style='font-family:"Courier New";
+color:green;'>до</span><span style='font-family:"Courier New";
+color:green'>) (дата/время)</span></p><p style='background:#CCCCCC'><span lang=UK style='font-family:"Courier New";
+color:green;'>&nbsp;&nbsp;&nbsp; </span><span
+style='font-family:"Courier New";color:green'>//обратите внимание на то, что содержимое поля Edit6 конвертируется</span></p><p style='background:#CCCCCC'><span lang=UK style='font-family:"Courier New";
+color:green;'>&nbsp;&nbsp;&nbsp; </span><span
+style='font-family:"Courier New";color:green'>//в формат представления дат в 
+		<span lang="en-us">Access</span>: '<span lang="en-us">#dd/mm/yyyy#</span>'</span></p><p style='background:#CCCCCC'><span lang=UK style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp; </span>
+		<span lang=EN-US style='font-family:"Courier New";
+'>if Edit6.Text&lt;&gt;'' then</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp; </span><span lang=UK
+style='font-family:"Courier New";'>&nbsp;&nbsp;&nbsp; </span><span
+lang=EN-US style='font-family:"Courier New";'>if s&lt;&gt;'' then</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; </span><span
+lang=UK style='font-family:"Courier New";'>&nbsp;&nbsp;&nbsp; </span><span lang=EN-US style='font-family:"Courier New";'>s:=s+' and datar &lt;= '+FormatDateTime('<b><span style='color:red'>#dd&quot;/&quot;mm&quot;/&quot;yyyy#</span></b>',StrToDate(Edit6.Text))</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp; </span><span lang=UK
+style='font-family:"Courier New";'>&nbsp;&nbsp;&nbsp; </span><span
+lang=EN-US style='font-family:"Courier New";'>else</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; </span><span
+lang=UK style='font-family:"Courier New";'>&nbsp;&nbsp;&nbsp; </span><span lang=EN-US style='font-family:"Courier New";'>s:=s+'datar &lt;= '+FormatDateTime('<b><span style='color:red'>#dd&quot;/&quot;mm&quot;/&quot;yyyy#</span></b>',StrToDate(Edit6.Text)</span><span style='font-family:"Courier New";'>)<span lang="en-us">;</span></span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;</span></p><p style='background:#CCCCCC'><span lang=UK style='font-family:"Courier New";
+color:green;'>&nbsp;&nbsp;&nbsp; </span><span
+style='font-family:"Courier New";color:green'>//задаем условие поиска для поля &quot;oklad&quot; (</span><span lang=UK style='font-family:"Courier New";
+color:green;'>оклад </span><span style='font-family:"Courier New";
+color:green'>от) (числовое)</span></p><p style='background:#CCCCCC'><span lang=UK style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp; </span><span lang=EN-US
+style='font-family:"Courier New";'>if Edit7.Text&lt;&gt;'' then</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp; </span><span lang=UK
+style='font-family:"Courier New";'>&nbsp;&nbsp;&nbsp; </span><span
+lang=EN-US style='font-family:"Courier New";'>if s&lt;&gt;'' then</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; </span><span
+lang=UK style='font-family:"Courier New";'>&nbsp;&nbsp;&nbsp; </span><span lang=EN-US style='font-family:"Courier New";'>s:=s+' and oklad &gt;= '+Edit7.TEXT</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp; </span><span lang=UK
+style='font-family:"Courier New";'>&nbsp;&nbsp;&nbsp; </span><span
+lang=EN-US style='font-family:"Courier New";'>else</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; </span><span
+lang=UK style='font-family:"Courier New";'>&nbsp;&nbsp;&nbsp; </span><span lang=EN-US style='font-family:"Courier New";'>s:=s+'oklad &gt;= '+Edit7.Text;</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;</span></p><p style='background:#CCCCCC'><span lang=UK style='font-family:"Courier New";
+color:green;'>&nbsp;&nbsp;&nbsp; </span><span
+style='font-family:"Courier New";color:green'>//задаем условие поиска для поля &quot;oklad&quot; (</span><span lang=UK style='font-family:"Courier New";
+color:green;'>оклад </span><span style='font-family:"Courier New";
+color:green'>до) (числовое)</span></p><p style='background:#CCCCCC'><span lang=UK style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp; </span><span lang=EN-US
+style='font-family:"Courier New";'>if Edit8.Text&lt;&gt;'' then</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp; </span><span lang=UK
+style='font-family:"Courier New";'>&nbsp;&nbsp;&nbsp; </span><span
+lang=EN-US style='font-family:"Courier New";'>if s&lt;&gt;'' then</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; </span><span
+lang=UK style='font-family:"Courier New";'>&nbsp;&nbsp;&nbsp; </span><span lang=EN-US style='font-family:"Courier New";'>s:=s+' and oklad &lt;= '+Edit8.Text</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp; </span><span lang=UK
+style='font-family:"Courier New";'>&nbsp;&nbsp;&nbsp; </span><span
+lang=EN-US style='font-family:"Courier New";'>else</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; </span><span
+lang=UK style='font-family:"Courier New";'>&nbsp;&nbsp;&nbsp; </span><span lang=EN-US style='font-family:"Courier New";'>s:=s+'oklad &lt;= '+Edit8.Text;</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;</span></p><p style='background:#CCCCCC'><span lang=UK style='font-family:"Courier New";
+color:green;'>&nbsp;&nbsp;&nbsp; </span><span
+style='font-family:"Courier New";color:green'>//если условие поиска не задано завершаем работу процедур</span><span lang=UK style='font-family:"Courier New";
+color:green;'>і</span></p><p style='background:#CCCCCC'><span lang=UK style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp; </span><span lang=EN-US
+style='font-family:"Courier New";'>if s='' then Exit;</span></p><p style='background:#CCCCCC'><span lang=EN-US>&nbsp;</span></p><p style='background:#CCCCCC'>
+		<span style="font-family: Courier New" lang="en-us">&nbsp;&nbsp;&nbsp;
+		</span><font color="#008000"><span style='font-family:"Courier New";
+'>//задаем условие фильтрации данных</span></font></p>
+		<p style='background:#CCCCCC'><span style="font-family: Courier New">
+		<span lang="en-us">&nbsp;&nbsp;&nbsp; </span>ADOTable1.Filter:=s;<span style='font-family:"Courier New";
+'>&nbsp;&nbsp; </span></span></p>
+		<p style="background: #CCCCCC url('')">
+		<span style="font-family: Courier New"><span lang="en-us">&nbsp;&nbsp;&nbsp;
+		</span><font color="#008000">//включаем фильтрацию</font></span></p>
+		<p style="background: #CCCCCC url('')">
+		<span style="font-family: Courier New">&nbsp;&nbsp;&nbsp; ADOTAble1.Filtered:=true;</span></p>
+		<p style='background:#CCCCCC'><span style='font-family:"Courier New"'>end; </span></p></div><p>&nbsp;</p><p>Кнопка &quot;Очистит<span lang=UK>ь</span>&quot; очищает все поля критериев поиска и в сетке отображает все записи.</p><p>&nbsp;</p><div><p style='background:#CCCCCC'>Указания: добавьте на форму кнопку Button (Standard). Для кнопки напишем код<span lang=EN-US>:</span></p><p style='background:#CCCCCC'><span lang=EN-US>&nbsp;</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>procedure Tform1.Button3Click(Sender: Tobject);</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>begin</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp; <span style='color:green'>//</span></span><span
+style='font-family:"Courier New";color:green'>очищаем</span><span
+style='font-family:"Courier New";color:green;'> </span><span
+style='font-family:"Courier New";color:green'>все</span><span style='font-family:
+"Courier New";color:green;'> </span><span
+style='font-family:"Courier New";color:green'>поля</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp; Edit1.Clear;</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp; Edit2.Clear;</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp; Edit3.Clear;</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp; Edit4.Clear;</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp; Edit5.Clear;</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp; Edit6.Clear;</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp; Edit7.Clear;</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp; Edit8.Clear;</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp; Edit1.Setfocus;</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp; &nbsp;</span><span style="font-family: Courier New"><font color="#008000">//выключаем 
+		фильтрацию</font></span></p>
+		<p style="background: #CCCCCC url('')">
+		<span style="font-family: Courier New">&nbsp;&nbsp;&nbsp; ADOTAble1.Filtered:=</span><span style="font-family: Courier New" lang="en-us">false;</span></p>
+		<p style='background:#CCCCCC'><span style='font-family:"Courier New"'>end;</span></p></div><p>&nbsp;</p><p>Кнопка &quot;Скрыть&quot; проводит очистку всех полей, отображает все записи в сетке и возвращает форму в начальный размер по высоте.</p><p>&nbsp;</p><div><p style='background:#CCCCCC'>Указания: нанесите на форму кнопку Button (Standard). Для кнопки напишіть код<span lang=EN-US>:</span></p><p style='background:#CCCCCC'><span lang=EN-US>&nbsp;</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>procedure Tform1.Button4Click(Sender: Tobject);</span></p><p style='background:#CCCCCC'><span style='font-family:"Courier New"'>begin</span></p><p style='background:#CCCCCC'><span style='font-family:"Courier New"'>&nbsp;&nbsp;&nbsp;<span
+style='color:green'> //вызываем процедуру для кнопки &quot;Очистить&quot;&nbsp; </span></span></p><p style='background:#CCCCCC'><span style='font-family:"Courier New"'>&nbsp;&nbsp;&nbsp; Button3Click(Sender);</span></p><p style='background:#CCCCCC'><span style='font-family:"Courier New"'>&nbsp;&nbsp; &nbsp;<span style='color:green'>//постепенно уменьшаем размер формы</span></span></p>
+		<p style='background:#CCCCCC'>
+		<span style="font-family: Courier New; color: #008000; background-position: 0 0" lang="en-us">&nbsp;&nbsp;&nbsp;
+		</span><span style="font-family: Courier New; color: #008000">//после 
+		каждого уменьшения делаем паузу для эффекта анимации</span></p><p style='background:#CCCCCC'><span style='font-family:"Courier New"'>&nbsp;&nbsp;&nbsp; while Height&gt;340 do</span></p><p style='background:#CCCCCC'><span style='font-family:"Courier New"'>&nbsp;&nbsp;&nbsp; begin&nbsp;&nbsp;&nbsp; </span></p><p style='background:#CCCCCC'><span style='font-family:"Courier New"'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span
+style='color:green'> //уменьшаем размер формы на 5 пикселей&nbsp;&nbsp; </span></span></p><p style='background:#CCCCCC'><span style='font-family:"Courier New"'>&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; Height:=Height-5;</span></p><p style='background:#CCCCCC'><span style='font-family:"Courier New"'>&nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp; <span style='color:green'>//центрируем форму по вертикали по центру экрана&nbsp;&nbsp;&nbsp; </span></span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; Top:=(Screen.Height-Height) div 2;</span></p>
+		<p style='background:#CCCCCC'><span style="font-family: Courier New">
+		<font color="#008000"><span lang="en-us">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+		</span>//делаем паузу</font></span></p>
+		<p style='background:#CCCCCC'><span style="font-family: Courier New">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+		<span lang="en-us">Sleep(50);</span></span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp; end;</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp; <span style='color:green'>//</span></span><span
+style='font-family:"Courier New";color:green'>ставим</span><span
+style='font-family:"Courier New";color:green;'> </span><span
+style='font-family:"Courier New";color:green'>курсор</span><span
+style='font-family:"Courier New";color:green;'> </span><span
+style='font-family:"Courier New";color:green'>в</span><span style='font-family:
+"Courier New";color:green;'> </span><span
+style='font-family:"Courier New";color:green'>сетку</span><span lang=EN-US
+style='font-family:"Courier New";color:green;'>&nbsp;&nbsp;&nbsp; </span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp; DBGrid1.SetFocus;</span></p><p style='background:#CCCCCC'><span style='font-family:"Courier New"'>end;</span></p></div></div></body></html>

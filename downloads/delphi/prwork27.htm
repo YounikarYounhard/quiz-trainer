@@ -1,0 +1,728 @@
+<html><head><meta http-equiv=Content-Type content="text/html; charset=windows-1251"><link rel=Edit-Time-Data href="prwork14.files/editdata.mso"><title>
+Занятие 27</title><style>
+<!--
+ p.MsoNormal
+	{mso-style-parent:"";
+	margin-bottom:.0001pt;
+	text-indent:0cm;
+	font-size:12.0pt;
+	font-family:"Times New Roman";
+	margin-left:0cm; margin-right:0cm; margin-top:0cm}
+p
+	{margin-bottom:.0001pt;
+	text-indent:30.0pt;
+	font-size:12.0pt;
+	font-family:"Times New Roman";
+	margin-left:0cm; margin-right:0cm; margin-top:0cm}
+-->
+</style>
+<!--[if gte mso 10]><style> table.MsoNormalTable
+	{mso-style-parent:"";
+	font-size:10.0pt;
+	font-family:"Times New Roman";
+	}
+</style>
+<![endif]--></head><body lang=RU><div class=Section1><p align=center style='text-align:center'><span style='font-size:13.5pt'>Практическое занятие № 
+	27</span></p><p>Тема: «Отчеты по БД на основе шаблонов <span
+class=SpellE>Word</span>»</p><p>Цель работы: получить практические навыки по созданию отчетов в редакторе <span
+class=SpellE>Microsoft</span> <span class=SpellE>Word</span></p><p>&nbsp;</p><p align=center style='text-align:center'><span style='font-size:13.5pt'>Ход работы</span></p><p>&nbsp;</p><p><span lang=UK>В</span> СУБД <span lang=EN-US>Access </span>создайте 
+	<a href="prwork27.zip">БД &quot;<span class=SpellE>personal</span>&quot;</a>, а в <span class=SpellE>н</span>е<span class=SpellE>й</span> создайте таблицу &quot;<span class=SpellE>sotr</span>&quot; для хранения данных о сотрудниках со следующей структурой:</p><p>&nbsp;</p><div align=center><table class=MsoNormalTable border=1 cellspacing=0 cellpadding=0 width=500
+ style='width:375.0pt;'><tr><td style='padding:.75pt .75pt .75pt .75pt'><p class=MsoNormal align=center style='text-align:center'>Имя поля</p></td><td style='padding:.75pt .75pt .75pt .75pt'><p class=MsoNormal align=center style='text-align:center'>Тип</p></td><td style='padding:.75pt .75pt .75pt .75pt'><p class=MsoNormal align=center style='text-align:center'>Размер</p></td></tr><tr><td style='padding:.75pt .75pt .75pt .75pt'><p class=MsoNormal align=center style='text-align:center'><span class=SpellE>tab</span></p></td><td style='padding:.75pt .75pt .75pt .75pt'><p class=MsoNormal align=center style='text-align:center'>счетчик</p></td><td style='padding:.75pt .75pt .75pt .75pt'><p class=MsoNormal align=center style='text-align:center'>ключевое</p></td></tr><tr><td style='padding:.75pt .75pt .75pt .75pt'><p class=MsoNormal align=center style='text-align:center'><span class=SpellE>fam</span></p></td><td style='padding:.75pt .75pt .75pt .75pt'><p class=MsoNormal align=center style='text-align:center'>текстовый</p></td><td style='padding:.75pt .75pt .75pt .75pt'><p class=MsoNormal align=center style='text-align:center'>20</p></td></tr><tr><td style='padding:.75pt .75pt .75pt .75pt'><p class=MsoNormal align=center style='text-align:center'><span class=SpellE>imya</span></p></td><td style='padding:.75pt .75pt .75pt .75pt'><p class=MsoNormal align=center style='text-align:center'>текстовый</p></td><td style='padding:.75pt .75pt .75pt .75pt'><p class=MsoNormal align=center style='text-align:center'>15</p></td></tr><tr><td style='padding:.75pt .75pt .75pt .75pt'><p class=MsoNormal align=center style='text-align:center'><span class=SpellE>datar</span></p></td><td style='padding:.75pt .75pt .75pt .75pt'><p class=MsoNormal align=center style='text-align:center'>дата/время</p></td><td style='padding:.75pt .75pt .75pt .75pt'><p class=MsoNormal align=center style='text-align:center'>&nbsp;</p></td></tr><tr><td style='padding:.75pt .75pt .75pt .75pt'><p class=MsoNormal align=center style='text-align:center'><span class=SpellE>foto</span></p></td><td style='padding:.75pt .75pt .75pt .75pt'><p class=MsoNormal align=center style='text-align:center'>поле <span
+  lang=EN-US>OLE</span></p></td><td style='padding:.75pt .75pt .75pt .75pt'><p class=MsoNormal align=center style='text-align:center'>&nbsp;</p></td></tr></table></div><p>&nbsp;</p><p>&nbsp;В среде <span class=SpellE>Delphi</span> создайте программу для работы с данными таблицы. При этом форма должна иметь вид:</p><p>&nbsp;</p><p align=center style='text-align:center'>
+	<img border="0" src="prwork27_1.jpg" width="578" height="391"></p><p>&nbsp;</p><p>Все поля должны иметь названия на понятном языке и подходящую ширину колонок. Поле &quot;<span class=SpellE>foto</span>&quot; в сетке не отображается.</p><p>&nbsp;</p><div><p style='background:#CCCCCC'>Указания: Для формы задайте свойства: 
+		<span style="font-family: Courier New">Captіon=&quot;Работа с COM сервером Mіcrosoft Word&quot;, Posіtіon=&quot;DesktopCenter&quot;, Borderstyle=&quot;bsSіngle&quot;. 
+		</span> </p><p style='background:#CCCCCC'>На форму добавьте компонент <span lang=EN-US>ADOC</span><span class=SpellE>onnectіon</span> (<span lang=EN-US>ADO</span>). В свойстве <span
+class=SpellE><span lang=EN-US>ConnectionString</span></span><span
+lang=EN-US> </span>задайте параметры подключения к БД, удалив путь к <span
+class=SpellE>файлу</span> БД (не забудьте <span class=GramE>разместить БД</span> в папку с проектом).</p><p style='background:#CCCCCC'>На форму нанесите компонент <span class=SpellE><span
+lang=EN-US>ADOTable</span></span> (<span
+lang=EN-US>ADO</span>). Для компонента задайте свойства: 
+		<span style="font-family: Courier New">Connectіon=ADOConnectіon1, TableName=sotr.</span> Щелкните два раза на компоненте <span lang=EN-US>ADOT</span>able1, в появившемся окне вызовите контекстное меню и выполните команду <span
+class=SpellE>Add</span> <span class=SpellE>All</span> <span class=SpellE>Fіelds</span>. Для каждого поля в свойстве 
+		<span style="font-family: Courier New">DіsplayLabel</span> введите название для колонки сетки, в свойстве 
+		<span style="font-family: Courier New">DіsplayWіdth</span> введите нужную ширину поля в символах.</p><p style='background:#CCCCCC'>Для поля <span class=SpellE><span
+style='font-family:"Courier New"'>foto</span></span> задайте невидимость: <span
+class=SpellE><span style='font-family:"Courier New"'>Visible=false</span></span><span
+style='font-family:"Courier New"'>.</span></p><p style='background:#CCCCCC'>Для того<span class=GramE>,</span> чтобы программа корректно подключала таблицу, в событии формы 
+		<span style="font-family: Courier New">OnCreate</span> введите код:<br>&nbsp;</p><p style='background:#CCCCCC'><span class=GramE><span lang=EN-US
+style='font-family:"Courier New";'>procedure</span></span><span
+lang=EN-US style='font-family:"Courier New";'> TForm1.FormCreate(Sender: <span class=SpellE>TObject</span>);</span></p><p style='background:#CCCCCC'><span class=GramE><span lang=EN-US
+style='font-family:"Courier New";'>begin</span></span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp; ADOTable1.Active:=true;</span></p><p style='background:#CCCCCC'><span class=GramE><span lang=EN-US
+style='font-family:"Courier New";'>end</span></span><span
+lang=EN-US style='font-family:"Courier New";'>; &nbsp;</span></p><p style='background:#CCCCCC'><span lang=EN-US>&nbsp;</span></p><p style='background:#CCCCCC'>Для того<span class=GramE>,</span> чтобы программа корректно отключалась от БД в событии<span style="font-family: Courier New"> OnClose</span> формы введите код:</p><p style='background:#CCCCCC'>&nbsp;</p><p style='background:#CCCCCC'><span class=GramE><span lang=EN-US
+style='font-family:"Courier New";'>procedure</span></span><span
+lang=EN-US style='font-family:"Courier New";'> TForm1.FormClose(Sender: <span class=SpellE>TObject</span>);</span></p><p style='background:#CCCCCC'><span class=GramE><span lang=EN-US
+style='font-family:"Courier New";'>begin</span></span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp; ADOConnection1.Connected:=false;</span></p><p style='background:#CCCCCC'><span class=GramE><span lang=EN-US
+style='font-family:"Courier New";'>end</span></span><span
+lang=EN-US style='font-family:"Courier New";'>;</span></p><p style='background:#CCCCCC'><span lang=EN-US>&nbsp;</span></p><p align=center style='text-align:center;background:#CCCCCC'><i><u>Проектирование сетки</u></i></p></div><div><p style='background:#CCCCCC'>&nbsp;</p><p style='background:#CCCCCC'>Для таблицы нанесите на форму компонент <span
+class=SpellE>Data</span><span lang=EN-US>S</span>ource1 (<span class=SpellE>Data</span> <span class=SpellE>Access</span>). Установите его свойство 
+		<span style="font-family: Courier New">DataSet =ADOTable1</span>. Нанесите на форму компонент <span
+class=SpellE>DBGrіd</span> (<span class=SpellE>Data</span> <span class=SpellE>Controls</span>). В свойстве 
+		<span style="font-family: Courier New">DataSource</span> укажите имя компонента DataSource1.</p><p style='background:#CCCCCC'>Для создания панели редактирования сетки нанесите на форму компонент DB<span lang=EN-US>N</span><span
+class=SpellE>avіgator</span> (<span class=SpellE>Data</span> <span
+class=SpellE>Controls</span>) и задайте свойства: 
+		<span style="font-family: Courier New">DataSource=DataSource1.</span></p><p style='background:#CCCCCC'>Заполните таблицу 5-6 произвольными записями.&nbsp;</p></div><p>&nbsp;</p><p>Для работы с полем &quot;<span class=SpellE>foto</span>&quot; справа от сетки расположите компонент DB<span lang=EN-US>I</span><span
+class=SpellE>mage</span> и кнопки для добавления и удаления рисунка из поля.</p><p>&nbsp;</p><div><p style='background:#CCCCCC'>Указания: Поль &quot;<span class=SpellE>foto</span>&quot; содержит изображение сотрудника. Его заполнение будем выполнять, выбирая изображение с помощью диалога <span class=SpellE>OpenPіctureDіalog</span>.</p><p style='background:#CCCCCC'>Нанесите на форму компонент <span class=SpellE>DBІmage</span> (<span class=SpellE>Data</span> <span class=SpellE>Controls</span>), укажите для него свойства: 
+		<span style="font-family: Courier New">DataSource=DataSource1, DataFіeld=foto, Stretch=true.</span></p><p style='background:#CCCCCC'>Нанесите на форму компонент <span class=SpellE>OpenPіctureDіalog</span> (<span class=SpellE>Dіalogs</span>). В свойстве <span class=SpellE>Fіlter</span> удалите все типы файлов кроме *.<span class=SpellE>bmp</span>. </p><p style='background:#CCCCCC'>Под компонентом <span class=SpellE>DBІmage</span> создайте две кнопки <span class=SpellE>Button</span> (<span class=SpellE>Standard</span>). </p><p style='background:#CCCCCC'>Первая кнопка позволяет ввести в поле &quot;<span
+class=SpellE>foto</span>&quot; указанный графический файл. Для этого для кнопки напишем код<span lang=EN-US>:<br>&nbsp;</span></p><p style='background:#CCCCCC'><span class=GramE><span lang=EN-US
+style='font-family:"Courier New";'>procedure</span></span><span
+lang=EN-US style='font-family:"Courier New";'> TForm1.Button1Click(Sender: <span class=SpellE>TObject</span>);</span></p><p style='background:#CCCCCC'><span class=SpellE><span style='font-family:"Courier New"'>begin</span></span></p><p style='background:#CCCCCC'><span style='font-family:"Courier New"'>&nbsp;&nbsp;&nbsp; <span style='color:green'>//открываем диалог выбора графического файла</span></span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp; <span class=GramE>if</span> OpenPictureDialog1.Execute then</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp; <span class=GramE>begin</span></span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span
+style='color:green'>&nbsp;</span></span><span style='font-family:"Courier New";
+color:green'>//переводим таблицу в состояние редактирования</span></p><p style='background:#CCCCCC'><span style='font-family:"Courier New"'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; </span><span lang=EN-US style='font-family:"Courier New";'>ADO</span><span style='font-family:"Courier New"'>Table1.Edit;</span></p><p style='background:#CCCCCC'><span style='font-family:"Courier New"'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span style='color:green'>//загружаем в поле <span class=SpellE>foto</span> выбранный файл</span></span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span
+class=SpellE><span class=GramE>TBlobField</span></span><span class=GramE>(</span>ADOTable1.FieldByName('<span
+class=SpellE>foto</span>')).<span class=SpellE>LoadFromFile</span>(OpenPictureDialog1.FileName);</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; </span><span
+style='font-family:"Courier New";color:green'>//сохраняем запись в БД</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span
+lang=EN-US style='font-family:"Courier New"'> </span><span lang=EN-US
+style='font-family:"Courier New";'>ADO</span><span
+style='font-family:"Courier New"'>Table1.</span><span lang=EN-US
+style='font-family:"Courier New";'>Post</span><span
+style='font-family:"Courier New"'>;</span></p><p style='background:#CCCCCC'><span style='font-family:"Courier New"'>&nbsp;&nbsp;&nbsp; <span class=SpellE>end</span>;</span></p><p style='background:#CCCCCC'><span class=SpellE><span style='font-family:"Courier New"'>end</span></span><span
+style='font-family:"Courier New"'>;</span></p><p style='background:#CCCCCC'>&nbsp;</p><p style='background:#CCCCCC'>Вторая кнопка очищает поле <span class=SpellE>foto</span>. Для кнопки напишем код<span
+lang=EN-US>:</span></p><p style='background:#CCCCCC'><span lang=EN-US>&nbsp;</span></p><p style='background:#CCCCCC'><span class=GramE><span lang=EN-US
+style='font-family:"Courier New";'>procedure</span></span><span
+lang=EN-US style='font-family:"Courier New";'> TForm1.Button2Click(Sender: <span class=SpellE>TObject</span>);</span></p><p style='background:#CCCCCC'><span class=SpellE><span style='font-family:"Courier New"'>begin</span></span></p><p style='background:#CCCCCC'><span style='font-family:"Courier New"'>&nbsp;&nbsp;&nbsp; <span style='color:green'>//если поле <span class=SpellE>foto</span> не пустое</span></span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp; <span class=GramE>if</span> ADOTable1.FieldByName('<span
+class=SpellE>foto</span>').<span class=SpellE>AsString</span>&lt;&gt;'' then &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; </span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span
+style='color:green'>//</span></span><span style='font-family:"Courier New";
+color:green'>выдаем</span><span style='font-family:"Courier New";color:green;
+'> </span><span style='font-family:"Courier New";
+color:green'>запрос</span><span style='font-family:"Courier New";color:green;
+'> </span><span style='font-family:"Courier New";
+color:green'>на</span><span style='font-family:"Courier New";color:green;
+'> </span><span style='font-family:"Courier New";
+color:green'>очистку</span><span style='font-family:"Courier New";color:green;
+'> </span><span style='font-family:"Courier New";
+color:green'>поля</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span
+class=GramE>if</span> <span class=SpellE>Application.MessageBox</span>('</span><span
+lang=UK style='font-family:"Courier New";'>О</span><span
+style='font-family:"Courier New"'>чистить</span><span style='font-family:"Courier New";
+'> </span><span style='font-family:"Courier New"'>поле</span><span
+style='font-family:"Courier New";'> </span><span
+style='font-family:"Courier New"'>с</span><span style='font-family:"Courier New";
+'> </span><span style='font-family:"Courier New"'>фото</span><span
+lang=EN-US style='font-family:"Courier New";'>?',</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>                                  '</span><span
+style='font-family:"Courier New"'>Подтвердите</span><span style='font-family:
+"Courier New";'> </span><span style='font-family:"Courier New"'>операцию</span><span
+lang=EN-US style='font-family:"Courier New";'>',</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>                                   <span
+class=SpellE>MB_YesNo+MB_IconQuestion</span><span class=GramE>)=</span><span
+class=SpellE>IdYes</span> then &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; </span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span
+style='color:green'>&nbsp;</span></span><span style='font-family:"Courier New";
+color:green'>//если пользователь ответил утвердительно</span></p><p style='background:#CCCCCC'><span style='font-family:"Courier New"'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span class=SpellE>begin</span> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;</span></p><p style='background:#CCCCCC'><span style='font-family:"Courier New"'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span style='color:green'>//переводим таблицу в режим редактирования</span></span></p><p style='background:#CCCCCC'><span style='font-family:"Courier New"'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; </span><span lang=EN-US style='font-family:"Courier New";'>ADOTable1.Edit; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; </span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span style='color:green'>//</span></span><span style='font-family:"Courier New";
+color:green'>очищаем</span><span style='font-family:"Courier New";color:green;
+'> </span><span style='font-family:"Courier New";
+color:green'>поле</span><span lang=EN-US style='font-family:"Courier New";
+color:green;'> <span class=SpellE>foto</span></span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span class=SpellE><span class=GramE>TBlobField</span></span><span class=GramE>(</span>ADOTable1.FieldByName('<span
+class=SpellE>foto</span>')).Clear;</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span
+style='font-family:"Courier New";color:green'>//сохраняем запись в БД</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span
+lang=EN-US style='font-family:"Courier New"'> </span><span style='font-family:
+"Courier New"'>&nbsp;&nbsp;&nbsp; </span><span lang=EN-US style='font-family:
+"Courier New";'>ADO</span><span style='font-family:"Courier New"'>Table1.</span><span
+lang=EN-US style='font-family:"Courier New";'>Post</span><span
+style='font-family:"Courier New"'>;</span></p><p style='background:#CCCCCC'><span style='font-family:"Courier New"'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span class=SpellE>end</span>;</span></p><p style='background:#CCCCCC'><span class=SpellE><span style='font-family:"Courier New"'>end</span></span><span
+style='font-family:"Courier New"'>;</span></p><p style='background:#CCCCCC'>&nbsp;</p><p style='background:#CCCCCC'>Для каждого введенной записи в поле 
+		<span style="font-family: Courier New">&quot;foto&quot;</span> добавьте изображение сотрудника.</p></div><p>&nbsp;</p><p>Под сеткой находится кнопка &quot;Анкета&quot;, которая выводит в редактора <span
+class=SpellE>Word</span> данные полей текущей записи в сетке. При этом данные помещаются в документ, созданный на основании разработанного ранее шаблона и сохраненного во вложенной папке &quot;<span class=SpellE>shablon</span>&quot;.</p><p>&nbsp;</p><div><p style='background:#CCCCCC'>Указания: В папке с программой создайте папку &quot;<span class=SpellE>shablon</span>&quot; для хранения шаблонов. Запустите <span
+class=SpellE>Mіcrosoft</span> <span class=SpellE>Word</span>, введите произвольный текст документа с именами 
+		<span style="font-family: Courier New">#tab#, #fam#, #іmya#, #datar#</span>.&nbsp; 
+		Выделите каждое введенное имя и выполните команду Вставка - Закладка. В 
+		новом окне введите имя закладки: <span style="font-family: Courier New">
+		&quot;tab, fam, imya, datar&quot;</span><span lang="en-us" style="background-color: #CCCCCC; background-position: 0% 0%">.
+		</span>
+		<span style="background-color: #CCCCCC; background-position: 0% 0%">В 
+		нужном месте документа, не вводя никакого текста, вставьте закладку с 
+		именем </span><span style="font-family: Courier New">&quot;foto&quot;</span><span style="background-color: #CCCCCC; background-position: 0% 0%"><span lang="en-us">.</span>
+		</span></p>
+		<p style='background:#CCCCCC'>Сохраните файл в папку &quot;<span class=SpellE>Shablon</span>&quot;. При этом в поле &quot;Тип файла&quot; укажите &quot;Шаблоны документа&quot;, а имя файла &quot;<span class=SpellE>Anketa</span>&quot;.</p><p style='background:#CCCCCC'>Для формирования анкеты нанесите на форму кнопку <span
+class=SpellE>Button</span> (<span class=SpellE>Standard</span>). В свойстве 
+		<span style="font-family: Courier New">Captіon<span lang="en-us">=</span>&quot;Анкета&quot;.</span></p>
+		<p style='background:#CCCCCC'>Процесс формирования отчета будем 
+		сопровождать заполнением индикатора. Для этого нанесите на форму 
+		компонент ProgressBar (Win32) и задайте свойства:
+		<span style="font-family: Courier New">Smooth = true</span> (заполнение 
+		индикатора сплошной заливкой), <span style="font-family: Courier New">
+		Visible = false</span> (по умолчанию индикатор невидим).</p><p style='background:#CCCCCC'>Для работы по COM сервером подключите в коде модуль
+		<span style="font-family: Courier New">ComObj</span>. Также опишите глобальную переменную:<br>&nbsp;</p><p style='background:#CCCCCC'><span class=SpellE><span style='font-family:"Courier New"'>w:variant</span></span><span
+style='font-family:"Courier New"'>;</span></p><p style='background:#CCCCCC'>&nbsp;</p><p style='background:#CCCCCC'>Для корректной обработки конструкции 
+		<span style="font-family: Courier New">try…except…end</span> выполните настройку <span class=SpellE>Delphі</span>: выберите команду &quot;<span
+class=SpellE>Tools</span>-<span lang=EN-US>D</span><span
+class=SpellE>ebugger</span> <span class=SpellE>Optіons</span>&quot;. На закладке<span lang=EN-US> &quot;Language Except</span><span
+class=SpellE>і</span><span lang=EN-US>on&quot; </span>снимите флажок <span lang=EN-US>&quot;Stop On <span class=SpellE>Delph<span lang=RU>і</span></span> Except</span><span
+class=SpellE>і<span lang=EN-US>ons</span></span><span
+lang=EN-US>&quot;.</span></p><p style='background:#CCCCCC'>Для кнопки напишите код вида:<br>&nbsp;</p><p style='background:#CCCCCC'><span class=GramE><span lang=EN-US
+style='font-family:"Courier New";'>procedure</span></span><span
+lang=EN-US style='font-family:"Courier New";'> TForm1.Button3Click(Sender: <span class=SpellE>TObject</span>);</span></p><p style='background:#CCCCCC'><span class=SpellE><span style='font-family:"Courier New"'>beg<span lang="en-us">in</span></span></span></p><p style='background:#CCCCCC'><span style='font-family:"Courier New"'>
+		<span lang="en-us">&nbsp;&nbsp;&nbsp; <font color="#008000">//</font></span><font color="#008000">задаем 
+		начальное и конечное значение индикатора</font></span></p>
+		<p style='background:#CCCCCC'><font color="#008000">
+		<span style="font-family: Courier New">&nbsp;&nbsp;&nbsp; //при 
+		формировании отчета нужно выполнить действия:</span></font></p>
+		<p style='background:#CCCCCC'><font color="#008000">
+		<span style="font-family: Courier New">&nbsp;&nbsp;&nbsp;
+		<span lang="en-us">//</span>1 - запуск <span lang="en-us">Word </span>
+		</span></font></p>
+		<p style='background:#CCCCCC'><font color="#008000">
+		<span style="font-family: Courier New; background-position: 0 0" lang="en-us">&nbsp;&nbsp;&nbsp;
+		</span><span style="font-family: Courier New"><span lang="en-us">//2 -
+		</span>открытие документа </span></font></p>
+		<p style='background:#CCCCCC'><font color="#008000">
+		<span style="font-family: Courier New" lang="en-us">&nbsp;&nbsp;&nbsp;
+		</span><span style="font-family: Courier New">//3-7 - замена текстовых 5 
+		закладок в документе </span></font></p>
+		<p style='background:#CCCCCC'><font color="#008000">
+		<span style="font-family: Courier New" lang="en-us">&nbsp;&nbsp;&nbsp;
+		</span></font><span style="font-family: Courier New"><span lang="en-us">
+		ProgressBar1.Min:=0; </span></span></p>
+		<p style='background:#CCCCCC'>
+		<span style="font-family: Courier New; background-position: 0 0" lang="en-us">&nbsp;&nbsp;&nbsp;
+		</span><span style="font-family: Courier New"><span lang="en-us">
+		ProgressBar1.Max:=8; </span></span></p>
+		<p style='background:#CCCCCC'>&nbsp;</p>
+		<p style='background:#CCCCCC'>
+		<span style="font-family: Courier New; background-position: 0 0" lang="en-us">&nbsp;&nbsp;&nbsp;
+		</span><font color="#008000"><span style="font-family: Courier New">
+		<span lang="en-us">//</span>делаем индикатор видимым </span></font></p>
+		<p style='background:#CCCCCC'><span style="font-family: Courier New">&nbsp;&nbsp;&nbsp;
+		</span><span lang="en-us" style="font-family: Courier New">
+		ProgressBar1.Visible:=true;</span></p>
+		<p style='background:#CCCCCC'>&nbsp;</p>
+		<p style='background:#CCCCCC'>
+		<span style='color:green; font-family:Courier New'><span lang="en-us">&nbsp;&nbsp;&nbsp;
+		</span>//стараемся подключиться к запущенному серверу <span
+class=SpellE>Word</span></span></p><p style='background:#CCCCCC'><span style='font-family:"Courier New"'>&nbsp;&nbsp;&nbsp; </span><span class=GramE><span lang=EN-US style='font-family:"Courier New";
+'>try</span></span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span
+class=GramE>w</span>:=<span class=SpellE>GetActiveOleObject</span>('<span
+class=SpellE>Word.Application</span>');</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp; </span><span style='font-family:
+"Courier New";color:green'>//если подключение не удачное, то запускаем <span
+class=SpellE>word</span></span></p><p style='background:#CCCCCC'><span style='font-family:"Courier New"'>&nbsp;&nbsp;&nbsp; </span><span class=GramE><span lang=EN-US style='font-family:"Courier New";
+'>except</span></span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span
+class=GramE>w</span>:=<span class=SpellE>CreateOleObject</span>('<span
+class=SpellE>Word.Application</span>');</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp; </span><span class=SpellE><span
+style='font-family:"Courier New"'>end</span></span><span style='font-family:
+"Courier New"'>;<span lang="en-us"> </span></span></p>
+		<p style='background:#CCCCCC'>&nbsp;</p>
+		<p style='background:#CCCCCC'>
+		<span style="font-family: Courier New" lang="en-us">&nbsp;&nbsp;&nbsp;
+		</span><span style='font-family:
+"Courier New"'><font color="#008000">//увеличиваем значение индикатора на 1
+		</font></span></p>
+		<p style='background:#CCCCCC'><span style="font-family: Courier New">&nbsp;&nbsp;&nbsp;
+		</span><span lang="en-us" style="font-family: Courier New">
+		ProgressBar1.Position:=</span><span lang="en-us" style="font-family: Courier New">ProgressBar1.Position+1;</span></p><p style='background:#CCCCCC'><span style='font-family:"Courier New"'>&nbsp;</span></p><p style='background:#CCCCCC'><span style='font-family:"Courier New"'>&nbsp;&nbsp; <span style='color:green'>&nbsp;//создаем новый документ на основе шаблона</span></span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp; <span class=SpellE><span
+class=GramE>w.Documents.Add</span></span><span class=GramE>(</span><span
+class=SpellE>ExtractFilePath</span>(<span class=SpellE>Application.ExeName</span>)+'<span
+class=SpellE>Shablon\Anketa.dot</span>');</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp; </span><span style='font-family:
+"Courier New"'><font color="#008000">//увеличиваем значение индикатора на 1
+		</font></span></p>
+		<p style='background:#CCCCCC'><span style="font-family: Courier New">&nbsp;&nbsp;&nbsp;
+		</span><span lang="en-us" style="font-family: Courier New">
+		ProgressBar1.Position:=ProgressBar1.Position+1;</span></p><p style='background:#CCCCCC'>&nbsp;</p>
+		<p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;<span style='color:green'> </span></span><span
+style='font-family:"Courier New";color:green'>//заменяем закладку
+		<span lang="en-us">tab</span> на значение поля <span class=SpellE>tab</span></span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp; w.ActiveDocument.Bookmarks.Item('tab').Range.Text:=<span
+class=GramE>ADOTable1.FieldByName(</span>'tab').Value;</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp; </span><span style='font-family:
+"Courier New"'><font color="#008000">//увеличиваем значение индикатора на 1
+		</font></span></p>
+		<p style='background:#CCCCCC'><span style="font-family: Courier New">&nbsp;&nbsp;&nbsp;
+		</span><span lang="en-us" style="font-family: Courier New">
+		ProgressBar1.Position:=ProgressBar1.Position+1;</span></p>
+		<p style='background:#CCCCCC'>
+		<span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp; <span style='color:green'>&nbsp; </span></span><span
+style='font-family:"Courier New";color:green'>//заменяем закладку
+		<span
+class=SpellE>fam</span> на значение поля <span class=SpellE>fam</span></span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp; w.ActiveDocument.Bookmarks.Item('fam').Range.Text:=<span
+class=GramE>ADOTable1.FieldByName(</span>'<span class=SpellE>fam</span>').Value;</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp; </span><span style='font-family:
+"Courier New"'><font color="#008000">//увеличиваем значение индикатора на 1
+		</font></span></p>
+		<p style='background:#CCCCCC'><span style="font-family: Courier New">&nbsp;&nbsp;&nbsp;
+		</span><span lang="en-us" style="font-family: Courier New">
+		ProgressBar1.Position:=ProgressBar1.Position+1;</span></p>
+		<p style='background:#CCCCCC'>
+		<span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp; <span style='color:green'>&nbsp;</span></span><span
+style='font-family:"Courier New";color:green'>//заменяем </span><span
+style='font-family:"Courier New";color:green'>закладку</span><span
+style='font-family:"Courier New";color:green'> <span
+class=SpellE>іmya</span> на значение поля <span class=SpellE>іmya</span></span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp; w.ActiveDocument.Bookmarks.Item('imya').Range.Text:=<span
+class=GramE>ADOTable1.FieldByName(</span>'<span class=SpellE>imya</span>').Value;</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp; </span><span style='font-family:
+"Courier New"'><font color="#008000">//увеличиваем значение индикатора на 1
+		</font></span></p>
+		<p style='background:#CCCCCC'><span style="font-family: Courier New">&nbsp;&nbsp;&nbsp;
+		</span><span lang="en-us" style="font-family: Courier New">
+		ProgressBar1.Position:=ProgressBar1.Position+1;</span></p>
+		<p style='background:#CCCCCC'>
+		<span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;<span style='color:green'> </span></span><span
+style='font-family:"Courier New";color:green'>//заменяем закладку
+		<span
+class=SpellE>datar</span> на значение поля <span class=SpellE>datar</span></span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp; </span><span lang=EN-US style='font-family:"Courier New";
+'>w.ActiveDocument.Bookmarks.Item('datar').Range.Text</span><span lang=EN-US style='font-family:"Courier New";
+'>:=<span
+class=GramE>ADOTable1.FieldByName(</span>'<span class=SpellE>datar</span>').Value;</span></p>
+		<p style='background:#CCCCCC'><span style='font-family:
+"Courier New"'><font color="#008000"><span lang="en-us">&nbsp;&nbsp;&nbsp;
+		</span>//увеличиваем значение индикатора на 1 </font></span></p>
+		<p style='background:#CCCCCC'><span style="font-family: Courier New">&nbsp;&nbsp;&nbsp;
+		</span><span lang="en-us" style="font-family: Courier New">
+		ProgressBar1.Position:=ProgressBar1.Position+1;</span></p>
+		<p style='background:#CCCCCC'>&nbsp;</p>
+		<p style='background:#CCCCCC'><font face="Courier New">&nbsp;&nbsp;&nbsp;
+		<font color="#008000">//отображаем поле <span lang="en-us">foto</span></font></font></p>
+		<p style='background:#CCCCCC'><font face="Courier New" color="#008000">&nbsp;&nbsp;&nbsp; 
+		//если поле <span lang="en-us">foto </span>не пустое</font></p>
+		<p style='background:#CCCCCC'><font face="Courier New">&nbsp;&nbsp;&nbsp;
+		</font><span lang=EN-US style='font-family:"Courier New";
+'><span
+class=GramE>if</span> ADOTable1.FieldByName('<span class=SpellE>foto</span>').<span
+class=SpellE>AsString</span> &lt;&gt;'' then</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;&nbsp;</span><span style='font-family:"Courier New"'><span class=SpellE>begin</span></span></p><p style='background:#CCCCCC'>
+		<span style='font-family:"Courier New"'>&nbsp;&nbsp;&nbsp; <span style='color:green'>&nbsp;&nbsp;&nbsp; //сохраняем содержимое поля в файл с именем &quot;<span
+class=SpellE>pіct<span lang="en-us">.jpg</span></span>&quot; </span></span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class=SpellE><span class=GramE>TBlobField</span></span><span class=GramE>(</span>ADOTable1.FieldByName('<span
+class=SpellE>foto</span>')).<span class=SpellE>SaveToFile</span>(<span
+class=SpellE>ExtractFilePath</span>(<span class=SpellE>Application.ExeName</span>)+'<span
+class=SpellE>pict.jpg')</span>;</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span style='font-family:"Courier New";
+color:green'>//вставляем сохраненный рисунок<span lang="en-us"> </span>в 
+		положение закладки <span lang="en-us">foto</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span style='font-family:"Courier New"'>&nbsp; &nbsp;&nbsp; </span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; </span><span lang=EN-US style='font-family:"Courier New";
+'>w.ActiveDocument.Bookmarks.Item('foto').Range</span><span lang=EN-US style='font-family:"Courier New";
+'><span
+class=SpellE>.InlineShapes.AddPicture</span>(<span class=SpellE>FileName</span>:=<span
+class=SpellE>ExtractFilePath</span>(<span class=SpellE>Application.ExeName</span>)+'<span
+class=SpellE>pict.jpg'</span>, <span class=SpellE>LinkToFile</span>:=<span
+class=SpellE>False,SaveWithDocument</span>:=True);</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span style='font-family:"Courier New";
+color:green'>//форматируем рисунок в таблице, задавая ширину и высоту&nbsp;<span lang="en-us">50x60</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; </span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class=SpellE><span class=GramE>w.ActiveDocument.InlineShapes.Item</span></span><span
+class=GramE>(</span>1).Width:=50;</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class=SpellE><span class=GramE>w.ActiveDocument.InlineShapes.Item</span></span><span
+class=GramE>(</span>1).Height:=60;</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span style='font-family:"Courier New";
+color:green'>//после добавления рисунка в таблицу удаляем файл</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class=SpellE><span class=GramE>DeleteFile</span></span><span class=GramE>(</span><span
+class=SpellE>ExtractFilePath</span>(<span class=SpellE>Application.ExeName</span>)+'<span
+class=SpellE>pict</span>.jpg');</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp; end;</span></p>
+		<p style='background:#CCCCCC'>
+		<span style="font-family: Courier New" lang="en-us">&nbsp;&nbsp;&nbsp;
+		</span><span style='font-family:
+"Courier New"'><font color="#008000">//увеличиваем значение индикатора на 1
+		</font></span></p>
+		<p style='background:#CCCCCC'><span style="font-family: Courier New">&nbsp;&nbsp;&nbsp;
+		</span><span lang="en-us" style="font-family: Courier New">
+		ProgressBar1.Position:=ProgressBar1.Position+1;</span></p>
+		<p style='background:#CCCCCC'>
+		<span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;</span></p>
+		<p style='background:#CCCCCC'><font color="#008000">
+		<span style="font-family: Courier New"><span lang="en-us">&nbsp;&nbsp;&nbsp;
+		</span></span></font>
+		<span lang=EN-US style='font-family:"Courier New";color:green;
+'>//<span class=SpellE>делаем</span> <span
+class=SpellE>видимым</span> <span class=SpellE>окно</span> Word</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp; <span class=SpellE>w.Visible</span>:=true;</span></p>
+		<p style='background:#CCCCCC'><font color="#008000">
+		<span style="font-family: Courier New"><span lang="en-us">&nbsp;&nbsp;&nbsp;
+		</span></span></font></p>
+		<p style='background:#CCCCCC'><font color="#008000">
+		<span style="font-family: Courier New"><span lang="en-us">&nbsp;&nbsp;&nbsp; 
+		//</span>делаем индикатор невидимым </span></font></p>
+		<p style='background:#CCCCCC'><span style="font-family: Courier New">&nbsp;&nbsp;&nbsp;
+		</span><span lang="en-us" style="font-family: Courier New">
+		ProgressBar1.Visible:=false;</span></p><p style='background:#CCCCCC'><span class=GramE><span lang=EN-US
+style='font-family:"Courier New";'>end</span></span><span
+lang=EN-US style='font-family:"Courier New";'>;</span></p></div><p><span lang=EN-US>&nbsp;</span></p><p>Кнопка &quot;Список&quot; вызывает контекстное меню, которое содержит две команды. Первая команда формирует в программе <span class=SpellE>Word</span> документ со списком всех сотрудников предприятия. Вторая команда формирует в программе <span class=SpellE>Word</span> документ со списком отобранных сотрудников предприятия. При этом условия отбора задаются в полях на панели &quot;Параметры фильтрации&quot;.</p><p>Документ со списком формируется на основе разработанного прежде шаблона и сохраненного во вложенной папке &quot;<span class=SpellE><span lang=EN-US>shablon</span></span>&quot;.<br>&nbsp;</p><div><p style='background:#CCCCCC'>Указания: С помощью кнопки &quot;Список&quot; раскрывается контекстное меню с командами &quot;Все даны&quot; и &quot;Только отобранные дани&quot;. Первая команда выводит список всех сотрудников, а вторая команда выводит список только отобранных сотрудников. Список отображается в виде таблицы. При этом кроме текстовой информации в каждой строке появляется уменьшенная фотография сотрудника. </p><p style='background:#CCCCCC'>В конце таблицы вставляется еще одна строка, в последней колонке которой отображается общее число сотрудников, а сама строка заливается серым цветом.</p><p style='background:#CCCCCC'>&nbsp;</p><p align=center style='text-align:center;background:#CCCCCC'><i><u>Создание контекстного меню</u></i></p><p style='background:#CCCCCC'>Нанесите на форму компонент <span class=SpellE>PopupMenu</span> (<span class=SpellE>Standard</span>). Двойным клацаньем на компоненте раскройте редактора команд меню и введите две команды: &quot;Все данные&quot;, &quot;Только отобранные дани&quot;.</p><p style='background:#CCCCCC'>Для введения команд для пунктов контекстного меню два раза щелкните на компоненте <span class=SpellE>PopupMenu</span>, а потом двойным щелчком на нужном пункте меню откройте окно для ввода нужного кода.</p><p style='background:#CCCCCC'>Для первого пункта меню введите код:<br>&nbsp;</p><p style='background:#CCCCCC'><span class=GramE><span lang=EN-US
+style='font-family:"Courier New";'>procedure</span></span><span
+lang=EN-US style='font-family:"Courier New";'> TForm1.n1Click(Sender: <span class=SpellE>TObject</span>);</span></p><p style='background:#CCCCCC'><span class=SpellE><span style='font-family:"Courier New"'>begin</span></span></p><p style='background:#CCCCCC'><span style='font-family:"Courier New"'>&nbsp;<span
+style='color:green'>&nbsp;&nbsp; //выключаем фильтр для печати в отчете всех 
+		данных таблицы</span></span></p>
+		<p style="background: #CCCCCC url('')">
+		<span style="font-family: Courier New" lang="en-us">&nbsp;&nbsp;&nbsp; 
+		ADOTable1.Filtered:=false;</span></p>
+		<p style='background:#CCCCCC'><span class=SpellE><span style='font-family:"Courier New"'>end</span></span><span
+style='font-family:"Courier New"'>;</span></p><p style='background:#CCCCCC'>&nbsp;</p><p style='background:#CCCCCC'>Для второго пункта меню сначала нужно создать панель ввода условий отбора данных. Нанесите на форму компонент <span
+class=SpellE>GroupBox</span> (<span class=SpellE>Standard</span>) и укажите свойство 
+		<span style="font-family: Courier New">Captіon=Параметры фильтрации</span>. На панели разместите надписи <span class=SpellE>Label</span> (<span class=SpellE>Standard</span>) и текстовые поля <span class=SpellE>Edіt</span> (<span class=SpellE>Standard</span>) как показано на рисунке (<span class=GramE>см</span>. задание).</p><p style='background:#CCCCCC'>&nbsp;</p><p style='background:#CCCCCC'>Для второго пункта контекстного меню введите код:</p><p style='background:#CCCCCC'>&nbsp;</p><p style='background:#CCCCCC'><span class=GramE><span lang=EN-US
+style='font-family:"Courier New";'>procedure</span></span><span
+lang=EN-US style='font-family:"Courier New";'> TForm1.n2Click(Sender: <span class=SpellE>TObject</span>);</span></p>
+		<div style="background-color: #C0C0C0">
+			<div style="background-color: #CCCCCC">
+				<p style='background-image:none; background-repeat:repeat; background-attachment:scroll'><span style='font-family:"Courier New";
+color:green'>//переменная для формирования условия отбора</span></p></div>
+			<div style="background-color: #CCCCCC">
+				<p style='background-image:none; background-repeat:repeat; background-attachment:scroll'>
+				<span class="SpellE"><span style="font-family: Courier New">var
+				</span><span style='font-family:"Courier New"'>s:string</span></span><span
+style='font-family:"Courier New"'>;</span></p></div>
+		</div>
+		<p style='background:#CCCCCC'><span class=SpellE>
+		<span style='font-family:"Courier New"'>begin</span></span><span
+style='font-family:"Courier New"'>&nbsp;</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;</span><span lang=EN-US
+style='font-family:"Courier New"'> </span><span style='font-family:"Courier New";
+color:green'>//сначала условие пустое</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;</span><span lang=EN-US
+style='font-family:"Courier New"'> </span><span class=SpellE><span
+style='font-family:"Courier New"'>s:=</span></span><span style='font-family:
+"Courier New"'>'';</span></p><p style='background:#CCCCCC'><span style='font-family:"Courier New"'>&nbsp;</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;</span><span lang=EN-US
+style='font-family:"Courier New"'> </span><span style='font-family:"Courier New";
+color:green'>//если первое поле заполнено</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;</span><span lang=EN-US
+style='font-family:"Courier New"'> </span><span class=SpellE><span
+style='font-family:"Courier New"'>if</span></span><span style='font-family:
+"Courier New"'> Edit1.Text&lt;&gt;'' <span class=SpellE>then</span></span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span
+lang=EN-US style='font-family:"Courier New"'> </span><span style='font-family:
+"Courier New";color:green'>//добавляем условие поиска по полю </span><span
+lang=EN-US style='font-family:"Courier New";color:green;'>tab</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span
+class=GramE>s</span>:='tab='+Edit1.Text;</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp; <span style='color:green'>&nbsp;</span></span><span
+style='font-family:"Courier New";color:green'>//если второе поле заполнено</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;</span><span lang=EN-US
+style='font-family:"Courier New"'> </span><span class=SpellE><span
+style='font-family:"Courier New"'>if</span></span><span style='font-family:
+"Courier New"'> Edit2.Text&lt;&gt;'' <span class=SpellE>then</span></span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span
+lang=EN-US style='font-family:"Courier New";color:green'> </span><span
+style='font-family:"Courier New";color:green'>//добавляем условие поиска по полю </span><span class=SpellE><span lang=EN-US style='font-family:"Courier New";
+color:green;'>fam</span></span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span
+lang=EN-US style='font-family:"Courier New"'> </span><span class=GramE><span
+lang=EN-US style='font-family:"Courier New";'>if</span></span><span
+lang=EN-US style='font-family:"Courier New";'> s&lt;&gt;'' then</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; s<span class=GramE>:=</span>s+' and <span class=SpellE>fam</span> like '''+Edit2.Text+'%'''</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span
+class=GramE>else</span></span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span class=GramE>s</span>:=<span class=SpellE>s+'fam</span> like '''+Edit2.Text+'%''';</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;<span style='color:green'> </span></span><span
+style='font-family:"Courier New";color:green'>//если третье поле заполнено</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp; <span class=GramE>if</span> Edit3.Text&lt;&gt;'' then</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; </span><span
+style='font-family:"Courier New";color:green'>//добавляем условие поиска по полю <span class=SpellE>і<span lang=EN-US>mya</span></span></span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span
+lang=EN-US style='font-family:"Courier New"'> </span><span class=GramE><span
+lang=EN-US style='font-family:"Courier New";'>if</span></span><span
+lang=EN-US style='font-family:"Courier New";'> s&lt;&gt;'' then</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; s<span class=GramE>:=</span>s+' and <span class=SpellE>imya</span> like '''+Edit3.Text+'%'''</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span
+class=GramE>else</span></span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span class=GramE>s</span>:=<span class=SpellE>s+'imya</span> like '''+Edit3.Text+'%''';</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;&nbsp; </span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp; </span><span style='font-family:
+"Courier New";color:green'>//проверяем или заданное условие поиска</span></p><p style='background:#CCCCCC'><span style='font-family:"Courier New";
+color:green'>&nbsp;&nbsp;&nbsp; //если условие задано</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;</span><span lang=EN-US
+style='font-family:"Courier New"'> </span><span class=SpellE><span
+style='font-family:"Courier New"'>if</span></span><span style='font-family:
+"Courier New"'> <span class=SpellE>s</span>&lt;&gt;'' <span class=SpellE>then</span></span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;</span><span lang=EN-US
+style='font-family:"Courier New"'> </span><span style='font-family:"Courier New";
+color:green'>//<span class="SpellE">задаем фильтр для отбора данных</span></span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;</span><span lang=EN-US
+style='font-family:"Courier New"'> </span><span class=GramE><span lang=EN-US
+style='font-family:"Courier New";'>begin</span></span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;&nbsp;</span><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp; </span><span style="font-family: Courier New" lang="en-us">ADOTable1.Filter:=s;</span></p>
+		<p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ADOTable1.Filtered:=true;</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;</span><span lang=EN-US
+style='font-family:"Courier New"'> </span><span class=SpellE><span
+style='font-family:"Courier New"'>end</span></span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;</span><span lang=EN-US style='font-family:
+"Courier New"'> </span><span lang=EN-US style='font-family:"Courier New";
+color:green;'>&nbsp;</span><span style='font-family:
+"Courier New";color:green'>//если условие не задано</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;</span><span lang=EN-US
+style='font-family:"Courier New"'> </span><span class=SpellE><span
+style='font-family:"Courier New"'>else</span></span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span
+lang=EN-US style='font-family:"Courier New"'> </span><span style='font-family:
+"Courier New";color:green'>//выдаем сообщение об ошибочной операции</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span
+lang=EN-US style='font-family:"Courier New"'> </span><span class=SpellE><span
+class=GramE><span style='font-family:"Courier New"'>Application</span></span></span><span
+class=GramE><span style='font-family:"Courier New"'>.</span><span lang=EN-US
+style='font-family:"Courier New";'>M</span><span
+class=SpellE><span style='font-family:"Courier New"'>essageBox</span></span><span
+style='font-family:"Courier New"'>('Условие поиска не задано',</span></span></p><p style='background:#CCCCCC'><span style='font-family:"Courier New"'>                               <span
+class=GramE>'Ошибочное <span class=SpellE>действие',<span lang="en-us"> </span>MB_OK+MB_IconStop</span>);</span></span></p><p style='background:#CCCCCC'><span class=GramE><span lang=EN-US
+style='font-family:"Courier New";'>end</span></span><span
+style='font-family:"Courier New"'>;</span></p><p style='background:#CCCCCC'>&nbsp;</p><p style='background:#CCCCCC'>После создания меню его нужно вызвать по щелчку на кнопке Список. Для этого добавьте на форму кнопку <span class=SpellE>Button</span> (<span class=SpellE>Standard</span>). Для кнопки укажите свойство <span
+class=SpellE><span class=GramE>С</span>aptіon=Список</span>. Для кнопки введите код:</p><p style='background:#CCCCCC'>&nbsp;</p><p style='background:#CCCCCC'><span class=GramE><span lang=EN-US
+style='font-family:"Courier New";'>procedure</span></span><span
+lang=EN-US style='font-family:"Courier New";'> TForm1.Button4Click(Sender: <span class=SpellE>TObject</span>);</span></p><p style='background:#CCCCCC'><span class=SpellE><span style='font-family:"Courier New"'>begin</span></span></p><p style='background:#CCCCCC'><span style='font-family:"Courier New"'>&nbsp;&nbsp;&nbsp; <span style='color:green'>//вызываем контекстное меню с размещением под кнопкой</span></span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp; <span class=GramE>PopupMenu1.Popup(</span>Form1.Left+Button4.Left,Form1.Top+Button4.Top+Button4.Height);</span></p><p style='background:#CCCCCC'><span class=SpellE><span style='font-family:"Courier New"'>end</span></span><span
+style='font-family:"Courier New"'>;</span></p><p style='background:#CCCCCC'>&nbsp;</p><p align=center style='text-align:center;background:#CCCCCC'><i><u>Создание процедуры для формирования списка сотрудников</u></i></p><p style='background:#CCCCCC'>&nbsp;</p><p style='background:#CCCCCC'>Сначала нужно подготовить файл шаблона. Для этого запустите <span class=SpellE>Mіcrosoft</span> <span class=SpellE>Word</span>, в текст документа введите произвольный заголовок списка, а ниже создайте таблицу, которая <span class=SpellE>сотоит</span> из 1 строки и 6 столбиков. Данная строка будет играть роль шапки таблицы. </p><p style='background:#CCCCCC'>В ячейках шапки введите текст: № <span
+class=SpellE><span class=GramE>п</span></span>/<span class=SpellE>п</span>, Таб.номер, Фамилия, Имя, Дата <span class=SpellE>рожд</span>., Фото. Укажите нужную ширину столбцов, задайте размер шрифта, выравнивание и другие параметры форматирования на ваше усмотрение. Сохраните файл в папку &quot;<span
+class=SpellE>Shablon</span>&quot;. При этом в поле &quot;Тип файла&quot; укажите &quot;Шаблоны документа&quot;, а имя файла &quot;<span class=SpellE>Spіsok</span>&quot;.</p><p style='background:#CCCCCC'>Список будет формироваться на основании данных, отобранных в компоненте 
+		<span lang="en-us">ADOQuery</span>1. Этот компонент будет содержать или все записи таблицы, или отобранные записи (в зависимости от выбранной команды из контекстного меню).</p><p style='background:#CCCCCC'>Сам код формирования списка будет одинаковым для <span
+class=GramE>обеих</span> пунктов меню. Поэтому мы его оформим в виде отдельной процедуры, а потом вызовем ее для каждого пункта меню. Процедура имеет входной параметр <span class=SpellE>n</span> - номер пункта меню, из которого ее вызвали.</p><p style='background:#CCCCCC'>Вверху кода модуля в разделе описания процедур добавьте описание процедуры в виде:<br>&nbsp;</p><p style='background:#CCCCCC'><span class=SpellE><span style='font-family:"Courier New"'>procedure</span></span><span
+style='font-family:"Courier New"'> <span class=SpellE>Spisok</span>;</span></p><p style='background:#CCCCCC'>&nbsp;</p><p style='background:#CCCCCC'>Внизу в разделе <span class=SpellE>Іmplementatіon</span> введите полный те<span class=GramE>кст пр</span>оцедуры в виде:</p><p style='background:#CCCCCC'>&nbsp;</p><p style='background:#CCCCCC'><span class=SpellE><span style='font-family:"Courier New"'>procedure</span></span><span
+style='font-family:"Courier New"'> </span><span lang=EN-US style='font-family:
+"Courier New";'>T</span><span style='font-family:"Courier New"'>Form1.</span><span
+lang=EN-US style='font-family:"Courier New";'>S</span><span
+class=SpellE><span style='font-family:"Courier New"'>pisok</span></span><span
+style='font-family:"Courier New"'>;</span></p><p style='background:#CCCCCC'><span style='font-family:"Courier New";
+color:green'>//вспомогательные переменные</span></p><p style='background:#CCCCCC'><span style='font-family:"Courier New";
+color:green'>//<span class=SpellE>r</span> - счетчик строк</span></p><p style='background:#CCCCCC'><span style='font-family:"Courier New";
+color:green'>//<span class=SpellE>c</span> - количество столбцов</span></p><p style='background:#CCCCCC'><span style='font-family:"Courier New";
+color:green'>//<span class=SpellE>p</span> - счетчик рисунков из <span
+class=SpellE>Blob</span> поля</span></p><p style='background:#CCCCCC'><span class=SpellE><span class=GramE><span
+lang=EN-US style='font-family:"Courier New";'>var</span></span></span><span
+lang=EN-US style='font-family:"Courier New";'> <span
+class=SpellE>r,c,p:integer</span>;</span></p><p style='background:#CCCCCC'><span class=SpellE><span style='font-family:"Courier New"'>begin</span></span></p><p style='background:#CCCCCC'><span style='font-family:"Courier New"'>&nbsp;&nbsp;&nbsp; </span>
+		<span style='font-family:"Courier New"'><span lang="en-us">
+		<font color="#008000">//</font></span><font color="#008000">задаем 
+		начальное и конечное значение индикатора</font></span></p>
+		<p style='background:#CCCCCC'><font color="#008000">
+		<span style="font-family: Courier New">&nbsp;&nbsp;&nbsp; //при 
+		формировании отчета нужно выполнить действия:</span></font></p>
+		<p style='background:#CCCCCC'><font color="#008000">
+		<span style="font-family: Courier New">&nbsp;&nbsp;&nbsp;
+		<span lang="en-us">//</span>1 - запуск <span lang="en-us">Word </span>
+		</span></font></p>
+		<p style='background:#CCCCCC'><font color="#008000">
+		<span style="font-family: Courier New; background-position: 0 0" lang="en-us">&nbsp;&nbsp;&nbsp;
+		</span><span style="font-family: Courier New"><span lang="en-us">//2 -
+		</span>открытие документа </span></font></p>
+		<p style='background:#CCCCCC'><font color="#008000">
+		<span style="font-family: Courier New" lang="en-us">&nbsp;&nbsp;&nbsp;
+		</span><span style="font-family: Courier New">//<span lang="en-us">ADOQuery1.RecordCount</span> 
+		- число выводимых в список записей</span></font></p>
+		<p style='background:#CCCCCC'><span style="background-position: 0 0">
+		<font color="#008000"><span style="font-family: Courier New">&nbsp;&nbsp;&nbsp; 
+		//3 - подсчет суммы элементов в списке</span></font></span></p>
+		<p style='background:#CCCCCC'><span style="background-position: 0 0">
+		<font color="#008000"><span style="font-family: Courier New">&nbsp;&nbsp;&nbsp; 
+		//4 - отображение суммы элементов в списке</span></font></span><font color="#008000"><span style="font-family: Courier New">
+		</span></font></p>
+		<p style='background:#CCCCCC'><font color="#008000">
+		<span style="font-family: Courier New" lang="en-us">&nbsp;&nbsp;&nbsp;
+		</span></font><span lang="en-us" style="font-family: Courier New">
+		ProgressBar1.Min:=0; </span></p>
+		<p style='background:#CCCCCC'>
+		<span style="font-family: Courier New; background-position: 0 0" lang="en-us">&nbsp;&nbsp;&nbsp;
+		</span><span lang="en-us" style="font-family: Courier New">
+		ProgressBar1.Max:=ADOTable1.RecordCount+2; </span></p>
+		<p style='background:#CCCCCC'>&nbsp;</p>
+		<p style='background:#CCCCCC'>
+		<font color="#008000"><span style="font-family: Courier New">
+		&nbsp;&nbsp;&nbsp;
+		<span lang="en-us">//</span>делаем индикатор видимым </span></font></p>
+		<p style='background:#CCCCCC'><span style="font-family: Courier New">&nbsp;&nbsp;&nbsp;
+		</span><span lang="en-us" style="font-family: Courier New">
+		ProgressBar1.Visible:=true;</span></p>
+		<p style='background:#CCCCCC'>&nbsp;</p>
+		<p style='background:#CCCCCC'>
+		<span style='color:green; font-family:Courier New'>&nbsp;&nbsp;&nbsp; //стараемся подключиться к запущенной программе 
+		<span class="SpellE">Word</span></span></p><p style='background:#CCCCCC'><span style='font-family:"Courier New"'>&nbsp;&nbsp;&nbsp; </span><span class=GramE><span lang=EN-US style='font-family:"Courier New";
+'>try</span></span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span
+class=GramE>w</span>:=<span class=SpellE>GetActiveOleObject</span>('<span
+class=SpellE>Word.Application</span>');</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp; </span><span style='font-family:
+"Courier New";color:green'>//если подключение не удачное, запускаем <span
+class=SpellE>word</span></span></p><p style='background:#CCCCCC'><span style='font-family:"Courier New"'>&nbsp;&nbsp;&nbsp; </span><span class=GramE><span lang=EN-US style='font-family:"Courier New";
+'>except</span></span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span
+class=GramE>w</span>:=<span class=SpellE>CreateOleObject</span>('<span
+class=SpellE>Word.Application</span>');</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp; </span><span class=SpellE><span
+style='font-family:"Courier New"'>end</span></span><span style='font-family:
+"Courier New"'>;</span></p><p style='background:#CCCCCC'><span style='font-family:"Courier New"'>&nbsp;<span lang="en-us">&nbsp;&nbsp;
+		</span></span><span style='font-family:
+"Courier New"'><font color="#008000">//увеличиваем значение индикатора на 1
+		</font></span></p>
+		<p style='background:#CCCCCC'><span style="font-family: Courier New">&nbsp;&nbsp;&nbsp;
+		</span><span lang="en-us" style="font-family: Courier New">
+		ProgressBar1.Position:=ProgressBar1.Position+1;</span></p>
+		<p style='background:#CCCCCC'>&nbsp;</p><p style='background:#CCCCCC'><span style='font-family:"Courier New"'>&nbsp;&nbsp; <span style='color:green'>&nbsp;//создаем новый документ на основе шаблона</span></span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp; <span class=SpellE><span
+class=GramE>w.Documents.Add</span></span><span class=GramE>(</span><span
+class=SpellE>ExtractFilePath</span>(<span class=SpellE>Application.ExeName</span>)+'<span
+class=SpellE>Shablon\Spisok.dotx</span>');</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp; </span><span style='font-family:
+"Courier New"'><font color="#008000">//увеличиваем значение индикатора на 1
+		</font></span></p>
+		<p style='background:#CCCCCC'><span style="font-family: Courier New">&nbsp;&nbsp;&nbsp;
+		</span><span lang="en-us" style="font-family: Courier New">
+		ProgressBar1.Position:=ProgressBar1.Position+1;</span></p>
+		<p style='background:#CCCCCC'>&nbsp;</p>
+		<p style='background:#CCCCCC'>
+		<span style="font-family: Courier New; color: #008000" lang="en-us">&nbsp;&nbsp;&nbsp;
+		</span><span style='font-family:
+"Courier New";color:green'>//становимся на первую запись в списке</span></p><p style='background:#CCCCCC'><span lang=UK style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp; </span>
+		<span lang=EN-US style='font-family:"Courier New";
+'>ADO</span><span style='font-family:"Courier New";
+'>Table</span><span lang=EN-US style='font-family:"Courier New";
+'>1</span><span
+style='font-family:"Courier New"'>.</span><span lang=EN-US
+style='font-family:"Courier New";'>F</span><span
+class=SpellE><span style='font-family:"Courier New"'>irst</span></span><span
+style='font-family:"Courier New"'>;</span></p><p style='background:#CCCCCC'><span style='font-family:"Courier New"'>&nbsp;&nbsp;&nbsp; <span style='color:green'>//сначала число добавленных строк 0</span></span></p><p style='background:#CCCCCC'><span style='font-family:"Courier New"'>&nbsp;&nbsp;&nbsp; r:=0;</span></p><p style='background:#CCCCCC'><span style='font-family:"Courier New"'>&nbsp;&nbsp; <span style='color:green'>&nbsp;//сначала число рисунков 0</span></span></p><p style='background:#CCCCCC'><span style='font-family:"Courier New"'>&nbsp;&nbsp;&nbsp; p:=0;</span></p><p style='background:#CCCCCC'><span style='font-family:"Courier New"'>&nbsp;&nbsp;&nbsp; <span style='color:green'>//в цикле проходим по всем записях</span></span></p><p style='background:#CCCCCC'><span style='font-family:"Courier New"'>&nbsp;&nbsp;&nbsp; </span><span class=GramE><span lang=EN-US style='font-family:"Courier New";
+'>while</span></span><span lang=EN-US style='font-family:
+"Courier New";'> not </span>
+		<span lang=EN-US style='font-family:"Courier New";
+'>ADOTable1</span><span lang=EN-US style='font-family:
+"Courier New";'>.Eof do</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp; <span class=GramE>begin</span></span></p><p style='background:#CCCCCC'><span lang=EN-US>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; </span><span lang=EN-US style='font-family:"Courier New";color:green;
+'>&nbsp;&nbsp;&nbsp; //</span><span style='font-family:
+"Courier New";color:green'>добавляем</span><span style='font-family:"Courier New";
+color:green;'> </span><span style='font-family:"Courier New";
+color:green'>новую</span><span style='font-family:"Courier New";color:green;
+'> </span><span style='font-family:"Courier New";
+color:green'>строку</span><span style='font-family:"Courier New";color:green;
+'> </span><span style='font-family:"Courier New";
+color:green'>в</span><span style='font-family:"Courier New";color:green;
+'> </span><span style='font-family:"Courier New";
+color:green'>таблицу</span><span lang=EN-US style='font-family:"Courier New";
+color:green;'>&nbsp;&nbsp;&nbsp;&nbsp; </span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span
+class=SpellE><span class=GramE>w.ActiveDocument.Tables.Item</span></span><span
+class=GramE>(</span>1).<span class=SpellE>Rows.Add</span>;</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; </span><span
+style='font-family:"Courier New";color:green'>//увеличиваем количество строк на 1 после добавления&nbsp; &nbsp;&nbsp; </span></p><p style='background:#CCCCCC'><span style='font-family:"Courier New"'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; r:=r+1;</span></p><p style='background:#CCCCCC'><span style='font-family:"Courier New"'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span style='color:green'>//в первой ячейке отображаем номер строки&nbsp;(№ <span
+class=SpellE><span class=GramE>п</span></span>/<span class=SpellE>п</span>)&nbsp;&nbsp; </span></span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span
+class=SpellE><span class=GramE>w.ActiveDocument.Tables.Item</span></span><span
+class=GramE>(</span>1).Cell(r+1,1).<span class=SpellE>Range.Text</span>:=<span
+class=SpellE>IntToStr</span>(r);</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; </span><span
+style='font-family:"Courier New";color:green'>//во второй ячейке отображаем поле <span class=SpellE>tab</span>&nbsp;&nbsp;&nbsp;</span><span
+style='font-family:"Courier New"'>&nbsp; </span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span
+class=SpellE><span class=GramE>w.ActiveDocument.Tables.Item</span></span><span
+class=GramE>(</span>1).Cell(r+1,2).<span class=SpellE>Range.Text</span>:=</span><span lang=EN-US style='font-family:"Courier New";
+'>ADOTable1.FieldByName('tab').<span
+class=SpellE>AsString</span>;</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span
+style='color:green'>&nbsp;</span></span><span style='font-family:"Courier New";
+color:green'>//в третьей ячейке отображаем поле <span class=SpellE>fam</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; </span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span
+class=SpellE><span class=GramE>w.ActiveDocument.Tables.Item</span></span><span
+class=GramE>(</span>1).Cell(r+1,3).<span class=SpellE>Range.Text</span>:=ADOTable1.FieldByName('<span
+class=SpellE>fam</span>').<span class=SpellE>AsString</span>;</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span
+style='color:green'>&nbsp;</span></span><span style='font-family:"Courier New";
+color:green'>//в четвертой ячейке отображаем поле <span class=SpellE>іmya</span>&nbsp;&nbsp; &nbsp; </span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span
+class=SpellE><span class=GramE>w.ActiveDocument.Tables.Item</span></span><span
+class=GramE>(</span>1).Cell(r+1,4).<span class=SpellE>Range.Text</span>:=ADOTable1.FieldByName('<span
+class=SpellE>imya</span>').<span class=SpellE>AsString</span>;</span></p><p style='background:#CCCCCC'><span lang=EN-US>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; </span><span lang=EN-US style='font-family:"Courier New";color:green;
+'>&nbsp;&nbsp;&nbsp;&nbsp; </span><span
+style='font-family:"Courier New";color:green'>//в пятой ячейке отображаем поле <span
+class=SpellE>datar</span>&nbsp;&nbsp;&nbsp; </span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span
+class=SpellE><span class=GramE>w.ActiveDocument.Tables.Item</span></span><span
+class=GramE>(</span>1).Cell(r+1,5).<span class=SpellE>Range.Text</span>:=ADOTable1.FieldByName('<span
+class=SpellE>datar</span>').<span class=SpellE>AsString</span>;</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span
+style='color:green'>//</span></span><span style='font-family:"Courier New";
+color:green'>проверяем</span><span lang=EN-US style='font-family:"Courier New";
+color:green;'>, </span><span style='font-family:"Courier New";
+color:green'>заполненное</span><span style='font-family:"Courier New";
+color:green;'> </span><span style='font-family:"Courier New";
+color:green'>ли</span><span style='font-family:"Courier New";color:green;
+'> </span><span style='font-family:"Courier New";
+color:green'>поле</span><span lang=EN-US style='font-family:"Courier New";
+color:green;'> <span class=SpellE>foto</span></span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span
+class=GramE>if</span> ADOTable1.FieldByName('<span class=SpellE>foto</span>').<span
+class=SpellE>AsString</span> &lt;&gt;'' then</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; </span><span
+style='font-family:"Courier New";color:green'>//если поле не пустое</span></p><p style='background:#CCCCCC'><span style='font-family:"Courier New"'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span class=SpellE>begin</span></span></p><p style='background:#CCCCCC'><span style='font-family:"Courier New"'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span style='color:green'>//увеличиваем количество рисунков на 1&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; </span></span></p><p style='background:#CCCCCC'><span style='font-family:"Courier New"'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; p:=p+1;</span></p><p style='background:#CCCCCC'><span style='font-family:"Courier New"'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span style='color:green'>//сохраняем содержимое поля в файл с именем &quot;<span
+class=SpellE>pіct</span>&quot; с номером N</span></span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span class=SpellE><span class=GramE>TBlobField</span></span><span class=GramE>(</span>ADOTable1.FieldByName('<span
+class=SpellE>foto</span>')).<span class=SpellE>SaveToFile</span>(<span
+class=SpellE>ExtractFilePath</span>(<span class=SpellE>Application.ExeName</span>)+'<span
+class=SpellE>pict'+IntToStr</span>(p));</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span style='color:green'>&nbsp;</span></span><span style='font-family:"Courier New";
+color:green'>//вставляем в шестую ячейку сохраненный рисунок&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span style='font-family:"Courier New"'>&nbsp; &nbsp;&nbsp; </span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span class=SpellE>w.ActiveDocument.Tables.Item</span>(1).Cell(r+1,6).<span
+class=SpellE>Range.InlineShapes.AddPicture</span>(<span class=SpellE>FileName</span>:=<span
+class=SpellE>ExtractFilePath</span>(<span class=SpellE>Application.ExeName</span>)+'<span
+class=SpellE>pict'+IntToStr</span>(p), <span class=SpellE>LinkToFile</span>:=<span
+class=SpellE>False,SaveWithDocument</span>:=True);</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span style='color:green'>&nbsp;</span></span><span style='font-family:"Courier New";
+color:green'>//форматируем рисунок в таблице, задавая ширину и высоту&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; </span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span class=SpellE><span class=GramE>w.ActiveDocument.InlineShapes.Item</span></span><span
+class=GramE>(</span>p).Width:=50;</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span class=SpellE><span class=GramE>w.ActiveDocument.InlineShapes.Item</span></span><span
+class=GramE>(</span>p).Height:=60;</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span style='color:green'>&nbsp;</span></span><span style='font-family:"Courier New";
+color:green'>//после добавления рисунка в таблицу удаляем файл</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span class=SpellE><span class=GramE>DeleteFile</span></span><span class=GramE>(</span><span
+class=SpellE>ExtractFilePath</span>(<span class=SpellE>Application.ExeName</span>)+'<span
+class=SpellE>pict'+IntToStr</span>(p));</span></p><p style='background:#CCCCCC'><span lang=EN-US style='font-family:"Courier New";
+'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; </span><span
+class=SpellE><span style='font-family:"Courier New"'>end</span></span><span
+style='font-family:"Courier New"'>;</span></p><p style='background:#CCCCCC'><span style='font-family:"Courier New"'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span style='color:green'>//переходим на следующую запись</span></span></p><p style='background:#CCCCCC'><span style='font-family:"Courier New"'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; </span>
+		<span lang=EN-US style='font-family:"Courier New";
+'>ADOTable1</span><span style='font-family:"Courier New"'>.Next;</span></p>
+		<p style='background:#CCCCCC'>
+		<span style="font-family: Courier New" lang="en-us">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+		</span><span style='font-family:
+"Courier New"'><font color="#008000">//увеличиваем значение индикатора на 1
+		</font></span></p>
+		<p style='background:#CCCCCC'><span style="font-family: Courier New">&nbsp;&nbsp;&nbsp;
+		<span lang="en-us">&nbsp;&nbsp;&nbsp; </span></span>
+		<span lang="en-us" style="font-family: Courier New">
+		ProgressBar1.Position:=ProgressBar1.Position+1;</span></p><p style='background:#CCCCCC'><span style='font-family:"Courier New"'>&nbsp;&nbsp;&nbsp; <span class=SpellE>end</span>;</span></p><p style='background:#CCCCCC'><span style='font-family:"Courier New"'>&nbsp;&nbsp;&nbsp; </span>
+		<span style='color:green; font-family:Courier New' lang="EN-US">&nbsp;</span></p>
+		<p style='background:#CCCCCC'>
+		<span style="font-family: Courier New; color: #008000; background-position: 0 0" lang="en-us">&nbsp;&nbsp;&nbsp;
+		</span><span
+style='font-family:"Courier New";color:green'>//после формирования списка делаем окно </span><span lang=EN-US style='font-family:"Courier New";
+color:green;'>word</span><span style='font-family:"Courier New";
+color:green'> видимым</span></p><p style='background:#CCCCCC'><span style='font-family:"Courier New"'>&nbsp;&nbsp;&nbsp; <span class=SpellE>w.Visible:=true</span>;</span></p>
+		<p style='background:#CCCCCC'><font color="#008000">
+		<span style="font-family: Courier New"><span lang="en-us">&nbsp;&nbsp;&nbsp; 
+		//</span>делаем индикатор невидимым </span></font></p>
+		<p style='background:#CCCCCC'><span style="font-family: Courier New">&nbsp;&nbsp;&nbsp;
+		</span><span lang="en-us" style="font-family: Courier New">
+		ProgressBar1.Visible:=false;</span></p>
+		<p style='background:#CCCCCC'><span class=SpellE><span style='font-family:"Courier New"'>end</span></span><span
+style='font-family:"Courier New"'>;</span></p><p style='background:#CCCCCC'>&nbsp;&nbsp;&nbsp; </p><p style='background:#CCCCCC'>
+		Данную процедуру нужно вызвать в обработчиках обеих команд контекстного 
+		меню. Для этого в конце обработчиков вызовите созданную процедуру в виде:</p><p style='background:#CCCCCC'><span style='font-family:"Courier New"'>&nbsp;</span></p><p style='background:#CCCCCC'><span class=SpellE><span style='font-family:"Courier New"'>Spisok</span></span><span
+style='font-family:"Courier New"'>;</span></p></div></div></body></html>

@@ -1,0 +1,1189 @@
+<html xmlns:v="urn:schemas-microsoft-com:vml"
+xmlns:o="urn:schemas-microsoft-com:office:office"
+xmlns:w="urn:schemas-microsoft-com:office:word"
+xmlns="http://www.w3.org/TR/REC-html40">
+
+<head>
+<meta http-equiv=Content-Type content="text/html; charset=windows-1251">
+<meta name=ProgId content=Word.Document>
+<meta name=Generator content="Microsoft Word 11">
+<meta name=Originator content="Microsoft Word 11">
+<link rel=Edit-Time-Data href="prwork13_editdata.mso">
+<title>Занятие 17</title>
+<!--[if gte mso 9]><xml>
+ <o:DocumentProperties>
+  <o:Author>Сотрудник</o:Author>
+  <o:LastAuthor>Сотрудник</o:LastAuthor>
+  <o:Revision>4</o:Revision>
+  <o:TotalTime>8</o:TotalTime>
+  <o:Created>2019-11-06T10:53:00Z</o:Created>
+  <o:LastSaved>2019-11-06T11:01:00Z</o:LastSaved>
+  <o:Pages>2</o:Pages>
+  <o:Words>2177</o:Words>
+  <o:Characters>12412</o:Characters>
+  <o:Lines>103</o:Lines>
+  <o:Paragraphs>29</o:Paragraphs>
+  <o:CharactersWithSpaces>14560</o:CharactersWithSpaces>
+  <o:Version>11.5606</o:Version>
+ </o:DocumentProperties>
+ <o:OfficeDocumentSettings>
+  <o:AllowPNG/>
+  <o:DoNotOrganizeInFolder/>
+ </o:OfficeDocumentSettings>
+</xml><![endif]--><!--[if gte mso 9]><xml>
+ <w:WordDocument>
+  <w:ValidateAgainstSchemas/>
+  <w:SaveIfXMLInvalid>false</w:SaveIfXMLInvalid>
+  <w:IgnoreMixedContent>false</w:IgnoreMixedContent>
+  <w:AlwaysShowPlaceholderText>false</w:AlwaysShowPlaceholderText>
+ </w:WordDocument>
+</xml><![endif]--><!--[if gte mso 9]><xml>
+ <w:LatentStyles DefLockedState="false" LatentStyleCount="156">
+ </w:LatentStyles>
+</xml><![endif]-->
+<style>
+<!--
+ /* Style Definitions */
+ p.MsoNormal, li.MsoNormal, div.MsoNormal
+	{mso-style-parent:"";
+	margin:0cm;
+	margin-bottom:.0001pt;
+	mso-pagination:widow-orphan;
+	font-size:12.0pt;
+	font-family:"Times New Roman";
+	mso-fareast-font-family:"Times New Roman";}
+p
+	{font-size:12.0pt;
+	font-family:"Times New Roman";
+	mso-fareast-font-family:"Times New Roman";}
+@page Section1
+	{size:595.3pt 841.9pt;
+	margin:2.0cm 42.5pt 2.0cm 3.0cm;
+	mso-header-margin:35.4pt;
+	mso-footer-margin:35.4pt;
+	mso-paper-source:0;}
+div.Section1
+	{page:Section1;}
+-->
+</style>
+<!--[if gte mso 10]>
+<style>
+ /* Style Definitions */
+ table.MsoNormalTable
+	{mso-style-name:"Обычная таблица";
+	mso-tstyle-rowband-size:0;
+	mso-tstyle-colband-size:0;
+	mso-style-noshow:yes;
+	mso-style-parent:"";
+	mso-padding-alt:0cm 5.4pt 0cm 5.4pt;
+	mso-para-margin:0cm;
+	mso-para-margin-bottom:.0001pt;
+	mso-pagination:widow-orphan;
+	font-size:10.0pt;
+	font-family:"Times New Roman";
+	mso-ansi-language:#0400;
+	mso-fareast-language:#0400;
+	mso-bidi-language:#0400;}
+</style>
+<![endif]-->
+<meta http-equiv=Content-Language content=ru>
+</head>
+
+<body lang=RU link=#0000FF vlink=#0000FF style='tab-interval:35.4pt'>
+
+<div class=Section1>
+
+<p align=center style='margin:0cm;margin-bottom:.0001pt;text-align:center'><span
+style='font-size:13.5pt'>Практическое занятие № 17</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt'>Тема:
+&quot;Работа с базами данных&quot;</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt'>Цель работы:
+получить практические навыки по созданию программ для работы из БД</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt'>&nbsp;</p>
+
+<p align=center style='margin:0cm;margin-bottom:.0001pt;text-align:center'><span
+style='font-size:13.5pt'>Ход работы</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt'>&nbsp;</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt'>В СУБД Access
+спроектируйте <a href="prwork17.zip">базу данных</a>, которая содержит таблицу
+с именем &quot;Sotr&quot; для хранения информации о сотрудниках:</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt'>&nbsp;<o:p></o:p></p>
+
+<div align=center>
+
+<table class=MsoNormalTable border=1 cellspacing=0 cellpadding=0 width="55%"
+ style='width:55.0%;mso-cellspacing:0cm;mso-padding-alt:0cm 0cm 0cm 0cm'
+ id=table3>
+ <tr style='mso-yfti-irow:0;mso-yfti-firstrow:yes'>
+  <td width=96 style='width:72.0pt;padding:.75pt .75pt .75pt .75pt'>
+  <p align=center style='margin:0cm;margin-bottom:.0001pt;text-align:center'>Имя
+  поля<span style='font-size:10.0pt'><o:p></o:p></span></p>
+  </td>
+  <td width=181 style='width:135.75pt;padding:.75pt .75pt .75pt .75pt'>
+  <p align=center style='margin:0cm;margin-bottom:.0001pt;text-align:center'>Тип<span
+  style='font-size:10.0pt'><o:p></o:p></span></p>
+  </td>
+  <td style='padding:.75pt .75pt .75pt .75pt'>
+  <p align=center style='margin:0cm;margin-bottom:.0001pt;text-align:center'>Размер<span
+  style='font-size:10.0pt'><o:p></o:p></span></p>
+  </td>
+  <td width=120 style='width:90.0pt;padding:.75pt .75pt .75pt .75pt'>
+  <p align=center style='margin:0cm;margin-bottom:.0001pt;text-align:center'>Назначение<span
+  style='font-size:10.0pt'><o:p></o:p></span></p>
+  </td>
+ </tr>
+ <tr style='mso-yfti-irow:1'>
+  <td style='padding:.75pt .75pt .75pt .75pt'>
+  <p align=center style='margin:0cm;margin-bottom:.0001pt;text-align:center'>tabnom<span
+  style='font-size:10.0pt'><o:p></o:p></span></p>
+  </td>
+  <td style='padding:.75pt .75pt .75pt .75pt'>
+  <p align=center style='margin:0cm;margin-bottom:.0001pt;text-align:center'>Числовой<span
+  style='font-size:10.0pt'><o:p></o:p></span></p>
+  </td>
+  <td width=314 style='width:235.5pt;padding:.75pt .75pt .75pt .75pt'>
+  <p align=center style='margin:0cm;margin-bottom:.0001pt;text-align:center'>Целое,
+  ключевое<span style='font-size:10.0pt'><o:p></o:p></span></p>
+  </td>
+  <td width=119 style='width:89.25pt;padding:.75pt .75pt .75pt .75pt'>
+  <p align=center style='margin:0cm;margin-bottom:.0001pt;text-align:center'>Табельный
+  номер<span style='font-size:10.0pt'><o:p></o:p></span></p>
+  </td>
+ </tr>
+ <tr style='mso-yfti-irow:2'>
+  <td style='padding:.75pt .75pt .75pt .75pt'>
+  <p align=center style='margin:0cm;margin-bottom:.0001pt;text-align:center'>fam<span
+  style='font-size:10.0pt'><o:p></o:p></span></p>
+  </td>
+  <td style='padding:.75pt .75pt .75pt .75pt'>
+  <p align=center style='margin:0cm;margin-bottom:.0001pt;text-align:center'>Текстовый<span
+  style='font-size:10.0pt'><o:p></o:p></span></p>
+  </td>
+  <td width=314 style='width:235.5pt;padding:.75pt .75pt .75pt .75pt'>
+  <p align=center style='margin:0cm;margin-bottom:.0001pt;text-align:center'>20<span
+  style='font-size:10.0pt'><o:p></o:p></span></p>
+  </td>
+  <td width=119 style='width:89.25pt;padding:.75pt .75pt .75pt .75pt'>
+  <p align=center style='margin:0cm;margin-bottom:.0001pt;text-align:center'>Фамилия<span
+  style='font-size:10.0pt'><o:p></o:p></span></p>
+  </td>
+ </tr>
+ <tr style='mso-yfti-irow:3'>
+  <td style='padding:.75pt .75pt .75pt .75pt'>
+  <p align=center style='margin:0cm;margin-bottom:.0001pt;text-align:center'>imya<span
+  style='font-size:10.0pt'><o:p></o:p></span></p>
+  </td>
+  <td style='padding:.75pt .75pt .75pt .75pt'>
+  <p align=center style='margin:0cm;margin-bottom:.0001pt;text-align:center'>Текстовый<span
+  style='font-size:10.0pt'><o:p></o:p></span></p>
+  </td>
+  <td width=314 style='width:235.5pt;padding:.75pt .75pt .75pt .75pt'>
+  <p align=center style='margin:0cm;margin-bottom:.0001pt;text-align:center'>15<span
+  style='font-size:10.0pt'><o:p></o:p></span></p>
+  </td>
+  <td width=119 style='width:89.25pt;padding:.75pt .75pt .75pt .75pt'>
+  <p align=center style='margin:0cm;margin-bottom:.0001pt;text-align:center'>Имя<span
+  style='font-size:10.0pt'><o:p></o:p></span></p>
+  </td>
+ </tr>
+ <tr style='mso-yfti-irow:4'>
+  <td style='padding:.75pt .75pt .75pt .75pt'>
+  <p align=center style='margin:0cm;margin-bottom:.0001pt;text-align:center'>otch<span
+  style='font-size:10.0pt'><o:p></o:p></span></p>
+  </td>
+  <td style='padding:.75pt .75pt .75pt .75pt'>
+  <p align=center style='margin:0cm;margin-bottom:.0001pt;text-align:center'>Текстовый<span
+  style='font-size:10.0pt'><o:p></o:p></span></p>
+  </td>
+  <td width=314 style='width:235.5pt;padding:.75pt .75pt .75pt .75pt'>
+  <p align=center style='margin:0cm;margin-bottom:.0001pt;text-align:center'>20<span
+  style='font-size:10.0pt'><o:p></o:p></span></p>
+  </td>
+  <td width=119 style='width:89.25pt;padding:.75pt .75pt .75pt .75pt'>
+  <p align=center style='margin:0cm;margin-bottom:.0001pt;text-align:center'>&nbsp;Отчество<span
+  style='font-size:10.0pt'><o:p></o:p></span></p>
+  </td>
+ </tr>
+ <tr style='mso-yfti-irow:5'>
+  <td style='padding:.75pt .75pt .75pt .75pt'>
+  <p align=center style='margin:0cm;margin-bottom:.0001pt;text-align:center'>datar<span
+  style='font-size:10.0pt'><o:p></o:p></span></p>
+  </td>
+  <td style='padding:.75pt .75pt .75pt .75pt'>
+  <p align=center style='margin:0cm;margin-bottom:.0001pt;text-align:center'>Дата/время<span
+  style='font-size:10.0pt'><o:p></o:p></span></p>
+  </td>
+  <td width=314 style='width:235.5pt;padding:.75pt .75pt .75pt .75pt'>
+  <p class=MsoNormal align=center style='mso-margin-top-alt:auto;mso-margin-bottom-alt:
+  auto;text-align:center'>&nbsp;</p>
+  </td>
+  <td width=119 style='width:89.25pt;padding:.75pt .75pt .75pt .75pt'>
+  <p align=center style='margin:0cm;margin-bottom:.0001pt;text-align:center'>Дата
+  рождения<span style='font-size:10.0pt'><o:p></o:p></span></p>
+  </td>
+ </tr>
+ <tr style='mso-yfti-irow:6'>
+  <td style='padding:.75pt .75pt .75pt .75pt'>
+  <p align=center style='margin:0cm;margin-bottom:.0001pt;text-align:center'>dolg<span
+  style='font-size:10.0pt'><o:p></o:p></span></p>
+  </td>
+  <td style='padding:.75pt .75pt .75pt .75pt'>
+  <p align=center style='margin:0cm;margin-bottom:.0001pt;text-align:center'>Текстовый<span
+  style='font-size:10.0pt'><o:p></o:p></span></p>
+  </td>
+  <td width=314 style='width:235.5pt;padding:.75pt .75pt .75pt .75pt'>
+  <p align=center style='margin:0cm;margin-bottom:.0001pt;text-align:center'>20<span
+  style='font-size:10.0pt'><o:p></o:p></span></p>
+  </td>
+  <td width=119 style='width:89.25pt;padding:.75pt .75pt .75pt .75pt'>
+  <p align=center style='margin:0cm;margin-bottom:.0001pt;text-align:center'>Должность<span
+  style='font-size:10.0pt'><o:p></o:p></span></p>
+  </td>
+ </tr>
+ <tr style='mso-yfti-irow:7'>
+  <td style='padding:.75pt .75pt .75pt .75pt'>
+  <p align=center style='margin:0cm;margin-bottom:.0001pt;text-align:center'>oklad<span
+  style='font-size:10.0pt'><o:p></o:p></span></p>
+  </td>
+  <td style='padding:.75pt .75pt .75pt .75pt'>
+  <p align=center style='margin:0cm;margin-bottom:.0001pt;text-align:center'>Числовой<span
+  style='font-size:10.0pt'><o:p></o:p></span></p>
+  </td>
+  <td width=314 style='width:235.5pt;padding:.75pt .75pt .75pt .75pt'>
+  <p align=center style='margin:0cm;margin-bottom:.0001pt;text-align:center'>Одинарной
+  точности с плавающей запятой<span style='font-size:10.0pt'><o:p></o:p></span></p>
+  </td>
+  <td width=119 style='width:89.25pt;padding:.75pt .75pt .75pt .75pt'>
+  <p align=center style='margin:0cm;margin-bottom:.0001pt;text-align:center'>Оклад<span
+  style='font-size:10.0pt'><o:p></o:p></span></p>
+  </td>
+ </tr>
+ <tr style='mso-yfti-irow:8;mso-yfti-lastrow:yes'>
+  <td style='padding:.75pt .75pt .75pt .75pt'>
+  <p align=center style='margin:0cm;margin-bottom:.0001pt;text-align:center'>foto<span
+  style='font-size:10.0pt'><o:p></o:p></span></p>
+  </td>
+  <td style='padding:.75pt .75pt .75pt .75pt'>
+  <p align=center style='margin:0cm;margin-bottom:.0001pt;text-align:center'>Поле
+  объекта OLE<span style='font-size:10.0pt'><o:p></o:p></span></p>
+  </td>
+  <td width=314 style='width:235.5pt;padding:.75pt .75pt .75pt .75pt'>
+  <p class=MsoNormal style='mso-margin-top-alt:auto;mso-margin-bottom-alt:auto'>&nbsp;</p>
+  </td>
+  <td width=119 style='width:89.25pt;padding:.75pt .75pt .75pt .75pt'>
+  <p align=center style='margin:0cm;margin-bottom:.0001pt;text-align:center'>Фото<span
+  style='font-size:10.0pt'><o:p></o:p></span></p>
+  </td>
+ </tr>
+</table>
+
+</div>
+
+<p align=center style='margin:0cm;margin-bottom:.0001pt;text-align:center'>&nbsp;</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt'>&nbsp;</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt'>Заполните
+таблицу, введя в нее пять записей (поле Фото не заполнять).</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt'>&nbsp;</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt'>В среде Delphi
+создайте программу для работы с данными таблиц. При этом форма должна иметь
+вид:</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt'>&nbsp;</p>
+
+<p align=center style='margin:0cm;margin-bottom:.0001pt;text-align:center'>
+<img
+border=0 id="_x0000_i1025"
+src="prwork17_1.jpg" width="515" height="314"></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt'>&nbsp;</p>
+
+<div>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'>Указания:
+для главной формы задайте свойства: Caption=&quot;Список сотрудников&quot;,
+Position=&quot;DesktopCenter&quot;, Borderstyle=&quot;bsSingle&quot;. На форму
+нанесите компонент ADOConnection (ADO). В свойстве ConnectionString щелкните на
+кнопке Build, выберите строку &quot;Microsoft Jet …&quot; и укажите имя файла
+базы данных, удалив полный путь. В свойстве LoginPrompt укажите false, чтобы
+программа не спрашивала пароль при соединении с базой данных.</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'>Нанесите
+на форму компонент ADOTable (ADO). В свойстве Connection выберите имя
+соединения ADOConnection1, в свойстве TableName выберите таблицу
+&quot;Sotr&quot;. </p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'>&nbsp;</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'>Для
+того чтобы программа корректно подключала таблицу, в событии формы OnCreate
+введите код:</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'>&nbsp;</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'><span
+style='font-family:"Courier New"'>procedure TForm1.FormCreate(Sender: TObject);</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'><span
+style='font-family:"Courier New"'>begin</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:60.0pt;background:silver'><span
+style='font-family:"Courier New";color:green'>//подключаем таблицу к программе</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:60.0pt;background:silver'><span
+style='font-family:"Courier New"'>ADOTable1.Active:=true;</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'><span
+style='font-family:"Courier New"'>end; &nbsp;</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'>&nbsp;</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'>Для
+того чтобы программа корректно отключала таблицу, в событии формы OnDestroy
+введите код:</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'><span
+style='font-family:"Courier New"'>&nbsp;</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'><span
+style='font-family:"Courier New"'>procedure Tform1.FormDestroy(Sender:
+Tobject);</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'><span
+style='font-family:"Courier New"'>begin</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:60.0pt;background:silver'><span
+style='font-family:"Courier New";color:green'>//закрываем соединение с БД</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:60.0pt;background:silver'><span
+style='font-family:"Courier New"'>ADOConnection1.Connected:=false;</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'><span
+style='font-family:"Courier New"'>end;</span></p>
+
+</div>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt'>&nbsp;</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt'>В сетке
+отображаются поля (Табельный номер, Фамилия, Имя, Отчество). Все поля должны
+иметь название, приемлемую ширину столбцов. Сама сетка заблокирована для
+редактирования данных.</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt'>&nbsp;</p>
+
+<div>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'>Указания:
+нанесите на форму компонент DataSource (DataAccess). Установите его свойство
+DataSet =ADOTable1.</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'>Нанесите
+на форму компонент DBGrid (Datacontrols). В свойстве DataSource укажите имя
+компонента DataSource1.Для блокировки сетки в свойстве ReadOnly укажите True.</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'>Для
+того чтобы в сетке DBGrid отображались только поля Табельный номер, Фамилия,
+Имя, Отчество щелкните два раза на компоненте ADOTable1. В появившемся окне
+вызовите контекстное меню, выберите команду Add All Fields. В результате в окне
+появится список всех полей таблицы. Для нужных полей задайте свойства DisplayLabel
+– название поля в сетке, DisplayWidth – ширина поля в символах. Для ненужных
+полей установите свойство Visible=false.</p>
+
+</div>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt'>&nbsp;</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt'>Добавьте на
+сетку поле &quot;Премия&quot;, которое вычисляется по формуле: 20% от оклада
+(оклад*0,2).</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt'>&nbsp;</p>
+
+<div>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'>Указания:
+для создания поля для премии дважды щелкните на ADOTable1, в появившемся окне
+вызовите контекстное меню и выберите команду New Field. </p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'>В
+новом окне заполните поля: Name=Prem, Component=Prem, Type=Float, FieldType=Calculated
+и щелкните ОК.</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'>Выделите
+созданное поле и задайте свойства: Alignment=taCenter, DisplayLabel=Премия.</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'>Для
+ввода формулы выделите компонент ADOTable и в событии OnCalcFields введите код:</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'>&nbsp;</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'><span
+style='font-family:"Courier New"'>procedure TForm1.ADOTable1CalcFields(DataSet:
+TDataSet);</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'><span
+style='font-family:"Courier New"'>begin</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:60.0pt;background:silver'><span
+style='font-family:"Courier New"'>ADOTable1.FieldByName('prem').Value:=ADOTable1.FieldByName('oklad').Value*0.2;</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'><span
+style='font-family:"Courier New"'>end;</span></p>
+
+</div>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt'>&nbsp;</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt'>&nbsp;Для поля
+&quot;Оклад&quot; установите ограничение: значение поля не может быть менее 700
+грн. Если меньше, то выдать сообщение об ошибке и отменить ввод.</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt'>&nbsp;</p>
+
+<div>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'>Указания:
+для поля &quot;Оклад&quot; нужно ввести ограничение, при котором в поле нельзя
+вести число меньше 700. Для этого щелкните два раза на компоненте ADOTable1,
+выделите поле &quot;Oklad&quot; и в его событии OnValidate введите код:</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'>&nbsp;</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'><span
+style='font-family:"Courier New"'>procedure
+TForm1.ADOTable1OkladValidate(Sender: TField);</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'><span
+style='font-family:"Courier New"'>begin</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:60.0pt;background:silver'><span
+style='font-family:"Courier New";color:green'>//если поле меньше
+700&nbsp;&nbsp;&nbsp; </span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:60.0pt;background:silver'><span
+style='font-family:"Courier New"'>if
+ADOTable1.FieldByName('oklad').Value&lt;700 then</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:60.0pt;background:silver'><span
+style='font-family:"Courier New"'>begin</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:90.0pt;background:silver'><span
+style='font-family:"Courier New";color:green'>//выдаем сообщение об ошибке&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span
+style='font-family:"Courier New"'>&nbsp;&nbsp; </span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:90.0pt;background:silver'><span
+style='font-family:"Courier New"'>Application.MessageBox('Оклад не может быть менее
+700 грн','Ошибка ввода',MB_OK+MB_IconStop);</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:90.0pt;background:silver'><span
+style='font-family:"Courier New";color:green'>//отменяем ввод&nbsp;&nbsp;</span><span
+style='font-family:"Courier New"'>&nbsp;&nbsp;&nbsp;&nbsp; </span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:90.0pt;background:silver'><span
+style='font-family:"Courier New"'>Abort;</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:60.0pt;background:silver'><span
+style='font-family:"Courier New"'>end;</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'><span
+style='font-family:"Courier New"'>end;</span></p>
+
+</div>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt'>&nbsp;</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt'>На форме
+разместите две кнопки для добавления и удаления данных. </p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt'>При этом с
+помощью кнопки &quot;Добавить&quot; можно ввести нового сотрудника через
+вспомогательную страничную форму. Кнопка &quot;Удалить&quot; удаляет текущую
+запись. Двойной щелчок на записи в сетке открывает вспомогательную страничную
+форму для редактирования данных.</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt'>&nbsp;</p>
+
+<div>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'>Указания:
+нанесите на форму компонент Button (Standard). В свойстве кнопки Caption
+укажите текст &quot;Добавить&quot;. Данная кнопка добавляет новую запись и
+открывает ее для редактирования в другой форме (Form2). Для кнопки напишем код:</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'>&nbsp;</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'><span
+style='font-family:"Courier New"'>procedure TForm1.Button1Click(Sender:
+TObject);</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'><span
+style='font-family:"Courier New"'>begin</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:60.0pt;background:silver'><span
+style='font-family:"Courier New";color:green'>//добавляем новую запись</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:60.0pt;background:silver'><span
+style='font-family:"Courier New"'>ADOTable1.Append;</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:60.0pt;background:silver'><span
+style='font-family:"Courier New";color:green'>//создаем и открываем
+вспомогательную страничную форму как модальную</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:60.0pt;background:silver'><span
+style='font-family:"Courier New"'>form2:=TForm2.Create(nil);</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:60.0pt;background:silver'><span
+style='font-family:"Courier New"'>form2.ShowModal;</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'><span
+style='font-family:"Courier New"'>end;</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'><span
+style='font-family:"Courier New"'>&nbsp;</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'>Нанесите
+на форму компонент Button (Standard). В свойстве кнопки Caption укажите текст
+&quot;Удалить&quot;. Данная кнопка выдает запрос на удаление текущей записи и
+удаляет ее. При этом если записей нет, то кнопка не реагирует на нажатие. Для
+кнопки напишем код:</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'>&nbsp;</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'><span
+style='font-family:"Courier New"'>procedure TForm1.Button2Click(Sender:
+TObject);</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'><span
+style='font-family:"Courier New"'>begin</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'><span
+style='font-family:"Courier New";color:green'>&nbsp;&nbsp;&nbsp; //если число
+записей в таблице не 0</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'><span
+style='font-family:"Courier New"'>&nbsp;&nbsp;&nbsp; if ADOTable1.RecordCount
+&gt;0 then</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'><span
+style='font-family:"Courier New"'>&nbsp;&nbsp;&nbsp; <span style='color:green'>//выдаем
+запрос на удаление данных</span></span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:60.0pt;background:silver'><span
+style='font-family:"Courier New"'>&nbsp;&nbsp;&nbsp; if Application.MessageBox
+('Удалить запись?','Запрос на удаление',</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:60.0pt;background:silver'><span
+style='font-family:"Courier New"'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+MB_YesNo+ MB_IconQuestion)=IdYes then</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:90.0pt;background:silver'><span
+style='font-family:"Courier New"'>&nbsp;&nbsp;&nbsp; <span style='color:green'>//удаляем
+текущую запись</span></span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:90.0pt;background:silver'><span
+style='font-family:"Courier New"'>&nbsp;&nbsp;&nbsp; ADOTable1.Delete;</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'><span
+style='font-family:"Courier New"'>end;</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'>&nbsp;</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'>Для
+редактирования записи нужно будет выполнять двойной щелчок на нужной записи в
+сетке. </p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'>В
+событии OnDblClick компонента DBGrid, напишем код:</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'>&nbsp;</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'><span
+style='font-family:"Courier New"'>procedure TForm1.DBGrid1DblClick(Sender:
+TObject);</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'><span
+style='font-family:"Courier New"'>begin</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:60.0pt;background:silver'><span
+style='font-family:"Courier New";color:green'>//переводим таблицу в режим
+редактирования</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:60.0pt;background:silver'><span
+style='font-family:"Courier New"'>ADOTable1.Edit;</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:60.0pt;background:silver'><span
+style='font-family:"Courier New";color:green'>//создаем и открываем
+вспомогательную страничную форму как модальную</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:60.0pt;background:silver'><span
+style='font-family:"Courier New"'>form2:=TForm2.Create(nil);</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:60.0pt;background:silver'><span
+style='font-family:"Courier New"'>form2.ShowModal;</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'><span
+style='font-family:"Courier New"'>end;</span><i><span style='font-size:13.5pt'>&nbsp;</span></i></p>
+
+</div>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt'>&nbsp;</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt'>Вспомогательная
+страничная форма имеет вид:</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt'>&nbsp;</p>
+
+<p align=center style='margin:0cm;margin-bottom:.0001pt;text-align:center'>&nbsp;<img
+border=0 id="_x0000_i1026"
+src="prwork17_2.jpg" width="356" height="260"></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt'>&nbsp;</p>
+
+<div>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'>Указания:
+добавьте в проект новую форму Form2. Выполните команду
+&quot;Project-Options&quot;. На закладке &quot;Forms&quot; перенесите форму
+&quot;Form2&quot; в список &quot;Available Forms&quot;. </p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'>Для
+формы задайте свойства: Caption=Анкета, BorderStyle=bsDialog,
+Position=poOwnerForm. </p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'>
+Для размещения компонентов на форме перейдите на первую форму. Двойным щелчком 
+откройте компонент <span lang="en-us">A<span style="background-color: #C0C0C0; background-position: 0% 0%">DOTable1,
+</span></span>
+<span style="background-color: #C0C0C0; background-position: 0% 0%">выделите все 
+поля и перетащите их на <span lang="en-us">Form2.</span></span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'>Разместите
+компоненты подпишите их<span lang="en-us"> </span>так, как показано на образце формы.</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'>Форма
+Form2 будет создаваться в памяти динамически, поэтому необходимо позаботиться о
+том, чтобы при ее закрытии происходило корректное удаление формы из памяти. Для
+этого в событии формы OnClose напишем код:</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'>&nbsp;</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'><span
+style='font-family:"Courier New"'>procedure TForm2.FormClose(Sender: TObject;
+var Action: TCloseAction);</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'><span
+style='font-family:"Courier New"'>begin</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:60.0pt;background:silver'><span
+style='font-family:"Courier New";color:green'>//при закрытии страничной формы
+удалить ее из памяти</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:60.0pt;background:silver'><span
+style='font-family:"Courier New"'>Action:=caFree;</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'><span
+style='font-family:"Courier New"'>end;</span></p>
+
+</div>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt'>&nbsp;</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt'>Фото сотрудника
+заполняется через диалог выбора графического файла после двойного щелчка на
+графическом поле. </p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt'>&nbsp;</p>
+
+<div>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'>Указания:
+для компонента DBImage укажите свойства: DataSource=DataSource1,
+DataField=foto, Stretch=true.</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'>Нанесите
+на форму компонент OpenPictureDialog (Dialogs) и в событии OnDblClick
+компонента DBImage напишите код:</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'>&nbsp;</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'><span
+style='font-family:"Courier New"'>procedure TForm2.DBImage1Click(Sender:
+TObject);</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'><span
+style='font-family:"Courier New"'>begin</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:60.0pt;background:silver'><span
+style='font-family:"Courier New";color:green'>//открываем диалог выбора
+графического файла</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:60.0pt;background:silver'><span
+style='font-family:"Courier New"'>if OpenPictureDialog1.Execute = true then</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:90.0pt;background:silver'><span
+style='font-family:"Courier New";color:green'>//загружаем в поле &quot;foto&quot;
+выбранный файл</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:90.0pt;background:silver'><span
+style='font-family:"Courier New"'>TBlobField(Form1.ADOTable1.FieldByName('foto')).LoadFromFile(OpenPictureDialog1.FileName);</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'><span
+style='font-family:"Courier New"'>end;</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;background:silver'>&nbsp;</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'>Для
+использования функции<span style='font-family:"Courier New"'> TBlodField</span>
+подключите в коде формы модуль <span style='font-family:"Courier New"'>db.</span></p>
+
+</div>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt'>&nbsp;</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt'>Поле &quot;Дата
+рождения&quot; заполняется с помощью календаря.</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt'>&nbsp;</p>
+
+<div>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'>Указания:
+нанесите на форму компонент DateTimePicker (Win32), задайте ему свойство
+Visible=False и разместите его так, чтобы он по размеру и положению полностью
+совпадал с полем &quot;Дата рождения&quot;.</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'>Как
+только пользователь ставит курсор в поле &quot;Дата рождения&quot;, на месте этого
+поля должен появляться календарь, и в календарь загружается та дата, которая
+отображается в поле &quot;Дата рождения&quot;. </p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'>&nbsp;</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'>В
+событии OnEnter поля &quot;Дата рождения&quot; напишем код:</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'>&nbsp;</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'><span
+style='font-family:"Courier New"'>procedure TForm2.DBEdit5Enter(Sender:
+TObject);</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'><span
+style='font-family:"Courier New"'>begin</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:60.0pt;background:silver'><span
+style='font-family:"Courier New";color:green'>//отображаем календарь</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:60.0pt;background:silver'><span
+style='font-family:"Courier New"'>DateTimePicker1.Visible:=true;</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:60.0pt;background:silver'><span
+style='font-family:"Courier New";color:green'>//отображаем в календаре значение
+из поля (если поле не пустое)</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:60.0pt;background:silver'><span
+style='font-family:"Courier New"'>if DBEdit5.Text&lt;&gt;'' then </span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:90.0pt;background:silver'><span
+style='font-family:"Courier New"'>DateTimePicker1.Date:=StrToDate(DBEdit5.Text);</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:60.0pt;background:silver'><span
+style='font-family:"Courier New";color:green'>//ставим курсор в поле с
+календарем</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:60.0pt;background:silver'><span
+style='font-family:"Courier New"'>DateTimePicker1.SetFocus;</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'><span
+style='font-family:"Courier New"'>end;</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'>&nbsp;</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'>Как
+только пользователь выходит из поля календаря, снова появляется поле &quot;Дата
+рождения&quot; и в нем отображается дата, выбранная в календаре. Для этого в
+событии OnExit компонента DataTimePicker напишем код:</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'>&nbsp;</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'><span
+style='font-family:"Courier New"'>procedure TForm2.DateTimePicker1Exit(Sender:
+TObject);</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'><span
+style='font-family:"Courier New"'>begin</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:60.0pt;background:silver'><span
+style='font-family:"Courier New";color:green'>//делаем календарь не видимым</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:60.0pt;background:silver'><span
+style='font-family:"Courier New"'>DateTimePicker1.Visible:=false;</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:60.0pt;background:silver'><span
+style='font-family:"Courier New";color:green'>//загружаем в поле выбранную в
+календаре дату</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:60.0pt;background:silver'><span
+style='font-family:"Courier New"'>DBEdit5.Text:=DateToStr(DateTimePicker1.Date);</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'><span
+style='font-family:"Courier New"'>end;</span></p>
+
+</div>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt'>&nbsp;</p>
+
+<p align=center style='margin:0cm;margin-bottom:.0001pt;text-align:center;
+text-indent:30.0pt'>Создание выпадающего списка по таблице</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt'>&nbsp;</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt'>Поле
+&nbsp;&quot;Должность&quot; заполняется с помощью выпадающего списка, который
+заполняется значениями из вспомагательной таблицы-справочника.</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt'>&nbsp;</p>
+
+<div>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'>Указания:
+для работы со списком должностей необходимо внести изменения в исходную базу
+данных. Приведем таблицу <span style='font-family:"Courier New"'>sotr</span> к нормальной
+форме, вынеся поле <span style='font-family:"Courier New"'>dolg</span> в 
+отдельную таблицу и установив связь между таблицами. </p>
+
+<p align=center style='margin-bottom:.0001pt;text-align:left;
+text-indent:30.0pt;background:silver; margin-left:0cm; margin-right:0cm; margin-top:0cm'><o:p>&nbsp;</o:p>Откройте
+таблицу <span style='font-family:"Courier New"'>sotr</span>, удалите из нее
+поле <span style='font-family:"Courier New"'>dolg</span> и добавьте числовое
+поле <span style='font-family:"Courier New"'>id_dolg</span> для связывания.
+Создайте новую таблицу <span style='font-family:"Courier New"'>dolg</span> с
+полями: i<span style='font-family:"Courier New"'>d_dolg</span> (счетчик,
+ключевое), <span style='font-family:"Courier New"'>dolg</span> (текстовое). Свяжите
+две таблицы по полю <span style='font-family:"Courier New"'>id_dolg</span>. В
+таблице <span style='font-family:"Courier New"'>dolg</span> введите произвольные
+названия должностей. В таблице <span style='font-family:"Courier New"'>sotr</span>
+в поле <span style='font-family:"Courier New"'>id_dolg</span> введите
+соответствующие номера должностей. Схема базы данных будет иметь вид:</p>
+<p align=center style='margin-bottom:.0001pt;text-align:left;
+text-indent:30.0pt;background:silver; margin-left:0cm; margin-right:0cm; margin-top:0cm'>&nbsp;</p>
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver' align="center">
+<img border="0" src="prwork17_3.jpg" width="337" height="182"></p>
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver' align="center">
+&nbsp;</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'>Так
+как в структуру таблицы <span style='font-family:"Courier New"'>sotr</span> были
+внесены изменения, то при запуске программы будет выдаваться ошибка о том, что
+поле <span style='font-family:"Courier New"'>dolg</span> отсутствует (ведь мы его
+вынесли в отдельную таблицу <span style='font-family:"Courier New"'>dolg</span>).
+Перейдите на главную форму, двойным щелчком откройте компонент ADOTable1, удалите
+поле <span style='font-family:"Courier New"'>dolg</span> и с помощью
+контекстного меню добавьте поле i<span style='font-family:"Courier New"'>d_dolg</span>
+и сделайте его невидимым.</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'>&nbsp;</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'>Для
+создания списка-справочника сначала нужно подключить к форме таблицу
+&quot;Dolg&quot;.</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'>Нанесите
+на форму компонент ADOTable (ADO). В свойстве Connection выберите имя
+соединения ADOConnection1 , в свойстве TableName выберите таблицу
+&quot;Dolg&quot;. </p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'>Для
+того чтобы программа корректно подключала таблицу в событии формы OnCreate
+добавьте код:</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'>&nbsp;</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'><span
+style='font-family:"Courier New";color:green'>//подключаемся к таблице</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'><span
+style='font-family:"Courier New"'>ADOTable2.Active:=true;</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'>&nbsp;</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'>Для
+того чтобы программа корректно отключала таблицу в событии формы OnDestroy
+добавьте код:</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'>&nbsp;</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'><span
+style='font-family:"Courier New";color:green'>//отключаемся от таблицы</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'><span
+style='font-family:"Courier New"'>ADOTable2.Active:=false;</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'>&nbsp;</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'>Нанесите
+на форму компонент <span style='font-family:"Courier New"'>DataSource (Data
+Access) </span>и задайте свойство <span style='font-family:"Courier New"'>Dataset
+= ADOTable2.</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'>&nbsp;</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'>Сначала
+добавим список-справочник в таблицу сотрудников. Двойным щелчком откройте ADOTable1,
+в контекстном меню выберите команду New Field и задайте параметры: Name = dolg,
+Type = String, Field Type = Lookup, KeyField = id_dolg (поле, по котрому
+таблица dolg связана со справочником), Dataset = ADOTable2 (чем заполнять
+список), Lookup Keys = id_dolg (поле, по которому справочник связан с таблицей sotr),
+Result Field = dolg (поле из справочника, отображаемое в выпадающем списке). В
+результате в самой сетке отобразится поле должностей с выпадающем списком. Для
+размещения этого списка на страничной форме перетащите созданное поле dolg на
+вторую форму (будет автоматически создан компонент DBLookupComboBox с нужными
+параметрами)..</p>
+
+</div>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt'>&nbsp;</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt'>Кнопка
+&quot;Сохранить&quot; закрывает окно и сохраняет изменения в таблице. При этом
+если не заполнено поле &quot;Табельный номер&quot;, то сохранение невозможно. </p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt'>Кнопка
+&quot;Отменить&quot; закрывает окно и отменяет внесенные изменения.</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt'>&nbsp;</p>
+
+<div>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'>Указания:
+нанесите на форму компонент Button (Standard). В свойстве Caption укажите текст
+&quot;Сохранить&quot;. Данная кнопка должна сохранять внесенные изменения и
+закрывать страничную форму. При этом если ключевое поле &quot;Табельный
+номер&quot; не заполнено, то сохранение записи невозможно. Для кнопки напишем
+код:</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'>&nbsp;</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'><span
+style='font-family:"Courier New"'>procedure TForm2.Button1Click(Sender:
+TObject);</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'><span
+style='font-family:"Courier New"'>begin</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:60.0pt;background:silver'><span
+style='font-family:"Courier New";color:green'>//если поле &quot;Табельный
+номер&quot; не пустое</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:60.0pt;background:silver'><span
+style='font-family:"Courier New"'>if DBedit1.Text&lt;&gt;'' then</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:60.0pt;background:silver'><span
+style='font-family:"Courier New"'>begin</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:90.0pt;background:silver'><span
+style='font-family:"Courier New";color:green'>//сохраняем запись</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:90.0pt;background:silver'><span
+style='font-family:"Courier New"'>Form1.ADOTable1.Post;</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:90.0pt;background:silver'><span
+style='font-family:"Courier New";color:green'>//закрываем страничную форму</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:90.0pt;background:silver'><span
+style='font-family:"Courier New"'>Close;</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:60.0pt;background:silver'><span
+style='font-family:"Courier New"'>end</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:60.0pt;background:silver'><span
+style='font-family:"Courier New";color:green'>//если поле &quot;Табельный
+номер&quot; пустое</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:60.0pt;background:silver'><span
+style='font-family:"Courier New"'>else</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:60.0pt;background:silver'><span
+style='font-family:"Courier New"'>begin</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:90.0pt;background:silver'><span
+style='font-family:"Courier New";color:green'>//выдаем сообщение об ошибке</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:90.0pt;background:silver'><span
+style='font-family:"Courier New"'>Application.MessageBox('Табельный номер не
+может быть пустым',</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:90.0pt;background:silver'><span
+style='font-family:"Courier New"'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+'Ошибка ввода!',MB_OK+MB_IconStop);</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:90.0pt;background:silver'><span
+style='font-family:"Courier New";color:green'>//ставим курсор в поле
+&quot;Табельный номер&quot;</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:90.0pt;background:silver'><span
+style='font-family:"Courier New"'>DBEdit1.SetFocus;</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:60.0pt;background:silver'><span
+style='font-family:"Courier New"'>end;</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'><span
+style='font-family:"Courier New"'>end;</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'><span
+style='font-family:"Courier New"'>&nbsp;</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'>Нанесите
+на форму компонент Button (Standard). В свойстве Caption укажите текст
+&quot;Отменить&quot;. Данная кнопка должна отменять внесенные изменения и
+закрывать страничную форму. Для кнопки напишем код:</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'>&nbsp;</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'><span
+style='font-family:"Courier New"'>procedure TForm2.Button2Click(Sender:
+TObject);</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'><span
+style='font-family:"Courier New"'>begin</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:60.0pt;background:silver'><span
+style='font-family:"Courier New";color:green'>//отменяем изменения</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:60.0pt;background:silver'><span
+style='font-family:"Courier New"'>Form1.ADOTable1.Cancel;</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:60.0pt;background:silver'><span
+style='font-family:"Courier New";color:green'>//закрываем страничную форму</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:60.0pt;background:silver'><span
+style='font-family:"Courier New"'>Close;</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'><span
+style='font-family:"Courier New"'>end;</span></p>
+
+</div>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt'>&nbsp;</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt'>Справа от
+выпадающего списка поля &quot;Должность&quot; создайте кнопку с многоточием, которая
+будет вызывать дополнительную форму для редактирования списка должностей в
+таблице <span style='font-family:"Courier New"'>dolg. </span>На форме
+разместите сетку для отображения списка должностей и кнопку
+&quot;Добавить&quot;.</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt'>&nbsp;</p>
+
+<div>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'>Указания:
+добавьте в проект новую форму Form3. Выполните команду &quot;Project-Options&quot;.
+На закладке &quot;Forms&quot; перенесите форму &quot;Form2&quot; в список
+&quot;Available Forms&quot;. </p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'>Для
+формы задайте свойства: Caption=Анкета, BorderStyle=bsDialog,
+Position=poOwnerForm. </p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'>Форма
+Form3 будет создаваться в памяти динамически, поэтому необходимо позаботиться о
+том, чтобы при ее закрытии происходило корректное удаление формы из памяти. Для
+этого в событии формы OnClose напишем код:</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'>&nbsp;</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'><span
+style='font-family:"Courier New"'>procedure TForm3.FormClose(Sender: TObject;
+var Action: TCloseAction);</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'><span
+style='font-family:"Courier New"'>begin</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:60.0pt;background:silver'><span
+style='font-family:"Courier New";color:green'>//при закрытии страничной формы
+удалить ее из памяти</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:60.0pt;background:silver'><span
+style='font-family:"Courier New"'>Action:=caFree;</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'><span
+style='font-family:"Courier New"'>end;</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'>&nbsp;</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'>Нанесите
+на форму компонент DBGrid (Data Controls). Данная сетка должна ссылаться на
+таблицу <span style='font-family:"Courier New"'>dolg</span>, которая находится
+на форме Form1. Чтобы выполнить такую&nbsp; сылку, необходимо в форме Form3 подключить
+модуль формы Form1. Для этого выполните команду меню File - Use Unit и выберите
+модуль Unit1. После этого для сетки на форме Form3 задайте свойство DataSource
+= Form1.DataSource2.</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'>Под
+сеткой добавьте кнопку для добавления новой должности. Для кнопки напишите код:</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'>&nbsp;</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'><span
+style='font-family:"Courier New"'>procedure TForm3.Button1Click(Sender:
+TObject);</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'><span
+style='font-family:"Courier New"'>begin</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'><span
+style='font-family:"Courier New"'>&nbsp;&nbsp;&nbsp; <span style='color:green'>//добавляем
+новую запись в конец таблицы</span></span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'><span
+style='font-family:"Courier New"'>&nbsp;&nbsp;&nbsp; Form1.AdoTable2.Append;</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'><span
+style='font-family:"Courier New"'>end;</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'>&nbsp;</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'>На
+форме Form2 справа от выпадающего списка для поля &quot;dolg&quot; добавьте
+кнопку с многоточием и напишите для нее код вида:</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'>&nbsp;</p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'><span
+style='font-family:"Courier New"'>procedure TForm2.Button3Click(Sender:
+TObject);</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'><span
+style='font-family:"Courier New"'>begin</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:60.0pt;background:silver'><span
+style='font-family:"Courier New";color:green'>//создаем в памяти и открываем
+форму Form3</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:60.0pt;background:silver'><span
+style='font-family:"Courier New"'>form3:=TForm3.Create(nil);</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:60.0pt;background:silver'><span
+style='font-family:"Courier New"'>form3.ShowModal;</span></p>
+
+<p style='margin:0cm;margin-bottom:.0001pt;text-indent:30.0pt;background:silver'><span
+style='font-family:"Courier New"'>end;</span></p>
+
+</div>
+
+</div>
+
+</body>
+
+</html>
