@@ -19,8 +19,11 @@ sidebar.innerHTML = `
   </a>
   <div class="brand">
     <a href="#home"><img src="../assets/delphi.svg" width="32" height="32" alt="">Delphi</a>
-    <button id="theme" type="button"></button>
     <button id="menu" type="button" aria-controls="sections" aria-expanded="false">Разделы ▾</button>
+  </div>
+  <div id="theme" role="group" aria-label="Тема Delphi">
+    <button type="button" data-mode="light">${icon('M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0')}Светлая</button>
+    <button type="button" data-mode="dark">${icon('M20 15a9 9 0 0 1-11-11 9 9 0 1 0 11 11Z')}Тёмная</button>
   </div>
   <div id="sections">
     <nav aria-label="Материалы Delphi">
@@ -44,17 +47,15 @@ sidebar.innerHTML = `
       <small>Установщик без цифровой подписи. Инструкция в архиве.</small>
     </section>
   </div>`;
-const theme = document.querySelector('#theme');
-function updateThemeButton() {
-  const dark = document.documentElement.dataset.theme === 'dark';
-  theme.innerHTML = dark
-    ? icon('M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0') + 'Светлая'
-    : icon('M20 15a9 9 0 0 1-11-11 9 9 0 1 0 11 11Z') + 'Тёмная';
-  theme.title = 'Включить ' + (dark ? 'светлую' : 'тёмную') + ' тему';
+const modes = sidebar.querySelectorAll('#theme button');
+function updateThemeButtons() {
+  for (const button of modes) {
+    button.setAttribute('aria-pressed', button.dataset.mode === document.documentElement.dataset.theme);
+  }
 }
-theme.onclick = () => themeMode(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
-new MutationObserver(updateThemeButton).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-updateThemeButton();
+for (const button of modes) button.onclick = () => themeMode(button.dataset.mode);
+new MutationObserver(updateThemeButtons).observe(document.documentElement, { attributeFilter: ['data-theme'] });
+updateThemeButtons();
 
 const menu = document.querySelector('#menu');
 menu.onclick = () => menu.setAttribute('aria-expanded', menu.getAttribute('aria-expanded') !== 'true');

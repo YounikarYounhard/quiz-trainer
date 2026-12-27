@@ -30,10 +30,17 @@ a { color: var(--accent); text-underline-offset: 3px; }
 }
 .back svg { width: 26px; height: 26px; color: #ffce93; }
 .back small { display: block; color: #d3ded5; margin-top: 3px; font-size: 13px; font-weight: 400; }
-.brand { margin: 16px 0; justify-content: space-between; }
+.brand { margin: 10px 0; justify-content: space-between; }
 .brand a { padding: 5px 8px; font: bold 26px Georgia, serif; }
 .sidebar button { background: transparent; border: 1px solid #ffffff38; padding: 8px 10px; font-size: 14px; gap: 6px; }
 .sidebar #menu { display: none; }
+#theme {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 3px; margin-bottom: 12px;
+  padding: 3px; border: 1px solid #ffffff38; border-radius: 9px; background: #0c1e19;
+}
+#theme button { justify-content: center; min-height: 40px; border: 0; }
+#theme button[aria-pressed=true] { background: #fff9ea; color: #142923; font-weight: 650; }
+#theme button[data-mode=dark][aria-pressed=true] { background: #38564d; color: #fff9ea; }
 #sections { display: flex; flex-direction: column; flex: 1; min-height: 0; overflow-y: auto; scrollbar-color: #506961 var(--bar); }
 .tree, .files { border-top: 1px solid #ffffff30; padding: 12px 0; }
 .tree summary { cursor: pointer; list-style: none; padding: 10px; font-weight: 600; }
@@ -74,21 +81,22 @@ details[open] summary::after { transform: rotate(45deg); }
 .lecture p:not([style*="background"]) + p[style*="background"] { margin-top: 14px; padding-top: 10px; }
 .lecture p[style*="background"]:not(:has(+ p[style*="background"])) { margin-bottom: 14px; padding-bottom: 10px; }
 .lecture :is(font, span[style*="color"]) { color: inherit !important; }
-.lecture :is([color="green" i], span[style*="green" i], span[style*="008000"]) { color: var(--right) !important; }
-.lecture :is([color="red" i], span[style*="red" i]) { color: var(--wrong) !important; }
+[data-theme=dark] .lecture :is([color="green" i], span[style*="green" i], span[style*="008000"]) { color: var(--right) !important; }
+[data-theme=dark] .lecture :is([color="red" i], span[style*="red" i]) { color: var(--wrong) !important; }
 .lecture table { border-collapse: collapse; width: 100% !important; max-width: 820px; }
 .lecture td { width: auto !important; border: 1px solid var(--line-strong); padding: 5px !important; }
 .lecture td p, .lecture p:has(img) { text-indent: 0 !important; margin: 0 !important; }
 .lecture img { max-width: 100%; height: auto !important; }
+[data-theme=light] .workspace { background: #fff; }
+[data-theme=light] .lecture { color: #000; --code-ink: #000; --accent: #000; }
+.lecture a { text-decoration: underline; }
 .scene {
   position: relative; height: 100vh; height: 100dvh; overflow: hidden;
-  background: radial-gradient(ellipse at 50% 49%, #081721dc, #09182477 75%),
-    url("../assets/christmas-village.webp") center / cover no-repeat, #122322;
+  background: radial-gradient(circle, var(--line) .8px, transparent 1px) center / 18px 18px, var(--paper);
 }
-[data-theme=dark] .scene { box-shadow: inset 0 0 0 100vmax #030d1873; }
 .scene canvas { display: block; width: 100%; height: 100%; }
-#pause { position: absolute; right: 20px; bottom: 20px; width: 44px; height: 44px; border-radius: 50%; border: 1px solid #fff6; color: white; background: #102622cc; }
-#pause:hover { background: #25493f; }
+#pause { position: absolute; right: 16px; bottom: 12px; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line-strong); color: var(--ink); background: var(--paper); }
+#pause:hover { background: var(--wash); }
 @media (max-width: 1150px) {
   .lecture table { table-layout: fixed; }
   .lecture td { padding: 3px !important; }
@@ -104,8 +112,8 @@ details[open] summary::after { transform: rotate(45deg); }
   .sidebar #menu { display: flex; }
   .sidebar button { min-height: 42px; font-size: 13px; padding: 7px; }
   .sidebar:has(#menu[aria-expanded=false]) #sections { display: none; }
-  .workspace { min-height: calc(100dvh - 122px); }
-  .scene { height: calc(100dvh - 122px); background-image: linear-gradient(#0716219e,#091924b5),url("../assets/christmas-village-mobile.webp"); }
+  .workspace { min-height: calc(100dvh - 182px); }
+  .scene { height: calc(100dvh - 182px); min-height: 340px; }
   .lecture td, .lecture td * { font-size: 13px !important; }
   .assignment, .lecture { font-size: 16px; }
 }

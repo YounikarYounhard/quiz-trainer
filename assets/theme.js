@@ -1,7 +1,7 @@
 (() => {
-  const key = 'quizhub.theme';
+  const { key = 'quizhub.theme', defaultMode = 'auto' } = document.currentScript.dataset;
   const system = matchMedia('(prefers-color-scheme: dark)');
-  let mode = 'auto';
+  let mode = defaultMode;
   function apply() {
     const dark = mode === 'dark' || (mode === 'auto' && system.matches);
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
@@ -16,11 +16,11 @@
   };
   system.addEventListener('change', apply);
   function syncTheme() {
-    try { mode = localStorage.getItem(key) || 'auto'; } catch {}
-    if (!['auto', 'light', 'dark'].includes(mode)) mode = 'auto';
+    try { mode = localStorage.getItem(key) || defaultMode; } catch {}
+    if (!['auto', 'light', 'dark'].includes(mode)) mode = defaultMode;
     apply();
   }
   window.addEventListener('pageshow', syncTheme);
-  window.addEventListener('storage', event => { if (event.key === key) syncTheme(); });
+  window.addEventListener('storage', event => { if (event.key === key || event.key === null) syncTheme(); });
   syncTheme();
 })();
